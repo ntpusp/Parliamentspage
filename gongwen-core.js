@@ -356,7 +356,7 @@ var GW = (function () {
     out.push(labeled('列席者：', list(doc.observers).join('、'), SIZE.info, { tag: 'observers' }));
     out.push(labeled('副本：', list(doc.ccCopies).join('、'), SIZE.info, { tag: 'cc' }));
     section('備註', doc.meetNotes, out);
-    // 條戳位置：文末靠右（正式版才蓋）；預留一個 40 點字的高度
+    // 條戳位置：文末靠左（正式版才蓋）；預留一個 40 點字的高度
     out.push(P('', SIZE.sign, { before: 30, lineHeight: STRIP.size * 1.4, reserve: 0, tag: 'sign signAnchor' }));
     authNote(org, out, doc);
     return out;
