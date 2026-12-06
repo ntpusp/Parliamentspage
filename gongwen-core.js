@@ -187,8 +187,8 @@ var GW = (function () {
       var who = f.orderType === '人事任命' ? t(f.name) : bareLawName(f.law);
       return (f.orderType || '令') + '｜' + (who || '（未填）');
     }
-    var subj = t(doc.subject).replace(/\s+/g, ' ');
-    return subj ? (subj.length > 40 ? subj.slice(0, 40) + '…' : subj) : '（未填主旨）';
+    var subj = t(doc.kind === '開會通知單' ? doc.meetReason : doc.subject).replace(/\s+/g, ' ');
+    return subj ? (subj.length > 40 ? subj.slice(0, 40) + '…' : subj) : doc.kind === '開會通知單' ? '（未填開會事由）' : '（未填主旨）';
   }
 
   // ===== 必填檢查（匯出、用印時） =====
@@ -209,6 +209,16 @@ var GW = (function () {
       var all = [doc.receiver, doc.subject, doc.fileNo, doc.keepYears, doc.docNo, doc.secretCond]
         .concat(list(doc.attachments), list(doc.mainCopies), list(doc.ccCopies), flatten(doc.explain).map(function (x) { return x.text; }), flatten(doc.measures).map(function (x) { return x.text; }));
       need(!all.some(function (x) { return PLACEHOLDER.test(s(x)); }), 'body', '內容仍有〔　〕占位文字，請補填');
+    } else if (doc.kind === '開會通知單') {
+      need(t(doc.receiver), 'receiver', '請填寫受文者');
+      need(t(doc.meetReason), 'meetReason', '請填寫開會事由');
+      need(!!rocDate(doc.meetDate), 'meetDate', '請填寫開會日期');
+      need(t(doc.meetPlace), 'meetPlace', '請填寫開會地點');
+      need(list(doc.attendees).length > 0, 'attendees', '請至少填寫一位出席者');
+      if (doc.secret && doc.secret !== '普通') need(t(doc.secretCond), 'secretCond', '密件請填寫解密條件或保密期限');
+      var allM = [doc.receiver, doc.meetReason, doc.meetTime, doc.meetPlace, doc.chair, doc.meetContact, doc.docNo, doc.secretCond]
+        .concat(list(doc.attachments), list(doc.attendees), list(doc.observers), list(doc.ccCopies), flatten(doc.meetNotes).map(function (x) { return x.text; }));
+      need(!allM.some(function (x) { return PLACEHOLDER.test(s(x)); }), 'body', '內容仍有〔　〕占位文字，請補填');
     } else if (doc.kind === '公告') {
       need(t(doc.subject), 'subject', '請填寫主旨');
       var allG = [doc.subject, doc.basis, doc.fileNo, doc.keepYears, doc.docNo].concat(list(doc.attachments), flatten(doc.notices).map(function (x) { return x.text; }));
@@ -308,6 +318,50 @@ var GW = (function () {
     return out;
   }
 
+  /** 2026-12-10 → 星期四 */
+  function weekday(ymd) {
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t(ymd));
+    return m ? '星期' + '日一二三四五六'.charAt(new Date(+m[1], +m[2] - 1, +m[3]).getDay()) : '';
+  }
+  /** 開會時間：中華民國115年12月10日（星期四）下午2時 */
+  function meetTimeText(doc) {
+    var d = rocDate(doc.meetDate);
+    return d ? d + '（' + weekday(doc.meetDate) + '）' + t(doc.meetTime) : t(doc.meetTime);
+  }
+  /** 條戳：機關全銜，40 點楷體粗體、長度縮放 66%（比照章戳刻製範例的條戳；開會通知單用） */
+  var STRIP = { size: 40, squeeze: 0.66 };
+
+  /** 開會通知單（格式比照文書處理手冊）：文末蓋機關條戳 */
+  function layoutMeet(doc, org) {
+    var out = [], half = PAGE.content * 0.5;
+    out.push(P('檔　　號：', SIZE.ref, { indent: PAGE.content * 0.72, tag: 'fileNo' }));
+    out.push(P('保存年限：', SIZE.ref, { indent: PAGE.content * 0.72, after: 6, tag: 'keepYears' }));
+    out.push(P(t(org.fullName) + '　開會通知單', SIZE.title, { align: 'center', after: 6, tag: 'title' }));
+    [['地址：', org.address], ['電話：', org.phone], ['傳真：', org.fax], ['電子信箱：', org.email]].forEach(function (r) {
+      if (t(r[1])) out.push(labeled(r[0], t(r[1]), SIZE.info, { indent: half, tag: 'contact' }));
+    });
+    out.push(labeled('受文者：', t(doc.receiver), SIZE.main, { before: 12, after: 4, tag: 'receiver' }));
+    out.push(labeled('發文日期：', rocDate(doc.date), SIZE.info, { tag: 'date' }));
+    out.push(labeled('發文字號：', t(doc.docNo), SIZE.info, { tag: 'docNo' }));
+    out.push(labeled('速別：', t(doc.speed) || '普通件', SIZE.info, { tag: 'speed' }));
+    var sec = t(doc.secret) || '普通';
+    out.push(labeled('密等及解密條件或保密期限：', sec === '普通' ? '' : sec + (t(doc.secretCond) ? '（' + t(doc.secretCond) + '）' : ''), SIZE.info, { tag: 'secret' }));
+    out.push(labeled('附件：', list(doc.attachments).join('、'), SIZE.info, { after: 10, tag: 'attachments' }));
+    out.push(labeled('開會事由：', t(doc.meetReason), SIZE.main, { tag: 'meetReason' }));
+    out.push(labeled('開會時間：', meetTimeText(doc), SIZE.main, { tag: 'meetTime' }));
+    out.push(labeled('開會地點：', t(doc.meetPlace), SIZE.main, { tag: 'meetPlace' }));
+    out.push(labeled('主持人：', t(doc.chair), SIZE.main, { tag: 'chair' }));
+    out.push(labeled('聯絡人及電話：', t(doc.meetContact), SIZE.main, { tag: 'meetContact' }));
+    out.push(labeled('出席者：', list(doc.attendees).join('、'), SIZE.info, { before: 14, tag: 'attendees' }));
+    out.push(labeled('列席者：', list(doc.observers).join('、'), SIZE.info, { tag: 'observers' }));
+    out.push(labeled('副本：', list(doc.ccCopies).join('、'), SIZE.info, { tag: 'cc' }));
+    section('備註', doc.meetNotes, out);
+    // 條戳位置：文末靠右（正式版才蓋）；預留一個 40 點字的高度
+    out.push(P('', SIZE.sign, { before: 30, lineHeight: STRIP.size * 1.4, reserve: 0, tag: 'sign signAnchor' }));
+    authNote(org, out, doc);
+    return out;
+  }
+
   /** 令：機關全銜至令文之間保留約 7 公分，印信蓋在發文字號與令文之間的右方 */
   function layoutLing(doc, org) {
     var out = [];
@@ -370,7 +424,7 @@ var GW = (function () {
 
   function layout(doc, org) {
     doc = doc || {}; org = org || {};
-    return doc.kind === '令' ? layoutLing(doc, org) : doc.kind === '公告' ? layoutGong(doc, org) : layoutHan(doc, org);
+    return doc.kind === '令' ? layoutLing(doc, org) : doc.kind === '公告' ? layoutGong(doc, org) : doc.kind === '開會通知單' ? layoutMeet(doc, org) : layoutHan(doc, org);
   }
 
   /** 用印位置預設值（毫米，相對於錨點段落左上角；可在「公文機關設定」改） */
@@ -386,7 +440,7 @@ var GW = (function () {
     rocDate: rocDate, bareLawName: bareLawName, quoteLaw: quoteLaw, normArticles: normArticles,
     orderParts: orderParts, orderText: orderText, itemLabel: itemLabel, labelEm: labelEm, zhNum: zhNum,
     flatten: flatten, hasItems: hasItems, list: list, docTitle: docTitle, validate: validate,
-    layout: layout, signBox: signBox, cleanTable: cleanTable, cleanMerges: cleanMerges, defaultSealPos: defaultSealPos, SEAL_MM: SEAL_MM, PLACEHOLDER: PLACEHOLDER
+    layout: layout, signBox: signBox, STRIP: STRIP, weekday: weekday, meetTimeText: meetTimeText, cleanTable: cleanTable, cleanMerges: cleanMerges, defaultSealPos: defaultSealPos, SEAL_MM: SEAL_MM, PLACEHOLDER: PLACEHOLDER
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = GW;

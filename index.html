@@ -493,7 +493,7 @@ dialog.cf::backdrop{background:rgba(29,34,48,.55)}
 @media (prefers-reduced-motion:reduce){#splash img,#splash .dots,#splash .dots i{animation:none}#splash,#splash img{transition:opacity .2s}#splash.out img{transform:none}}
 /* ====== 公文生成 ====== */
 .gwagency{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC','PMingLiU',serif;font-size:22px;font-weight:700}
-.gwnew{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+.gwnew{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:20px}
 @media (max-width:640px){.gwnew{grid-template-columns:1fr}}
 .gwnew button{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:24px 28px;border:2px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);text-align:left;cursor:pointer;font-family:inherit}
 .gwnew button:hover{background:var(--paper)}
@@ -1156,6 +1156,7 @@ header{padding-top:40px}
   <div class="gwnew">
     <button type="button" data-new="函"><span class="big">函</span><span class="d">對外行文：受文者、主旨、說明、辦法、正副本。</span></button>
     <button type="button" data-new="令"><span class="big">令</span><span class="d">人事任命、法規制定、修正、廢止；依欄位自動產生令文。</span></button>
+    <button type="button" data-new="開會通知單"><span class="big">開會通知單</span><span class="d">開會事由、時間、地點、出席者；文末蓋機關條戳。</span></button>
     <button type="button" data-new="公告"><span class="big">公告</span><span class="d">對公眾宣布事項：主旨、依據、公告事項。</span></button>
   </div>
   <h2 class="gwh2">繼續編輯草稿</h2>
@@ -1188,24 +1189,36 @@ header{padding-top:40px}
         </div>
         <div class="fld" id="gwAuthBox" hidden><label class="gwchk"><input type="checkbox" id="gwAuthNote"> 署名下方印出決行註記：<span id="gwAuthText"></span></label>
           <div class="sub">依分層負責授權決行的公文才勾選；沒勾就不印。</div></div>
-        <div class="two" data-only="函">
+        <div class="two" data-only="函 開會通知單">
           <div class="fld"><label for="gwSpeed">速別</label><select class="in" id="gwSpeed" data-k="speed"><option>普通件</option><option>速件</option><option>最速件</option></select></div>
           <div class="fld"><label for="gwSecret">密等</label><select class="in" id="gwSecret" data-k="secret"><option>普通</option><option>密</option><option>機密</option><option>極機密</option><option>絕對機密</option></select></div>
         </div>
-        <div class="fld" id="gwSecretBox" hidden data-only="函"><label for="gwSecretCond">解密條件或保密期限 <span class="req">*</span></label><input class="in" id="gwSecretCond" data-k="secretCond" autocomplete="off"></div>
+        <div class="fld" id="gwSecretBox" hidden data-only="函 開會通知單"><label for="gwSecretCond">解密條件或保密期限 <span class="req">*</span></label><input class="in" id="gwSecretCond" data-k="secretCond" autocomplete="off"></div>
       </div>
 
       <!-- 函 -->
-      <div class="gwgrp" data-only="函 公告">
+      <div class="gwgrp" data-only="函 公告 開會通知單">
         <h2>正文</h2>
-        <div class="fld" data-only="函"><label for="gwReceiver">受文者（本份） <span class="req">*</span></label>
+        <div class="fld" data-only="函 開會通知單"><label for="gwReceiver">受文者（本份） <span class="req">*</span></label>
           <div class="sub" id="gwRecHint">印在文首「受文者」。分送多個單位時，每一份填該份的受文者；文末的正本、副本清單另外填寫。</div>
           <input class="in" id="gwReceiver" data-k="receiver" list="gwRecList" aria-describedby="gwRecHint" autocomplete="off"><datalist id="gwRecList"></datalist></div>
         <div class="fld" data-only="函"><label for="gwContact">承辦人</label><div class="sub" id="gwContactHint">印在地址下方，例如「秘書處 王○○」。留空就不印這一行。</div>
           <input class="in" id="gwContact" data-k="contact" aria-describedby="gwContactHint" autocomplete="off"></div>
         <div class="fld"><label for="gwAtt">附件</label><div class="sub" id="gwAttHint">一行填一個附件名稱。第一版只列示名稱，不上傳檔案。</div>
           <textarea class="in" id="gwAtt" data-list="attachments" rows="2" aria-describedby="gwAttHint"></textarea></div>
-        <div class="fld"><label for="gwSubject">主旨 <span class="req">*</span></label><textarea class="in" id="gwSubject" data-k="subject" rows="3"></textarea></div>
+        <div class="fld" data-only="函 公告"><label for="gwSubject">主旨 <span class="req">*</span></label><textarea class="in" id="gwSubject" data-k="subject" rows="3"></textarea></div>
+        <div class="fld" data-only="開會通知單"><label for="gwMReason">開會事由 <span class="req">*</span></label><textarea class="in" id="gwMReason" data-k="meetReason" rows="2"></textarea></div>
+        <div class="two" data-only="開會通知單">
+          <div class="fld"><label for="gwMDate">開會日期 <span class="req">*</span></label><input class="in" id="gwMDate" data-k="meetDate" type="date"></div>
+          <div class="fld"><label for="gwMTime">開會時間</label><input class="in" id="gwMTime" data-k="meetTime" placeholder="例如：下午2時" autocomplete="off"><div class="sub">印成「中華民國○年○月○日（星期○）下午2時」。</div></div>
+        </div>
+        <div class="fld" data-only="開會通知單"><label for="gwMPlace">開會地點 <span class="req">*</span></label><input class="in" id="gwMPlace" data-k="meetPlace" autocomplete="off"></div>
+        <div class="two" data-only="開會通知單">
+          <div class="fld"><label for="gwChair">主持人</label><input class="in" id="gwChair" data-k="chair" placeholder="例如：議長　王○○" autocomplete="off"></div>
+          <div class="fld"><label for="gwMContact">聯絡人及電話</label><input class="in" id="gwMContact" data-k="meetContact" placeholder="例如：秘書長　李○○　02-0000-0000" autocomplete="off"></div>
+        </div>
+        <div class="fld" data-only="開會通知單"><span class="lb" id="gwMNoteL">備註</span><div class="sub">可不填；只有一項且沒有子項時，緊接「備註：」書寫、不加項次。</div>
+          <div class="gwtree" id="gwMeetNotes" data-tree="meetNotes" aria-labelledby="gwMNoteL"></div></div>
         <div class="fld" data-only="公告"><label for="gwBasis">依據</label><div class="sub" id="gwBasisHint">可不填；例如法規條次或會議決議。</div><textarea class="in" id="gwBasis" data-k="basis" rows="2" aria-describedby="gwBasisHint"></textarea></div>
         <div class="fld" data-only="公告"><span class="lb" id="gwNotL">公告事項</span><div class="sub">可不填；只有一項且沒有子項時，緊接「公告事項：」書寫、不加項次。</div>
           <div class="gwtree" id="gwNotices" data-tree="notices" aria-labelledby="gwNotL"></div></div>
@@ -1218,6 +1231,13 @@ header{padding-top:40px}
         <h2>正本、副本</h2>
         <div class="fld"><label for="gwMain">正本 <span class="req">*</span></label><div class="sub" id="gwMainHint">一行填一個單位。</div><textarea class="in" id="gwMain" data-list="mainCopies" rows="3" aria-describedby="gwMainHint"></textarea></div>
         <div class="fld"><label for="gwCc">副本</label><textarea class="in" id="gwCc" data-list="ccCopies" rows="3" aria-describedby="gwMainHint"></textarea></div>
+      </div>
+
+      <div class="gwgrp" data-only="開會通知單">
+        <h2>出席者、列席者、副本</h2>
+        <div class="fld"><label for="gwAttend">出席者 <span class="req">*</span></label><div class="sub" id="gwAttHint2">一行填一位或一個單位。</div><textarea class="in" id="gwAttend" data-list="attendees" rows="3" aria-describedby="gwAttHint2"></textarea></div>
+        <div class="fld"><label for="gwObserve">列席者</label><textarea class="in" id="gwObserve" data-list="observers" rows="2" aria-describedby="gwAttHint2"></textarea></div>
+        <div class="fld"><label for="gwCc2">副本</label><textarea class="in" id="gwCc2" data-list="ccCopies" rows="2" aria-describedby="gwAttHint2"></textarea></div>
       </div>
 
       <!-- 令 -->
@@ -3764,7 +3784,7 @@ document.querySelectorAll('[data-new]').forEach((b) => b.addEventListener('click
 $('gwAuthNote').addEventListener('change', () => { gwC().useAuthNote = $('gwAuthNote').checked; gwDirty(); });
 function gwBlank(kind) {
   return { kind: kind, fileNo: '', keepYears: '', date: '', docNo: '', speed: '普通件', secret: '普通', secretCond: '', receiver: '', contact: '', attachments: [], subject: '',
-    explain: [], measures: [], basis: '', notices: [], mainCopies: [], ccCopies: [], order: { orderType: '', name: '', post: '', effDate: '', law: '', amendMode: '', articles: '' },
+    explain: [], measures: [], basis: '', notices: [], meetReason: '', meetDate: '', meetTime: '', meetPlace: '', chair: '', meetContact: '', attendees: [], observers: [], meetNotes: [], mainCopies: [], ccCopies: [], order: { orderType: '', name: '', post: '', effDate: '', law: '', amendMode: '', articles: '' },
     body: '', bodyManual: false, bodyBase: '', useAuthNote: false };
 }
 async function gwOpenDoc(param) {
@@ -3772,7 +3792,7 @@ async function gwOpenDoc(param) {
   gwFontUi(); setTimeout(() => GWPDF.warm(), 1500); // 公文顯示後，再在背景載入 PDF 元件與字型（不拖慢開啟）
   $('gwFs').disabled = true; $('gwBar').innerHTML = ''; $('gwStatus').textContent = '讀取中…';
   try {
-    const isNew = /^new-(函|令|公告)$/.test(param);
+    const isNew = /^new-(函|令|公告|開會通知單)$/.test(param);
     const got = await Promise.all([gwLoadInit(false), isNew ? null : gwPost({ type: 'docGet', id: param })]); // 設定與公文同時讀取
     if (isNew) {
       GWS.cur = { id: '', rev: 0, status: '草稿', content: gwBlank(param.slice(4)), createKey: gwNewId(), seals: [] };
@@ -3800,7 +3820,7 @@ function gwFill() {
   document.querySelectorAll('#viewDoc [data-o]').forEach((el) => { el.value = c.order[el.dataset.o] || ''; });
   $('gwBody').value = c.body || '';
   $('gwPrefix').hidden = !(GWS.init.org.docNoPrefix);
-  gwTree('explain'); gwTree('measures'); gwTree('notices'); gwOrderUi(); gwMisc(); gwStale();
+  gwTree('explain'); gwTree('measures'); gwTree('notices'); gwTree('meetNotes'); gwOrderUi(); gwMisc(); gwStale();
   $('gwFs').disabled = gwLocked();
   const st = GWS.cur.status, rq = GWS.cur.request || null;
   const rejected = st === '草稿' && rq && rq.reason && rq.rev === GWS.cur.rev;
@@ -3825,7 +3845,8 @@ function gwStatus() {
 }
 function gwBar() {
   // 函不蓋印信，但有設定首長簽名章時可「核定」（蓋簽名章）；令、公告要有關防印圖
-  const sealable = GWS.init && (gwC().kind === '函' ? GWS.init.signReady : GWS.init.sealReady);
+  const k0 = gwC().kind;
+  const sealable = GWS.init && (k0 === '開會通知單' ? true : k0 === '函' ? GWS.init.signReady : GWS.init.sealReady); // 開會通知單蓋條戳，不需印圖
   const W = gwSealWord();
   const canSeal = sealable && GWS.init.canSeal, canReq = sealable && GWS.init.canRequest;
   const st = GWS.cur.status;
@@ -3843,7 +3864,7 @@ function gwBar() {
 function gwMisc() {
   const c = gwC();
   $('gwDateRoc').textContent = GW.rocDate(c.date) ? '公文上顯示：' + GW.rocDate(c.date) : '';
-  $('gwSecretBox').hidden = c.kind !== '函' || !c.secret || c.secret === '普通';
+  $('gwSecretBox').hidden = (c.kind !== '函' && c.kind !== '開會通知單') || !c.secret || c.secret === '普通';
   $('gwRecList').innerHTML = c.mainCopies.concat(c.ccCopies).map((x) => '<option value="' + esc(x) + '">').join('');
 }
 function gwDirty() { if (!GWS.dirty) { GWS.dirty = true; gwStatus(); } }
@@ -3869,7 +3890,7 @@ $('gwPrefix').addEventListener('click', () => {
 function gwNode(key, path) { let arr = gwC()[key], node = null; path.split('.').forEach((i) => { node = arr[+i]; arr = node.children; }); return node; }
 function gwParent(key, path) { const p = path.split('.'); const idx = +p.pop(); return { arr: p.length ? gwNode(key, p.join('.')).children : gwC()[key], idx: idx }; }
 function gwTree(key) {
-  const box = document.querySelector('[data-tree="' + key + '"]'), name = { explain: '說明', measures: '辦法', notices: '公告事項' }[key];
+  const box = document.querySelector('[data-tree="' + key + '"]'), name = { explain: '說明', measures: '辦法', notices: '公告事項', meetNotes: '備註' }[key];
   const render = (items, lv, base) => items.map((it, i) => {
     const path = base ? base + '.' + i : String(i), label = GW.itemLabel(lv, i + 1), n = items.length;
     return '<div class="gwit" style="--lv:' + lv + '"><div class="gwrow"><span class="gwlab" aria-hidden="true">' + label + '</span>' +
@@ -4049,7 +4070,7 @@ async function gwPdf(purpose) {
   return { bytes: r.bytes, rev: GWS.cur.rev, name: gwFileName('（草稿）') };
 }
 /** 函只蓋首長簽名章，叫「核定」；令、公告叫「用印」 */
-function gwSealWord() { return GWS.cur && GWS.cur.content && GWS.cur.content.kind === '函' ? '核定' : '用印'; }
+function gwSealWord() { const k = GWS.cur && GWS.cur.content && GWS.cur.content.kind; return k === '函' || k === '開會通知單' ? '核定' : '用印'; }
 function gwPreview(out, mode) { // mode：'seal' 用印、'request' 申請用印、其他＝單純預覽
   const canSealThis = mode === 'seal', req = mode === 'request';
   if (GWS.pv && GWS.pv.url) URL.revokeObjectURL(GWS.pv.url);
@@ -4057,7 +4078,7 @@ function gwPreview(out, mode) { // mode：'seal' 用印、'request' 申請用印
   GWS.pv = { url: url, out: out, rev: out.rev };
   $('gwPvF').src = url; $('gwPvOpen').href = url;
   GWS.pv.mode = mode;
-  const Wd = gwSealWord(), stamp = Wd === '核定' ? '首長簽名章' : '「' + (GWS.init.sealName || '關防') + '」' + (GWS.init.signReady ? '與首長簽名章' : '');
+ const Wd = gwSealWord(), stamp = gwC().kind === '開會通知單' ? '條戳' : Wd === '核定' ? '首長簽名章' : '「' + (GWS.init.sealName || '關防') + '」' + (GWS.init.signReady ? '與首長簽名章' : '');
   $('gwPvT').textContent = canSealThis ? Wd + '前確認：第 ' + out.rev + ' 版' : req ? '申請' + Wd + '前確認：第 ' + out.rev + ' 版' : '公文預覽（第 ' + out.rev + ' 版）';
   $('gwPvP').textContent = canSealThis
     ? '請確認內容無誤。按「確認' + Wd + '並匯出」會為這一版蓋上本機關' + stamp + '並留存 PDF；之後內容鎖定，不代表已寄送或完成發文登記。'
@@ -4096,7 +4117,7 @@ $('gwPvSeal').addEventListener('click', async () => {
         begin.sign ? gwShrinkPng(gwBytes(begin.sign.png), begin.sign.place.w, begin.sign.place.h) : null]);
       const r = await GWPDF.render(GWS.cur.content, GWS.init.org,
         begin.png ? Object.assign({}, begin.place, { png: imgs[0] }) : null,
-        begin.sign ? Object.assign({}, begin.sign.place, { png: imgs[1] }) : null);
+        begin.strip ? { strip: GWS.init.org.fullName } : begin.sign ? Object.assign({}, begin.sign.place, { png: imgs[1] }) : null);
       bytes = r.bytes;
       out = await gwPost({ type: 'docSealCommit', id: GWS.cur.id, rev: rev, requestId: GWS.sealReq.key, pdf: GWPDF.toBase64(bytes) });
     }
