@@ -514,6 +514,7 @@ dialog.cf::backdrop{background:rgba(29,34,48,.55)}
 .gwtb td{border:1px solid var(--line,#999);padding:0}.gwtb td .in{border:0;border-radius:0;min-width:7em;width:100%;padding:8px 10px}
 .gwtb td.on{outline:3px solid var(--ink);outline-offset:-3px}.gwtb td{vertical-align:middle}
 .gwtb td .in.hd{background:var(--paper2,#EEE);font-weight:600;text-align:center}
+.gwchk{display:flex;gap:8px;align-items:flex-start;font-weight:400;cursor:pointer}.gwchk input{width:20px;height:20px;margin-top:2px;flex:none}
 .gwrej{display:flex;flex-direction:column;gap:10px;padding:16px;border:2px solid var(--ink);border-radius:4px}
 .gwed{display:flex;flex-direction:column;gap:26px;padding-top:28px;max-width:820px}
 .gwed fieldset{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:26px}
@@ -1119,7 +1120,7 @@ header{padding-top:40px}
       <span><span class="k">學生會・學生法院・秘書處</span><h2>索資回覆</h2><p>查看議員向貴單位索取的資料，線上回覆內容與附件，系統會寄給索資議員。</p></span>
       <span class="go">前往回覆<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
-    <a class="card" href="#docs" data-roles="學生會,秘書處,選委會">
+    <a class="card" href="#docs" data-roles="學生會,秘書處,選委會,臺北校區學生會">
       <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 11h7M9 14.5h7M9 18h4"/></svg></span>
       <span><span class="k">學生會・議會秘書處</span><h2>公文生成</h2><p>製作函與令，儲存草稿、預覽並下載 A4 PDF；令文依欄位自動產生。</p></span>
       <span class="go">製作公文<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
@@ -1185,6 +1186,8 @@ header{padding-top:40px}
           <div class="fld"><label for="gwDocNo">發文字號</label><input class="in" id="gwDocNo" data-k="docNo" autocomplete="off" aria-describedby="gwDocNoHint">
             <div class="sub" id="gwDocNoHint">可暫留空白；系統不會自動取號。 <button type="button" class="gwlink" id="gwPrefix" hidden>帶入字軌</button></div></div>
         </div>
+        <div class="fld" id="gwAuthBox" hidden><label class="gwchk"><input type="checkbox" id="gwAuthNote"> 署名下方印出決行註記：<span id="gwAuthText"></span></label>
+          <div class="sub">依分層負責授權決行的公文才勾選；沒勾就不印。</div></div>
         <div class="two" data-only="函">
           <div class="fld"><label for="gwSpeed">速別</label><select class="in" id="gwSpeed" data-k="speed"><option>普通件</option><option>速件</option><option>最速件</option></select></div>
           <div class="fld"><label for="gwSecret">密等</label><select class="in" id="gwSecret" data-k="secret"><option>普通</option><option>密</option><option>機密</option><option>極機密</option><option>絕對機密</option></select></div>
@@ -2408,7 +2411,8 @@ function show(name) {
   if (name === 'member') {
     $('mWho').textContent = getName() ? '已登入：' + getName() + (getRole() ? '・' + getRole() : '') : '';
     document.querySelectorAll('#viewMember [data-roles]').forEach((a) => { a.hidden = a.dataset.roles.split(',').indexOf(getRole()) === -1; });
-    const note = memberNote || (isFull() ? '' : REPLY_ROLES.indexOf(getRole()) !== -1 ? '您的帳號身分可使用「提案」與「索資回覆」功能。' : '您的帳號身分可使用「提案」功能。');
+    document.querySelectorAll('#viewMember a.card:not([data-roles])').forEach((a) => { a.hidden = isDocOnly(); }); // 例如「提案」
+    const note = memberNote || (isFull() ? '' : isDocOnly() ? '您的帳號身分只能使用「公文生成」。' : REPLY_ROLES.indexOf(getRole()) !== -1 ? '您的帳號身分可使用「提案」與「索資回覆」功能。' : '您的帳號身分可使用「提案」功能。');
     $('mNote').textContent = note; $('mNote').hidden = !note; memberNote = '';
   }
   if (name === 'proposal') limitUnits();
@@ -2442,7 +2446,10 @@ const isMember = () => !!getTok();
 const FULL_ROLES = ['學生議員', '秘書處'];
 const REPLY_ROLES = ['學生會', '學生法院', '秘書處', '選委會'];
 const CL_ROLES = ['學生議員']; // 建議事項、索資、邀請列席備詢只限議員
-const PAGE_ROLES = { suggest: CL_ROLES, request: CL_ROLES, invite: CL_ROLES, reply: REPLY_ROLES, docs: ['學生會', '秘書處', '選委會'] };
+// 只能使用公文系統的身分（例如臺北校區學生會）：會內系統只看得到「公文生成」
+const DOC_ONLY_ROLES = ['臺北校區學生會'];
+const isDocOnly = () => DOC_ONLY_ROLES.indexOf(getRole()) !== -1;
+const PAGE_ROLES = { suggest: CL_ROLES, request: CL_ROLES, invite: CL_ROLES, reply: REPLY_ROLES, docs: ['學生會', '秘書處', '選委會'].concat(DOC_ONLY_ROLES) };
 const getRole = () => { try { return localStorage.getItem('memberRole') || ''; } catch (e) { return ''; } };
 const getUnits = () => { try { return JSON.parse(localStorage.getItem('memberUnits') || '[]'); } catch (e) { return []; } };
 const isFull = () => FULL_ROLES.indexOf(getRole()) !== -1;
@@ -2477,6 +2484,9 @@ function route() {
   }
   if (S.focus) { S.focus = null; }
   if (MEMBER_PAGES.indexOf(h) !== -1 && !isMember()) { afterLogin = h; show('mlogin'); return; }
+  if (isMember() && isDocOnly() && MEMBER_PAGES.indexOf(h) !== -1 && h !== 'member' && h !== 'docs') {
+    memberNote = '您的帳號身分只能使用「公文生成」。'; go('member'); return;
+  }
   if (PAGE_ROLES[h] && PAGE_ROLES[h].indexOf(getRole()) === -1) {
     memberNote = '您的帳號身分（' + (getRole() || '未設定') + '）不能使用這項功能。'; go('member'); return;
   }
@@ -3612,7 +3622,7 @@ async function loadLive() {
 /* ====== 公文生成（函、令） ======
    後端：Apps Script「公文生成.gs」（type 以 doc 開頭）；排版與令文句型共用 gongwen-core.js（全域 GW）。
    發文機關一律由後端依登入帳號判定，網頁不傳機關名稱。關防印圖只在後端讀取，不會出現在網頁。 */
-const GW_ROLES = ['學生會', '秘書處', '選委會'];
+const GW_ROLES = ['學生會', '秘書處', '選委會', '臺北校區學生會'];
 const gwAgSaved = () => { try { return sessionStorage.getItem('gwAgency') || ''; } catch (e) { return ''; } };
 const GWS = { ag: gwAgSaved(), init: null, list: [], filter: 'all', cur: null, hash: '', dirty: false, busy: false, pv: null, sealReq: null };
 const gwNewId = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
@@ -3709,8 +3719,9 @@ async function gwLoadInit(force) {
   // 可代多個機關發文（例如議會秘書處代學生議會、各委員會）：顯示切換鈕
   const ags = i.agencies || [i.agency];
   $('gwAgSwitch').hidden = ags.length < 2;
-  $('gwAgSwitch').innerHTML = ags.length < 2 ? '' : '<div class="sub" style="margin-top:12px">以哪個機關名義發文：</div><div class="row" role="group" aria-label="切換發文機關" style="margin-top:6px">' +
-    ags.map((a) => '<button type="button" class="chip pill" data-gwag="' + esc(a) + '" aria-pressed="' + (a === i.agency) + '">' + esc(a) + '</button>').join('') + '</div>';
+  // 下拉選單：機關多（各委員會等）時比按鈕清楚；清單來自「公文機關設定」的「可使用身分」
+  $('gwAgSwitch').innerHTML = ags.length < 2 ? '' : '<label class="sub" for="gwAgSel" style="display:block;margin-top:12px">以哪個機關名義發文</label>' +
+    '<select class="in" id="gwAgSel" style="margin-top:6px;max-width:420px">' + ags.map((a) => '<option value="' + esc(a) + '"' + (a === i.agency ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select>';
   $('gwAgency').textContent = $('gwAgency2').textContent = i.org.fullName || i.agency + '（機關全銜尚未設定）';
   $('gwAcct').textContent = '登入帳號：' + i.account + (i.canSeal ? '・可正式用印' : '');
   $('gwMissing').hidden = !i.missing.length;
@@ -3732,9 +3743,9 @@ async function gwOpenDocs() {
     gwRenderList();
   } catch (err) { $('gwDocsErr').textContent = err.message; $('gwList').innerHTML = ''; }
 }
-document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-gwag]'); if (!b || b.getAttribute('aria-pressed') === 'true') return;
-  GWS.ag = b.dataset.gwag; GWS.filter = 'all';
+document.addEventListener('change', (e) => {
+  if (e.target.id !== 'gwAgSel' || e.target.value === GWS.ag) return;
+  GWS.ag = e.target.value; GWS.filter = 'all';
   gwOpenDocs();
 });
 function gwRenderList() {
@@ -3750,10 +3761,11 @@ $('gwFilter').addEventListener('click', (e) => { const b = e.target.closest('[da
 document.querySelectorAll('[data-new]').forEach((b) => b.addEventListener('click', () => go('doc/new-' + b.dataset.new)));
 
 // ---------- 編輯器 ----------
+$('gwAuthNote').addEventListener('change', () => { gwC().useAuthNote = $('gwAuthNote').checked; gwDirty(); });
 function gwBlank(kind) {
   return { kind: kind, fileNo: '', keepYears: '', date: '', docNo: '', speed: '普通件', secret: '普通', secretCond: '', receiver: '', contact: '', attachments: [], subject: '',
     explain: [], measures: [], basis: '', notices: [], mainCopies: [], ccCopies: [], order: { orderType: '', name: '', post: '', effDate: '', law: '', amendMode: '', articles: '' },
-    body: '', bodyManual: false, bodyBase: '' };
+    body: '', bodyManual: false, bodyBase: '', useAuthNote: false };
 }
 async function gwOpenDoc(param) {
   $('gwErr').innerHTML = ''; GWS.dirty = false; GWS.pv = null; GWS.sealReq = null;
@@ -3782,6 +3794,8 @@ function gwFill() {
   $('gwTitle').textContent = kind;
   document.querySelectorAll('#viewDoc [data-only]').forEach((el) => { el.hidden = el.dataset.only.split(' ').indexOf(kind) === -1; });
   document.querySelectorAll('#viewDoc [data-k]').forEach((el) => { el.value = c[el.dataset.k] || ''; });
+  const an = (GWS.init && GWS.init.org && GWS.init.org.authNote) || '';
+  $('gwAuthBox').hidden = !an; $('gwAuthText').textContent = an; $('gwAuthNote').checked = !!c.useAuthNote;
   document.querySelectorAll('#viewDoc [data-list]').forEach((el) => { el.value = (c[el.dataset.list] || []).join('\n'); });
   document.querySelectorAll('#viewDoc [data-o]').forEach((el) => { el.value = c.order[el.dataset.o] || ''; });
   $('gwBody').value = c.body || '';

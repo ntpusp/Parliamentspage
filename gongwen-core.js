@@ -304,7 +304,7 @@ var GW = (function () {
     out.push(labeled('正本：', list(doc.mainCopies).join('、'), SIZE.info, { before: 14, tag: 'main' }));
     out.push(labeled('副本：', list(doc.ccCopies).join('、'), SIZE.info, { tag: 'cc' }));
     out.push(signPara(org, org.signHan, half, 30)); // 函不蓋印信；署名留空＝預留空白給首長簽名章
-    authNote(org, out);
+    authNote(org, out, doc);
     return out;
   }
 
@@ -325,7 +325,7 @@ var GW = (function () {
       out.push(P(t(line), SIZE.main, { tag: 'body' }));
     });
     out.push(signPara(org, org.signLing, PAGE.content * 0.4, 40));
-    authNote(org, out);
+    authNote(org, out, doc);
     return out;
   }
 
@@ -345,7 +345,7 @@ var GW = (function () {
     if (t(doc.basis)) out.push(labeled('依據：', t(doc.basis), SIZE.main, { tag: 'basis' }));
     section('公告事項', doc.notices, out, 0);
     out.push(signPara(org, org.signGong, PAGE.content * 0.4, 40));
-    authNote(org, out);
+    authNote(org, out, doc);
     return out;
   }
 
@@ -363,9 +363,9 @@ var GW = (function () {
     }
     return P(t(text), SIZE.sign, { indent: indent, before: before, after: t(text) ? 0 : SIGN_BLANK, tag: 'sign signAnchor' });
   }
-  /** 決行註記（例如「依業務分層規定授權秘書處決行」）：署名下方一行，12 點字 */
-  function authNote(org, out) {
-    if (t(org.authNote)) out.push(P(t(org.authNote), SIZE.info, { indent: PAGE.content * 0.4, tag: 'authNote' }));
+  /** 決行註記（例如「依業務分層規定授權秘書處決行」）：公文勾選「印出決行註記」才印在署名下方，12 點字 */
+  function authNote(org, out, doc) {
+    if (t(org.authNote) && doc && doc.useAuthNote) out.push(P(t(org.authNote), SIZE.info, { indent: PAGE.content * 0.4, tag: 'authNote' }));
   }
 
   function layout(doc, org) {
