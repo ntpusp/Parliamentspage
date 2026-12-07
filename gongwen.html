@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>學生自治公文系統</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="robots" content="noindex">
+<style>
+:root{--acc:#5f7487;--acc2:#4f6476;--bg:#f3f6f8;--card:#fff;--ink:#2f3a44;--mut:#5f6d79;--line:#dde4ea;--th:#e8eef2;--sel:#eef3f7;--rose:#94605a;--rosebg:#ecdcd8;--bluebg:#e3eaf0;--blue:#445869;--okbg:#e1ebe6;--ok:#3f5f50;--greybg:#eef1f3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc2)}
+:focus-visible{outline:3px solid #8fb0cf;outline-offset:2px}
+header{background:#fff;border-bottom:3px solid var(--acc)}
+.hd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 24px}
+.logo{display:flex;align-items:center;gap:12px;margin-right:auto;text-decoration:none;color:var(--ink)}
+.logo b{font-size:18px;font-weight:500;letter-spacing:.06em}
+.who{font-size:14px;color:var(--mut)}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;padding:0 24px}
+.tabs a{padding:10px 18px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.tabs a.on{background:var(--acc);color:#fff;font-weight:700}
+.tabs .n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:var(--rosebg);color:var(--rose);font-size:12px;text-align:center}
+.tabs a.on .n{background:#fff}
+main{padding:18px 24px 40px;max-width:1500px;margin:0 auto}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.panel h2{margin:0 0 10px;font-size:17px}
+.btn{min-height:42px;padding:0 18px;border:1px solid #cdd7df;border-radius:8px;background:#fff;color:var(--acc2);font-weight:700;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.warn{color:var(--rose)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.in{min-height:40px;border:1px solid #cdd7df;border-radius:8px;padding:6px 10px;background:#fff;width:100%;font-size:15px}
+textarea.in{min-height:70px;resize:vertical;line-height:1.6}
+label.f{display:grid;gap:3px;font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:#fff}
+th{background:var(--th);text-align:left;font-weight:700;padding:9px 10px;border-bottom:1px solid #d3dde5;white-space:nowrap;font-size:14px}
+td{padding:10px;border-top:1px solid var(--th);vertical-align:top;font-size:14px}
+tr.go{cursor:pointer}tr.go:hover td{background:var(--sel)}
+.scroll{overflow-x:auto}
+.chip{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;white-space:nowrap;background:var(--greybg);color:var(--mut)}
+.c-rose{background:var(--rosebg);color:#7f4f49}.c-blue{background:var(--bluebg);color:var(--blue)}.c-ok{background:var(--okbg);color:var(--ok)}
+.sub{font-size:13px;color:var(--mut)}
+.err{color:var(--rose);font-size:14px;margin:8px 0 0;white-space:pre-wrap}
+.info{background:var(--sel);border-radius:8px;padding:10px 14px;font-size:14px;margin:0 0 12px}
+.empty{padding:22px;text-align:center;color:var(--mut)}
+.grid{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.grid>.l{flex:1 1 380px;max-width:520px}.grid>.r{flex:999 1 520px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 18px}
+.steps li{display:flex;gap:8px;align-items:flex-start;font-size:13px}
+.dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;flex:none;border:2px solid #cdd7df;color:var(--mut)}
+.dot.done{background:var(--acc);border-color:var(--acc);color:#fff}.dot.now{border:3px solid var(--rose);color:var(--rose);font-weight:700}
+.hist{list-style:none;margin:0;padding:0;font-size:13px}
+.hist li{padding:6px 0;border-top:1px solid var(--th)}.hist time{color:var(--mut);margin-right:8px}
+.pdf{width:100%;height:78vh;min-height:560px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.kv{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 12px;margin:0;font-size:14px}.kv dt{color:var(--mut)}.kv dd{margin:0}
+.radio{display:flex;flex-wrap:wrap;gap:8px}.radio label{flex:1 1 150px;display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+.radio input{margin-top:4px}
+.login{max-width:380px;margin:60px auto}
+@media(max-width:700px){.hd,.tabs{padding-left:12px;padding-right:12px}main{padding:12px}.pdf{height:70vh}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <a class="logo" href="#home"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h10l6 6v16a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="none" stroke="#5f7487" stroke-width="2.2" stroke-linejoin="round"/><path d="M19 4v6h6" fill="none" stroke="#5f7487" stroke-width="2.2" stroke-linejoin="round"/><path d="M11.5 17h9" stroke="#5f7487" stroke-width="2.2" stroke-linecap="round"/></svg><b>學生自治公文系統</b></a>
+    <span class="who" id="who"></span>
+    <a class="btn pri" id="newDoc" href="index.html#doc/new-函" style="display:none;align-items:center;text-decoration:none">＋ 撰寫公文</a>
+    <button class="btn" id="logout" type="button" style="display:none">登出</button>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="功能"></nav>
+</header>
+<main id="main"><div class="empty">讀取中…</div></main>
+
+<script src="gongwen-core.js"></script>
+<script src="gongwen-pdf.js"></script>
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbwZE63WWksqAi3wLooESVdFFwMyEpqEZIn5ez6EA-OaHtRznH0bFEANbFFrJDreazoR/exec';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tok = () => { try { return localStorage.getItem('memberToken') || ''; } catch (e) { return ''; } };
+const setTok = (t, n) => { try { if (t) { localStorage.setItem('memberToken', t); localStorage.setItem('memberName', n || ''); } else { localStorage.removeItem('memberToken'); localStorage.removeItem('memberName'); } } catch (e) {} };
+const newId = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const isMobile = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const S = { home: null, me: null, busy: false };
+
+async function api(data) {
+  let out;
+  try {
+    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ token: tok() }, data)) });
+    out = await res.json();
+  } catch (e) { throw new Error('連線失敗，請確認網路後再試一次。'); }
+  if (out.relogin) { setTok(''); showLogin(out.error); throw new Error(out.error); }
+  if (!out.ok) { const e = new Error(out.error || '操作失敗，請稍後再試。'); e.problems = out.problems; e.notMember = out.notMember; throw e; }
+  return out;
+}
+const errText = (e) => e.message + (e.problems ? '\n' + e.problems.map((p) => '・' + p.msg).join('\n') : '');
+
+// ---------- 登入 ----------
+function showLogin(msg) {
+  $('tabs').innerHTML = ''; $('who').textContent = ''; $('newDoc').style.display = 'none'; $('logout').style.display = 'none';
+  $('main').innerHTML = '<form class="panel login" id="lf"><h2>登入</h2><p class="sub" style="margin-top:0">使用會內系統帳號登入。</p>' +
+    '<label class="f">帳號<input class="in" id="lu" autocomplete="username" required></label><br>' +
+    '<label class="f">密碼<input class="in" id="lp" type="password" autocomplete="current-password" required></label>' +
+    '<p class="err" id="le">' + esc(msg || '') + '</p><div class="btns" style="margin-top:12px"><button class="btn pri" type="submit">登入</button></div></form>';
+  $('lf').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('le').textContent = '登入中…';
+    try {
+      const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ type: 'login', user: $('lu').value.trim(), pass: $('lp').value }) });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error || '登入失敗');
+      setTok(out.token, out.name); try { localStorage.setItem('memberRole', out.role || ''); } catch (er) {}
+      route(true);
+    } catch (err) { $('le').textContent = err.message; }
+  });
+}
+$('logout').addEventListener('click', async () => { try { await api({ type: 'logout' }); } catch (e) {} setTok(''); showLogin('已登出。'); });
+
+// ---------- 版面 ----------
+function tabs(cur) {
+  const h = S.home, me = S.me;
+  const n = { inbox: h.toSign.length + h.toAssign.length, todo: h.todo.length, mine: h.myCases.length };
+  const T = [['inbox', '收文'], ['todo', '待核'], ['sent', '發文'], ['mine', '我的公文']].concat(me.isAdmin ? [['admin', '機關管理']] : []);
+  $('tabs').innerHTML = T.map((t) => '<a href="#' + t[0] + '" class="' + (cur === t[0] ? 'on' : '') + '">' + t[1] + (n[t[0]] ? '<span class="n">' + n[t[0]] + '</span>' : '') + '</a>').join('');
+  $('who').textContent = me.label + '・' + me.agFull + (me.unit ? '・' + me.unit : '') + (me.isHead ? '（首長）' : me.isAdmin ? '（管理員）' : '');
+  $('newDoc').style.display = isMobile() ? 'none' : 'inline-flex'; $('logout').style.display = '';
+}
+const chip = (t) => {
+  const k = /待簽收|退回|待分文/.test(t) ? 'c-rose' : /陳核中|擬辦中|已決行|待函復/.test(t) ? 'c-blue' : /已發文|已結案|已簽收/.test(t) ? 'c-ok' : '';
+  return '<span class="chip ' + k + '">' + esc(t) + '</span>';
+};
+function table(head, rows, empty) {
+  if (!rows.length) return '<div class="empty">' + esc(empty) + '</div>';
+  return '<div class="scroll"><table><thead><tr>' + head.map((x) => '<th>' + x + '</th>').join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+}
+const caseRow = (x, cols) => '<tr class="go" data-go="case/' + esc(x.id) + '">' + cols.map((c) => '<td>' + c + '</td>').join('') + '</tr>';
+
+async function loadHome(force) { if (!S.home || force) { S.home = await api({ type: 'gxHome' }); S.me = S.home.me; } return S.home; }
+
+function viewInbox() {
+  const h = S.home;
+  let html = '';
+  if (S.me.isRecv) {
+    html += '<section class="panel"><h2>待簽收（' + h.toSign.length + '）</h2>' + table(['投遞時間', '來文機關', '文號', '主旨', '別', ''], h.toSign.map((d) =>
+      '<tr><td>' + esc(d.time) + '</td><td>' + esc(d.fromFull) + '</td><td>' + esc(d.docNo) + '</td><td><b>' + esc(d.subject) + '</b></td><td>' + esc(d.copy) + '</td>' +
+      '<td class="btns"><button class="btn" data-pdf-dlv="' + esc(d.dlvId) + '">開啟</button><button class="btn pri" data-sign="' + esc(d.dlvId) + '">簽收</button></td></tr>'), '沒有待簽收的來文。') + '</section>';
+    if (h.toAssign.length) html += '<section class="panel"><h2>已簽收、待分文（' + h.toAssign.length + '）</h2>' + table(['來文', '主旨', '文號', '狀態'], h.toAssign.map((x) => caseRow(x, [esc(x.issue), '<b>' + esc(x.subject) + '</b>', esc(x.docNo), chip(x.status)])), '') + '</section>';
+  }
+  html += '<section class="panel"><h2>收文登記簿</h2>' + table(['收文時間', '來文機關', '文號', '主旨', '別', '狀態', '承辦'], h.inbox.map((d) =>
+    (d.caseId ? '<tr class="go" data-go="case/' + esc(d.caseId) + '">' : '<tr>') + '<td>' + esc(d.time) + '</td><td>' + esc(d.fromFull) + '</td><td>' + esc(d.docNo) + '</td><td><b>' + esc(d.subject) + '</b></td><td>' + esc(d.copy) + '</td><td>' +
+    chip(d.status) + (d.signed ? '<div class="sub">' + esc(d.signedBy) + ' ' + esc(d.signed) + '</div>' : '') + '</td><td>' + esc(d.handler) + '</td></tr>'), '目前沒有來文。') + '</section>';
+  $('main').innerHTML = html;
+}
+function viewTodo() {
+  const h = S.home;
+  let html = '<section class="panel"><h2>待我核判（' + h.todo.length + '）</h2>' + table(['類別', '主旨', '文別', '承辦', '關卡', '更新'], h.todo.map((x) =>
+    caseRow(x, [esc(x.type), '<b>' + esc(x.subject) + '</b>', esc(x.kind), esc(x.handler), esc(x.next), esc(x.updated)])), '目前沒有待核判的公文。') + '</section>';
+  if (S.me.isHead) html += '<section class="panel"><h2>授權單位決行（供知悉，免核）</h2>' + table(['主旨', '發文名義', '文號', '決行', '發文時間'], h.informed.map((x) =>
+    caseRow(x, ['<b>' + esc(x.subject) + '</b>', esc(x.issue), esc(x.docNo), chip(x.status), esc(x.sent)])), '沒有授權單位決行的公文。') + '</section>';
+  $('main').innerHTML = html;
+}
+function viewSent() {
+  const h = S.home;
+  $('main').innerHTML = '<section class="panel"><h2>發文登記簿</h2>' + table(['發文時間', '文號', '發文名義', '主旨', '受文機關簽收', '狀態'], h.sent.map((x) =>
+    caseRow(x, [esc(x.sent || '—'), esc(x.docNo), esc(x.issue), '<b>' + esc(x.subject) + '</b>',
+      x.dlv.length ? x.dlv.map((d) => esc(d.ag) + '（' + esc(d.copy) + '）' + (d.signed ? chip('已簽收') : chip('待簽收'))).join('<br>') : '<span class="sub">無系統內受文機關</span>', chip(x.status)])), '尚無發文。') + '</section>';
+}
+function viewMine() {
+  const h = S.home;
+  $('main').innerHTML = '<section class="panel"><h2>需要我處理</h2>' + table(['類別', '主旨', '文別', '狀態', '更新'], h.myCases.map((x) =>
+    caseRow(x, [esc(x.type), '<b>' + esc(x.subject) + '</b>', esc(x.kind), chip(x.status), esc(x.updated)])), '沒有需要您處理的公文。') + '</section>' +
+    '<section class="panel"><h2>陳核中（我承辦）</h2>' + table(['主旨', '目前關卡', '更新'], h.watching.map((x) => caseRow(x, ['<b>' + esc(x.subject) + '</b>', esc(x.next), esc(x.updated)])), '沒有陳核中的公文。') + '</section>' +
+    '<p class="sub">撰寫新公文：按右上角「撰寫公文」，在會內系統的公文編輯器完成稿件後按「送陳核」。</p>';
+}
+
+// ---------- PDF ----------
+function b64bytes(b64) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+function showPdf(box, bytes, name) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  box.innerHTML = '<div class="btns" style="margin-bottom:8px"><a class="btn" href="' + url + '" download="' + esc(name || '公文.pdf') + '" style="display:inline-flex;align-items:center;text-decoration:none">下載 PDF</a><a class="btn" href="' + url + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">另開視窗</a></div><iframe class="pdf" title="公文 PDF" src="' + url + '"></iframe>';
+}
+async function openDlvPdf(dlvId) {
+  const w = window.open('', '_blank');
+  try { const o = await api({ type: 'gxPdf', dlvId: dlvId }); const url = URL.createObjectURL(new Blob([b64bytes(o.pdf)], { type: 'application/pdf' })); if (w) w.location = url; else location.href = url; }
+  catch (e) { if (w) w.close(); alert(e.message); }
+}
+async function needFont(box) {
+  if (await GWPDF.fontReady()) return true;
+  box.innerHTML = '<div class="info"><b>第一次產生 PDF 請先讀取標楷體。</b>字型只存在這台電腦的瀏覽器，不會上傳。<div class="btns" style="margin-top:10px">' +
+    (GWPDF.canQuerySystem() ? '<button class="btn pri" id="fsys" type="button">讀取電腦的標楷體</button>' : '') +
+    '<label class="btn" style="display:inline-flex;align-items:center">選擇字型檔…<input id="ffile" type="file" accept=".ttf" hidden></label></div><p class="sub">Windows：C:\\Windows\\Fonts\\kaiu.ttf</p><p class="err" id="ferr"></p></div>';
+  return new Promise((resolve) => {
+    const done = () => resolve(true), fail = (e) => { $('ferr').textContent = e.message; };
+    if ($('fsys')) $('fsys').onclick = () => GWPDF.loadSystemFont().then(done, fail);
+    $('ffile').onchange = (e) => GWPDF.loadFontFile(e.target.files[0]).then(done, fail);
+  });
+}
+async function shrinkPng(bytes, wMm, hMm) {
+  try {
+    const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const maxW = Math.round(wMm / 25.4 * 400), maxH = Math.round(hMm / 25.4 * 400), k = Math.min(1, maxW / bmp.width, maxH / bmp.height);
+    if (k >= 0.95) return bytes;
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+    return blob ? new Uint8Array(await blob.arrayBuffer()) : bytes;
+  } catch (e) { return bytes; }
+}
+
+// ---------- 案件 ----------
+async function viewCase(id) {
+  $('main').innerHTML = '<div class="empty">讀取中…</div>';
+  const o = await api({ type: 'gxCase', id: id }), c = o.case, me = S.me;
+  const step = (s, i) => '<li><span class="dot ' + (s.now ? 'now' : s.done ? 'done' : '') + '">' + (s.done && !s.now ? '✓' : i + 2) + '</span><span><b>' + esc(s.act === '核' ? '核稿' : '決行') + '</b><br>' + esc(s.who) + '</span></li>';
+  const stepper = '<ul class="steps"><li><span class="dot done">1</span><span><b>承辦</b><br>' + esc(c.handlerLabel || '（待分文）') + '</span></li>' + c.steps.map(step).join('') +
+    (c.informed ? '<li><span class="dot" style="border-style:dashed">知</span><span><b>首長知悉</b><br>授權單位決行</span></li>' : '') + '</ul>';
+  let act = '';
+  const note = '<label class="f">意見' + (c.myTurn ? '（退回時必填）' : '') + '<textarea class="in" id="note" rows="2"></textarea></label>';
+  if (c.myTurn) {
+    act += note + '<div class="btns" style="margin-top:10px">' + (c.myAct === '決行' ? '<button class="btn pri" data-act="決行">決行' + (c.type === '發文' ? '並發送' : '') + '</button>' : '<button class="btn pri" data-act="核可">核可（陳上一層）</button>') +
+      (c.canEscalate ? '<button class="btn" data-act="上呈">上呈首長</button>' : '') + '<button class="btn warn" data-act="退回">退回承辦</button></div>' +
+      (c.type === '發文' && c.myAct === '決行' ? '<p class="sub">決行後系統配發文號、填發文日期，並在這台電腦產生正式版、蓋章、發送給受文機關。</p>' : '');
+  }
+  if (c.type === '發文') {
+    if (c.isHandler && (c.status === '草稿' || c.status === '退回')) act += '<div class="btns"><a class="btn" href="index.html#doc/' + esc(c.docId) + '" style="display:inline-flex;align-items:center;text-decoration:none">編輯稿件</a><button class="btn pri" data-submit="1">送陳核</button></div>';
+    if (c.isHandler && c.status === '陳核中' && !c.myTurn) act += '<div class="btns"><button class="btn" data-withdraw="1">撤回修改</button></div>';
+    if (c.canSeal) act += '<div class="btns"><button class="btn pri" data-seal="1">產生正式版並發送</button></div><p class="sub">已決行（文號 ' + esc(c.docNo) + '），尚未發送。</p>';
+  } else {
+    if (c.status === '待分文' || (c.status === '擬辦中' && me.isRecv && !c.isHandler)) {
+      act += '<div class="btns" style="align-items:end"><label class="f" style="flex:1 1 240px">分文給承辦人<select class="in" id="asg">' + (o.accounts || []).map((a) => '<option value="' + esc(a.u) + '" data-unit="' + esc(a.unit) + '"' + (a.u === c.handler ? ' selected' : '') + '>' + esc(a.label) + '</option>').join('') + '</select></label><button class="btn pri" data-assign="1">' + (c.status === '待分文' ? '分文' : '改分') + '</button></div>';
+    }
+    if (c.isHandler && c.status === '擬辦中') {
+      act += '<div class="radio" style="margin:6px 0 10px">' + [['存查', '不需回覆；單位主管決行後歸檔，主管可上呈首長'], ['函復', '經主管核、首長決行後，建立復函再走發文層核'], ['簽辦', '另陳意見或轉其他單位處理']].map((m, i) =>
+        '<label><input type="radio" name="pm" value="' + m[0] + '"' + (i ? '' : ' checked') + '><span><b>' + m[0] + '</b><br><span class="sub">' + m[1] + '</span></span></label>').join('') + '</div>' +
+        '<label class="f">擬辦意見<textarea class="in" id="ptext" rows="3"></textarea></label><div class="btns" style="margin-top:10px"><button class="btn pri" data-propose="1">送陳核</button></div>';
+    }
+    if (c.isHandler && c.status === '待函復') act += '<div class="btns"><button class="btn pri" data-reply="1">建立復函</button><button class="btn" data-close="1">結案（不另函復）</button></div>';
+    if (c.isHandler && c.status === '陳核中' && !c.myTurn) act += '<div class="btns"><button class="btn" data-withdraw="1">撤回修改</button></div>';
+  }
+  const kv = [['類別', esc(c.type)], ['狀態', chip(c.status)], ['發文名義', esc(c.issue)], ['文別', esc(c.kind)], ['文號', esc(c.docNo || '（決行後配號）')], ['承辦', esc(c.handlerLabel || '—') + (c.unit ? '（' + esc(c.unit) + '）' : '')]]
+    .concat(c.decidedBy ? [['決行', esc(c.decidedBy) + ' ' + esc(c.decidedAt)]] : []).concat(c.sentAt ? [['發文時間', esc(c.sentAt)]] : [])
+    .concat(c.propose ? [['擬辦', esc(c.propose.mode) + (c.propose.text ? '：' + esc(c.propose.text) : '')]] : []);
+  const dlv = o.dlv && o.dlv.length ? '<section class="panel"><h2>投遞與簽收</h2>' + o.dlv.map((d) => '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--th)"><span>' + esc(d.ag) + '（' + esc(d.copy) + '）</span><span>' +
+    (d.signed ? chip('已簽收') + '<span class="sub"> ' + esc(d.by) + ' ' + esc(d.signed) + '</span>' : chip('已投遞、待簽收')) + '</span></div>').join('') + '</section>' : '';
+  const rel = (o.origin ? '<div>原案：<a href="#case/' + esc(o.origin.id) + '">' + esc(o.origin.subject) + '</a></div>' : '') + (o.incoming ? '<div>來文：' + esc(o.incoming.fromFull) + ' ' + esc(o.incoming.docNo) + '</div>' : '') +
+    o.replies.map((r) => '<div>復函：<a href="#case/' + esc(r.id) + '">' + esc(r.docNo || r.subject) + '</a> ' + chip(r.status) + '</div>').join('');
+  $('main').innerHTML = '<p><a href="#' + (c.type === '收文' ? 'inbox' : 'mine') + '">← 返回</a></p><div class="grid"><div class="l">' +
+    '<section class="panel"><span class="sub">' + esc(c.id) + '</span><h2 style="margin-top:2px">' + esc(c.subject) + '</h2>' + stepper + '</section>' +
+    (act ? '<section class="panel"><h2>下一步</h2>' + act + '<p class="err" id="aerr"></p></section>' : '') +
+    '<section class="panel"><h2>案件資訊</h2><dl class="kv">' + kv.map((x) => '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>').join('') + '</dl>' + (rel ? '<div style="margin-top:10px;font-size:14px">' + rel + '</div>' : '') + '</section>' + dlv +
+    '<section class="panel"><h2>辦理歷程</h2><ul class="hist">' + o.log.slice().reverse().map((l) => '<li><time>' + esc(l.time) + '</time><b>' + esc(l.who) + '</b>　' + esc(l.step ? l.step + '・' : '') + esc(l.action) + (l.note ? '<div class="sub">' + esc(l.note) + '</div>' : '') + '</li>').join('') + '</ul></section>' +
+    '</div><div class="r"><section class="panel"><h2>' + (c.type === '收文' || c.status === '已發文' ? '公文' : '稿（決行前不蓋章、不配號）') + '</h2><div id="pdfbox"><div class="sub">讀取中…</div></div></section></div></div>';
+  const box = $('pdfbox');
+  // 公文：收文與已發文讀正式版；其餘在這台電腦用標楷體產生稿
+  if (c.type === '收文' || c.status === '已發文') {
+    api({ type: 'gxPdf', caseId: c.id }).then((p) => showPdf(box, b64bytes(p.pdf), p.name), (e) => { box.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+  } else if (o.doc) {
+    if (isMobile()) box.innerHTML = '<p class="sub">手機無法產生 PDF（沒有標楷體），請用電腦檢視稿件。</p>';
+    else box.innerHTML = '<button class="btn" id="pv">產生稿件預覽</button>';
+    if ($('pv')) $('pv').onclick = async () => {
+      if (!await needFont(box)) return;
+      box.innerHTML = '<div class="sub">產生中…</div>';
+      try { const r = await GWPDF.render(o.doc.content, o.org, null); showPdf(box, r.bytes, (c.subject || '稿') + '（稿）.pdf'); } catch (e) { box.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; }
+    };
+  }
+  S.caseObj = o;
+}
+
+async function run(btn, fn) {
+  if (S.busy) return; S.busy = true;
+  const err = $('aerr'); if (err) err.textContent = '';
+  const old = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = '處理中…'; }
+  try { await fn(); } catch (e) { if (err) err.textContent = errText(e); else alert(errText(e)); }
+  finally { S.busy = false; if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = old; } }
+}
+/** 產生正式版並發送：後端提供印圖 → 這台電腦排版疊印 → 上傳留存、投遞 */
+async function sealAndSend(caseId) {
+  const box = $('pdfbox');
+  if (isMobile()) throw new Error('手機無法產生正式版，請改用電腦按「產生正式版並發送」。');
+  if (!await needFont(box)) return;
+  box.innerHTML = '<div class="sub">產生正式版中…</div>';
+  const key = newId();
+  const b = await api({ type: 'gxSealBegin', caseId: caseId, requestId: key });
+  if (b.done) return;
+  const imgs = await Promise.all([b.png ? shrinkPng(b64bytes(b.png), b.place.w, b.place.h) : null, b.sign ? shrinkPng(b64bytes(b.sign.png), b.sign.place.w, b.sign.place.h) : null]);
+  const r = await GWPDF.render(b.content, b.org, b.png ? Object.assign({}, b.place, { png: imgs[0] }) : null,
+    b.strip ? { strip: b.org.fullName } : b.sign ? Object.assign({}, b.sign.place, { png: imgs[1] }) : null);
+  await api({ type: 'gxSealCommit', caseId: caseId, requestId: key, rev: b.rev, pdf: GWPDF.toBase64(r.bytes) });
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-go],[data-act],[data-sign],[data-pdf-dlv],[data-assign],[data-propose],[data-reply],[data-close],[data-submit],[data-withdraw],[data-seal]');
+  if (!t) return;
+  const c = S.caseObj && S.caseObj.case;
+  if (t.dataset.go) { location.hash = '#' + t.dataset.go; return; }
+  if (t.dataset.pdfDlv) { openDlvPdf(t.dataset.pdfDlv); return; }
+  if (t.dataset.sign) return run(t, async () => { const o = await api({ type: 'gxSign', dlvId: t.dataset.sign }); await loadHome(true); location.hash = '#case/' + o.caseId; });
+  if (!c) return;
+  const reload = async () => { await loadHome(true); await viewCase(c.id); tabs(''); };
+  if (t.dataset.act) return run(t, async () => {
+    const o = await api({ type: 'gxAct', caseId: c.id, action: t.dataset.act, note: ($('note') || {}).value || '' });
+    if (o.needSeal) { try { await sealAndSend(c.id); } catch (er) { await reload(); throw new Error('已決行（文號 ' + o.docNo + '），但正式版尚未發送：' + er.message + '\n可稍後按「產生正式版並發送」。'); } }
+    await reload();
+  });
+  if (t.dataset.seal) return run(t, async () => { await sealAndSend(c.id); await reload(); });
+  if (t.dataset.submit) return run(t, async () => { const o = await api({ type: 'gxSubmit', docId: c.docId }); if (o.needSeal) await sealAndSend(c.id); await reload(); });
+  if (t.dataset.withdraw) return run(t, async () => { await api({ type: 'gxWithdraw', caseId: c.id }); await reload(); });
+  if (t.dataset.assign) return run(t, async () => { const s = $('asg'), op = s.options[s.selectedIndex]; await api({ type: 'gxAssign', caseId: c.id, u: s.value, unitId: op ? op.dataset.unit : '' }); await reload(); });
+  if (t.dataset.propose) return run(t, async () => { const m = document.querySelector('input[name="pm"]:checked'); await api({ type: 'gxPropose', caseId: c.id, mode: m ? m.value : '', text: $('ptext').value }); await reload(); });
+  if (t.dataset.reply) return run(t, async () => { const o = await api({ type: 'gxReply', caseId: c.id }); location.href = 'index.html#doc/' + encodeURIComponent(o.docId); });
+  if (t.dataset.close) return run(t, async () => { await api({ type: 'gxClose', caseId: c.id }); await reload(); });
+});
+
+// ---------- 機關管理 ----------
+async function viewAdmin() {
+  $('main').innerHTML = '<div class="empty">讀取中…</div>';
+  const o = await api({ type: 'gxAdminGet' }), me = S.me;
+  const accLabel = (u) => { const a = o.accounts.find((x) => x.u === u); return a ? (a.name || u) + '（' + u + '）' : u; };
+  const accOpts = (sel) => '<option value="">（未指定，由首長兼）</option>' + o.accounts.filter((a) => a.on).map((a) => '<option value="' + esc(a.u) + '"' + (a.u === sel ? ' selected' : '') + '>' + esc(accLabel(a.u)) + '</option>').join('');
+  const unitName = (id) => (o.units.find((u) => u.id === id) || {}).name || '（機關本部）';
+  const unitOpts = (sel) => '<option value="">（機關本部）</option>' + o.units.filter((u) => u.on).map((u) => '<option value="' + esc(u.id) + '"' + (u.id === sel ? ' selected' : '') + '>' + esc(u.name) + '</option>').join('');
+  $('main').innerHTML =
+    '<section class="panel"><span class="sub">機關</span><h2 style="margin:2px 0 8px;font-size:22px">' + esc(o.org.full) + '</h2><dl class="kv"><dt>機關首長</dt><dd>' + esc(o.org.chief || '（未設定，請洽系統管理員）') + '</dd></dl>' +
+    '<div class="btns" style="margin-top:10px;align-items:end"><label class="f" style="flex:1 1 260px">來文 Email 提醒寄到<input class="in" id="omail" value="' + esc(o.org.mail) + '" placeholder="留空＝用公文機關設定的電子信箱"></label><button class="btn" id="osave">儲存</button></div></section>' +
+    '<section class="panel"><h2>下屬單位</h2>' + table(['單位', '單位主管', '可作為發文名義', '授權決行', '帳號數', '狀態', ''], o.units.map((u) =>
+      '<tr><td><b>' + esc(u.name) + '</b></td><td>' + esc(u.headLabel || '（首長兼）') + '</td><td>' + (u.issue ? esc(u.issue) : '—') + '</td><td>' + (u.auth ? chip('已授權決行') : '<span class="chip">未授權</span>') + '</td><td>' + u.count + '</td><td>' + (u.on ? '啟用' : '停用') + '</td>' +
+      '<td><button class="btn" data-uedit="' + esc(u.id) + '">編輯</button></td></tr>'), '尚未登錄單位。') +
+    '<form id="uf" class="btns" style="margin-top:14px;align-items:end;border-top:1px solid var(--th);padding-top:12px"><input type="hidden" id="uid">' +
+    '<label class="f" style="flex:1 1 150px">單位名稱<input class="in" id="uname" required></label>' +
+    '<label class="f" style="flex:1 1 180px">單位主管<select class="in" id="uhead">' + accOpts('') + '</select></label>' +
+    '<label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="uissue">可作為發文名義</label>' +
+    '<label class="f" style="flex:1 1 150px">發文名義（空白＝單位名稱）<input class="in" id="uissuen"></label>' +
+    (me.isHead ? '<label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="uauth">依業務分層規定授權本單位決行</label>' : '') +
+    '<label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="uon" checked>啟用</label>' +
+    '<button class="btn pri" type="submit" id="usub">登錄單位</button><button class="btn" type="button" id="uclr">清除</button></form><p class="err" id="uerr"></p>' +
+    '<p class="sub">只有首長能授權單位決行；授權單位的承辦人才看得到「依業務分層規定授權本單位決行」選項。新的發文名義需請秘書處在「公文機關設定」補填發文字軌、地址等資料。</p></section>' +
+    '<section class="panel"><h2>帳號</h2>' + table(['帳號', '姓名', '所屬單位', '權限', '收文人員', '狀態', ''], o.accounts.map((a) =>
+      '<tr><td>' + esc(a.u) + '</td><td>' + esc(a.name) + (a.missing ? ' <span class="chip c-rose">會內帳號不存在</span>' : '') + '</td><td>' + esc(unitName(a.unit)) + '</td><td>' +
+      (o.org.admins.indexOf(a.u) !== -1 ? chip('機關管理員') : o.units.some((u) => u.head === a.u) ? '<span class="chip c-blue">單位主管</span>' : '<span class="chip">一般帳號</span>') + '</td><td>' + (o.org.recv.indexOf(a.u) !== -1 ? '是' : '') + '</td><td>' + (a.on ? '啟用' : '停用') + '</td>' +
+      '<td><button class="btn" data-aedit="' + esc(a.u) + '">編輯</button></td></tr>'), '尚未建立帳號。') +
+    '<form id="af" class="btns" style="margin-top:14px;align-items:end;border-top:1px solid var(--th);padding-top:12px">' +
+    '<label class="f" style="flex:1 1 130px">帳號<input class="in" id="au" required autocomplete="off"></label>' +
+    '<label class="f" style="flex:1 1 120px">姓名<input class="in" id="aname"></label>' +
+    '<label class="f" style="flex:1 1 150px">所屬單位<select class="in" id="aunit">' + unitOpts('') + '</select></label>' +
+    '<label class="f" style="flex:1 1 150px">密碼（新帳號必填；留空＝不改）<input class="in" id="apass" type="text" autocomplete="new-password"></label>' +
+    (me.isHead ? '<label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="aadmin">機關管理員</label>' : '') +
+    '<label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="arecv">收文人員</label>' +
+    '<label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="aon" checked>啟用</label>' +
+    '<button class="btn pri" type="submit">儲存帳號</button><button class="btn" type="button" id="aclr">清除</button></form><p class="err" id="aerr2"></p>' +
+    '<p class="sub">新帳號會加入會內帳號（身分「公文系統」，只能使用公文系統），請把帳號與初始密碼交給本人。既有的會內帳號只會被加入本機關，不會改動其密碼。單位主管在「下屬單位」指定。</p></section>';
+  $('osave').onclick = () => run($('osave'), async () => { await api({ type: 'gxOrgSave', mail: $('omail').value }); });
+  const fillU = (u) => { $('uid').value = u ? u.id : ''; $('uname').value = u ? u.name : ''; $('uhead').value = u ? u.head : ''; $('uissue').checked = !!(u && u.issue); $('uissuen').value = u ? u.issue : ''; if ($('uauth')) $('uauth').checked = !!(u && u.auth); $('uon').checked = !u || u.on; $('usub').textContent = u ? '更新單位' : '登錄單位'; };
+  $('uclr').onclick = () => fillU(null);
+  document.querySelectorAll('[data-uedit]').forEach((b) => { b.onclick = () => { fillU(o.units.find((u) => u.id === b.dataset.uedit)); $('uname').focus(); }; });
+  $('uf').onsubmit = (e) => { e.preventDefault(); run($('usub'), async () => {
+    try { await api({ type: 'gxUnitSave', id: $('uid').value, name: $('uname').value, head: $('uhead').value, issue: $('uissue').checked, issueName: $('uissuen').value, auth: $('uauth') ? $('uauth').checked : undefined, on: $('uon').checked }); }
+    catch (er) { $('uerr').textContent = errText(er); return; }
+    await loadHome(true); viewAdmin();
+  }); };
+  const fillA = (a) => { $('au').value = a ? a.u : ''; $('au').readOnly = !!a; $('aname').value = a ? a.name : ''; $('aunit').value = a ? a.unit : ''; $('apass').value = ''; if ($('aadmin')) $('aadmin').checked = !!(a && o.org.admins.indexOf(a.u) !== -1); $('arecv').checked = !!(a && o.org.recv.indexOf(a.u) !== -1); $('aon').checked = !a || a.on; };
+  $('aclr').onclick = () => fillA(null);
+  document.querySelectorAll('[data-aedit]').forEach((b) => { b.onclick = () => { fillA(o.accounts.find((a) => a.u === b.dataset.aedit)); $('aname').focus(); }; });
+  $('af').onsubmit = (e) => { e.preventDefault(); const btn = e.submitter; run(btn, async () => {
+    try { await api({ type: 'gxAccSave', u: $('au').value, name: $('aname').value, unit: $('aunit').value, pass: $('apass').value, admin: $('aadmin') ? $('aadmin').checked : undefined, recv: $('arecv').checked, on: $('aon').checked }); }
+    catch (er) { $('aerr2').textContent = errText(er); return; }
+    await loadHome(true); viewAdmin();
+  }); };
+}
+
+// ---------- 路由 ----------
+async function route(force) {
+  if (!tok()) return showLogin('');
+  const h = (location.hash || '#inbox').slice(1), name = h.split('/')[0];
+  try {
+    await loadHome(force);
+    tabs(name);
+    if (name === 'case') await viewCase(decodeURIComponent(h.slice(5)));
+    else if (name === 'todo') viewTodo();
+    else if (name === 'sent') viewSent();
+    else if (name === 'mine') viewMine();
+    else if (name === 'admin' && S.me.isAdmin) await viewAdmin();
+    else viewInbox();
+  } catch (e) {
+    if (e.notMember) { $('main').innerHTML = '<div class="panel"><h2>尚未加入公文交換系統</h2><p>' + esc(e.message) + '</p></div>'; $('logout').style.display = ''; return; }
+    if (tok()) $('main').innerHTML = '<div class="panel"><p class="err">' + esc(errText(e)) + '</p><button class="btn" onclick="location.reload()">重新整理</button></div>';
+  }
+}
+window.addEventListener('hashchange', () => route(false));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.home) route(true); });
+route(true);
+}
+</script>
+</body>
+</html>

@@ -1150,6 +1150,7 @@ header{padding-top:40px}
   <div id="gwDesk">
   <div class="gwfont" id="gwFont1" style="margin-top:28px"></div>
   <div class="notice" id="gwOrgBox" style="margin-top:28px"><div class="sub">發文機關</div><div class="gwagency" id="gwAgency">讀取中…</div><div class="sub" id="gwAcct"></div><div id="gwAgSwitch" hidden></div></div>
+  <div class="notice" id="gxBox" hidden style="margin-top:16px"><b>公文交換</b>：收文簽收、待核公文、發文登記與機關管理請到 <a href="gongwen.html">學生自治公文系統</a>。在這裡完成稿件後按「送陳核」，就會進入層核。</div>
   <div class="gwwarn" id="gwMissing" hidden style="margin-top:16px"></div>
   <p class="err" id="gwDocsErr" role="alert"></p>
   <h2 class="gwh2">建立公文</h2>
@@ -3733,7 +3734,11 @@ function gwAsk(title, text, okText) {
   });
 }
 async function gwLoadInit(force) {
-  if (!GWS.init || force || GWS.init.agency !== GWS.ag) GWS.init = await gwPost({ type: 'docInit' });
+  if (!GWS.init || force || GWS.init.agency !== GWS.ag) {
+    const r = await Promise.all([gwPost({ type: 'docInit' }), GWS.gx === undefined ? gwPost({ type: 'gxMe' }).then((o) => o.me, () => null) : GWS.gx]); // 公文交換身分（未加入＝null）
+    GWS.init = r[0]; GWS.gx = r[1];
+  }
+  if ($('gxBox')) $('gxBox').hidden = !GWS.gx;
   const i = GWS.init;
   GWS.ag = i.agency; try { sessionStorage.setItem('gwAgency', i.agency); } catch (e) {}
   // 可代多個機關發文（例如議會秘書處代學生議會、各委員會）：顯示切換鈕
@@ -3815,7 +3820,7 @@ function gwFill() {
   document.querySelectorAll('#viewDoc [data-only]').forEach((el) => { el.hidden = el.dataset.only.split(' ').indexOf(kind) === -1; });
   document.querySelectorAll('#viewDoc [data-k]').forEach((el) => { el.value = c[el.dataset.k] || ''; });
   const an = (GWS.init && GWS.init.org && GWS.init.org.authNote) || '';
-  $('gwAuthBox').hidden = !an; $('gwAuthText').textContent = an; $('gwAuthNote').checked = !!c.useAuthNote;
+  $('gwAuthBox').hidden = !an || !!(GWS.gx && !GWS.gx.isHead && !GWS.gx.authorized); // 公文交換：只有經首長授權決行的單位看得到 $('gwAuthText').textContent = an; $('gwAuthNote').checked = !!c.useAuthNote;
   document.querySelectorAll('#viewDoc [data-list]').forEach((el) => { el.value = (c[el.dataset.list] || []).join('\n'); });
   document.querySelectorAll('#viewDoc [data-o]').forEach((el) => { el.value = c.order[el.dataset.o] || ''; });
   $('gwBody').value = c.body || '';
@@ -3825,7 +3830,9 @@ function gwFill() {
   const st = GWS.cur.status, rq = GWS.cur.request || null;
   const rejected = st === '草稿' && rq && rq.reason && rq.rev === GWS.cur.rev;
   $('gwSealedBox').hidden = !(gwLocked() || rejected);
-  $('gwSealedBox').textContent = st === '待核准'
+  $('gwSealedBox').textContent = st === '陳核中' ? '這份稿件已送陳核（第 ' + GWS.cur.rev + ' 版），內容已鎖定。核判進度請到「學生自治公文系統」查看；被退回或撤回後才能修改。'
+    : st === '已決行' ? '這份公文已決行並配發文號，內容已鎖定。請到「學生自治公文系統」按「產生正式版並發送」。'
+    : st === '待核准'
     ? '已送出用印申請（' + (rq ? rq.by + '，' + rq.time + '，' : '') + '第 ' + GWS.cur.rev + ' 版），等待可用印帳號核准，內容已鎖定。' + (GWS.init.canSeal ? '請預覽確認後按「核准用印並匯出」，或「退回」並說明理由。' : '要修改請先按「撤回申請」。')
     : st === '已用印'
       ? '這份公文已用印（' + GWS.cur.sealId + '，第 ' + GWS.cur.rev + ' 版），內容已鎖定。要修改請按「另存為新草稿」；原用印版本與紀錄會保留。用印不代表已寄送或完成發文登記。'
@@ -3850,6 +3857,12 @@ function gwBar() {
   const W = gwSealWord();
   const canSeal = sealable && GWS.init.canSeal, canReq = sealable && GWS.init.canRequest;
   const st = GWS.cur.status;
+  if (GWS.gx && st !== '已用印') {
+    $('gwBar').innerHTML = st === '草稿'
+      ? '<button type="button" class="primary" data-act="save">儲存草稿</button><button type="button" class="secbtn" data-act="preview">預覽</button><button type="button" class="secbtn" data-act="download">下載稿件 PDF</button><span class="sp"></span><button type="button" class="primary" data-act="gxsubmit">送陳核</button>'
+      : '<button type="button" class="secbtn" data-act="preview">預覽</button><a class="secbtn" href="gongwen.html#mine" style="display:inline-flex;align-items:center;text-decoration:none">查看核判進度</a>';
+    return;
+  }
   $('gwBar').innerHTML = st === '已用印'
     ? '<button type="button" class="primary" data-act="sealpdf">下載用印 PDF</button><button type="button" class="secbtn" data-act="copy">另存為新草稿</button>'
     : st === '待核准'
@@ -4142,6 +4155,12 @@ $('gwBar').addEventListener('click', (e) => {
   if (act === 'seal') gwRun(b, '產生中…', async () => gwPreview(await gwPdf('preview'), 'seal'));
   if (act === 'sealpdf') gwRun(b, '下載中…', async () => { const o = await gwPost({ type: 'docSealPdf', sealId: GWS.cur.sealId }); gwSaveFile(o.pdf, gwFileName('')); });
   if (act === 'copy') gwRun(b, '建立中…', async () => { const o = await gwPost({ type: 'docCopy', id: GWS.cur.id, createKey: gwNewId() }); go('doc/' + o.id); });
+  if (act === 'gxsubmit') gwRun(b, '送出中…', async () => {
+    if (GWS.dirty || !GWS.cur.id) await gwSave();
+    if (!await gwAsk('送陳核？', '第 ' + GWS.cur.rev + ' 版會送交層核，送出後內容鎖定；被退回或撤回後才能修改。決行前一律以稿呈現，不配號、不蓋章。', '送陳核')) return;
+    const o = await gwPost({ type: 'gxSubmit', docId: GWS.cur.id, rev: GWS.cur.rev });
+    GWS.dirty = false; location.href = 'gongwen.html#case/' + encodeURIComponent(o.caseId);
+  });
 });
 $('gwRejNo').addEventListener('click', () => { $('gwRejBox').hidden = true; });
 $('gwRejGo').addEventListener('click', () => {
