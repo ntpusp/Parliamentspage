@@ -1031,7 +1031,7 @@ header{padding-top:40px}
   <header>
     <div class="topbar">
       <div class="school">國立臺北大學三峽校區學生議會　會內系統</div>
-      <div class="topbtns"><span class="who" id="mWho"></span><a class="secbtn" href="#cfg" id="mCfg" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>系統設定</a><a class="secbtn" href="#">返回首頁</a><button type="button" class="secbtn" id="mLogout">登出</button></div>
+      <div class="topbtns"><span class="who" id="mWho"></span><a class="secbtn" href="#cfg" id="mCfg" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>系統設定</a><a class="secbtn" href="#">返回首頁</a><button type="button" class="secbtn" id="mPw">修改密碼</button><button type="button" class="secbtn" id="mLogout">登出</button></div>
     </div>
     <h1>會內系統</h1>
     <p class="intro">議員與學生會成員專用。送出的資料會登錄至議會秘書處，部分項目會自動寄信給受文單位。</p>
@@ -1339,6 +1339,20 @@ header{padding-top:40px}
     <div class="btnrow"><a class="primary" href="#">返回首頁</a><button type="button" class="secbtn" id="ptAgain">再提一件陳情</button></div>
   </section>
 </div>
+
+<!-- 修改密碼（後端只存雜湊值） -->
+<dialog class="cf" id="pwBox" aria-labelledby="pwTitle">
+  <form id="pwForm" novalidate>
+  <div class="hd"><h2 id="pwTitle">修改密碼</h2><p>新密碼 8～64 個字元。改好後，其他裝置上的登入會自動登出，這台電腦維持登入。</p></div>
+  <div class="cfl">
+    <div class="fld"><label for="pwOld">目前的密碼</label><input class="in" id="pwOld" type="password" autocomplete="current-password"></div>
+    <div class="fld"><label for="pwNew">新密碼</label><input class="in" id="pwNew" type="password" autocomplete="new-password" maxlength="64"></div>
+    <div class="fld"><label for="pwNew2">再輸入一次新密碼</label><input class="in" id="pwNew2" type="password" autocomplete="new-password" maxlength="64"></div>
+    <p class="err" id="pwErr" role="alert"></p>
+  </div>
+  <div class="ft"><button type="button" class="secbtn" id="pwNo">取消</button><button type="submit" class="primary" id="pwOk">修改密碼</button></div>
+  </form>
+</dialog>
 
 <!-- 送出前確認視窗 -->
 <dialog class="cf" id="cfBox" aria-labelledby="cfTitle">
@@ -2352,6 +2366,25 @@ $('mLoginForm').addEventListener('submit', async (e) => {
   } finally { btn.disabled = false; btn.textContent = label; }
 });
 $('mLogout').addEventListener('click', () => { const t = getTok(); setTok(''); setAuthed(''); if (t && FORM_API_URL) postForm({ type: 'logout' }, t).catch(() => {}); go(''); });
+// 修改密碼：核對目前密碼後存新密碼（後端只存雜湊值）；其他裝置的登入自動失效，這台換發新的通行碼
+$('mPw').addEventListener('click', () => { ['pwOld', 'pwNew', 'pwNew2'].forEach((k) => { $(k).value = ''; }); $('pwErr').textContent = ''; $('pwBox').showModal(); $('pwOld').focus(); });
+$('pwNo').addEventListener('click', () => $('pwBox').close());
+$('pwForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const o = $('pwOld').value, n = $('pwNew').value, err = $('pwErr'), b = $('pwOk');
+  if (!o || !n) { err.textContent = '請填寫目前的密碼與新密碼。'; return; }
+  if (n.length < 8 || n.length > 64) { err.textContent = '新密碼長度要在 8～64 個字元之間。'; return; }
+  if (/^\s|\s$/.test(n)) { err.textContent = '新密碼前後不能有空白。'; return; }
+  if (n !== $('pwNew2').value) { err.textContent = '兩次輸入的新密碼不一樣。'; return; }
+  if (n === o) { err.textContent = '新密碼不能和目前的密碼相同。'; return; }
+  b.disabled = true; b.textContent = '修改中…'; err.textContent = '';
+  try {
+    const out = await postForm({ type: 'changePass', oldPass: o, newPass: n });
+    setTok(out.token, out.name); $('pwBox').close();
+    memberNote = '密碼已修改。其他裝置上的登入已自動登出。'; show('member');
+  } catch (er) { if (!getTok()) $('pwBox').close(); else err.textContent = er.message; }
+  finally { b.disabled = false; b.textContent = '修改密碼'; }
+});
 $('loginBack').addEventListener('click', () => go(''));
 
 

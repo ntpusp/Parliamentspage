@@ -133,6 +133,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
     <a class="logo" href="#home"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h10l6 6v16a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="none" stroke="#5f7487" stroke-width="2.2" stroke-linejoin="round"/><path d="M19 4v6h6" fill="none" stroke="#5f7487" stroke-width="2.2" stroke-linejoin="round"/><path d="M11.5 17h9" stroke="#5f7487" stroke-width="2.2" stroke-linecap="round"/></svg><b>學生自治公文系統</b></a>
     <span class="who" id="who"></span>
     <a class="btn pri" id="newDoc" href="#write" style="display:none">＋ 撰寫公文</a>
+    <button class="btn" id="pwBtn" type="button" style="display:none">修改密碼</button>
     <button class="btn" id="logout" type="button" style="display:none">登出</button>
   </div>
   <nav class="tabs" id="tabs" aria-label="功能"></nav>
@@ -251,6 +252,18 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
     <div class="gwbar" id="gwBar"></div>
   </div>
 </div>
+<dialog class="cf" id="pwBox" aria-labelledby="pwTitle">
+  <form id="pwForm" novalidate>
+  <div class="hd"><h2 id="pwTitle">修改密碼</h2><p class="sub" style="margin:0">新密碼 8～64 個字元。改好後，其他裝置上的登入會自動登出，這台電腦維持登入。</p></div>
+  <div style="display:flex;flex-direction:column;gap:12px;padding:8px 22px">
+    <div class="fld"><label for="pwOld">目前的密碼</label><input class="in" id="pwOld" type="password" autocomplete="current-password"></div>
+    <div class="fld"><label for="pwNew">新密碼</label><input class="in" id="pwNew" type="password" autocomplete="new-password" maxlength="64"></div>
+    <div class="fld"><label for="pwNew2">再輸入一次新密碼</label><input class="in" id="pwNew2" type="password" autocomplete="new-password" maxlength="64"></div>
+    <p class="err" id="pwErr" role="alert" style="margin:0"></p>
+  </div>
+  <div class="ft"><button type="button" class="btn" id="pwNo">取消</button><button type="submit" class="btn pri" id="pwOk">修改密碼</button></div>
+  </form>
+</dialog>
 <dialog class="cf" id="gwDlg" aria-labelledby="gwDlgT">
   <div class="hd"><h2 id="gwDlgT"></h2><p id="gwDlgP" style="white-space:pre-line"></p></div>
   <div class="ft"><button type="button" class="btn" id="gwDlgNo">取消</button><button type="button" class="btn pri" id="gwDlgOk">確定</button></div>
@@ -290,7 +303,7 @@ const errText = (e) => e.message + (e.problems ? '\n' + e.problems.map((p) => '�
 function showPane(name) { $('main').hidden = name !== 'main'; $('viewWrite').hidden = name !== 'write'; $('viewDoc').hidden = name !== 'doc'; }
 function showLogin(msg) {
   showPane('main');
-  $('tabs').innerHTML = ''; $('who').textContent = ''; $('newDoc').style.display = 'none'; $('logout').style.display = 'none';
+  $('tabs').innerHTML = ''; $('who').textContent = ''; $('newDoc').style.display = 'none'; $('logout').style.display = 'none'; $('pwBtn').style.display = 'none';
   $('main').innerHTML = '<form class="panel login" id="lf"><h2>登入</h2><p class="sub" style="margin-top:0">使用會內系統帳號登入。</p>' +
     '<label class="f">帳號<input class="in" id="lu" autocomplete="username" required></label><br>' +
     '<label class="f">密碼<input class="in" id="lp" type="password" autocomplete="current-password" required></label>' +
@@ -316,7 +329,7 @@ function tabs(cur) {
   if (cur === 'doc') cur = 'write';
   $('tabs').innerHTML = T.map((t) => '<a href="#' + t[0] + '" class="' + (cur === t[0] ? 'on' : '') + '">' + t[1] + (n[t[0]] ? '<span class="n">' + n[t[0]] + '</span>' : '') + '</a>').join('');
   $('who').textContent = me.label + '・' + me.agFull + (me.unit ? '・' + me.unit : '') + (me.isHead ? '（首長）' : me.isAdmin ? '（管理員）' : '');
-  $('newDoc').style.display = isMobile() ? 'none' : 'inline-flex'; $('logout').style.display = '';
+  $('newDoc').style.display = isMobile() ? 'none' : 'inline-flex'; $('logout').style.display = ''; $('pwBtn').style.display = '';
 }
 const chip = (t) => {
   const k = /待簽收|退回|待分文/.test(t) ? 'c-rose' : /陳核中|擬辦中|已決行|待函復/.test(t) ? 'c-blue' : /已發文|已結案|已簽收/.test(t) ? 'c-ok' : '';
@@ -1094,6 +1107,25 @@ $('gwSealList').addEventListener('click', (e) => {
 window.addEventListener('beforeunload', (e) => { if (GWS.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 
+// ---------- 修改密碼（後端只存雜湊值） ----------
+$('pwBtn').addEventListener('click', () => { ['pwOld', 'pwNew', 'pwNew2'].forEach((k) => { $(k).value = ''; }); $('pwErr').textContent = ''; $('pwBox').showModal(); $('pwOld').focus(); });
+$('pwNo').addEventListener('click', () => $('pwBox').close());
+$('pwForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const o = $('pwOld').value, n = $('pwNew').value, err = $('pwErr'), b = $('pwOk');
+  if (!o || !n) { err.textContent = '請填寫目前的密碼與新密碼。'; return; }
+  if (n.length < 8 || n.length > 64) { err.textContent = '新密碼長度要在 8～64 個字元之間。'; return; }
+  if (/^\s|\s$/.test(n)) { err.textContent = '新密碼前後不能有空白。'; return; }
+  if (n !== $('pwNew2').value) { err.textContent = '兩次輸入的新密碼不一樣。'; return; }
+  if (n === o) { err.textContent = '新密碼不能和目前的密碼相同。'; return; }
+  b.disabled = true; b.textContent = '修改中…'; err.textContent = '';
+  try {
+    const out = await api({ type: 'changePass', oldPass: o, newPass: n });
+    setTok(out.token, out.name); $('pwBox').close(); alert('密碼已修改。其他裝置上的登入已自動登出。');
+  } catch (er) { if (!tok()) $('pwBox').close(); else err.textContent = er.message; }
+  finally { b.disabled = false; b.textContent = '修改密碼'; }
+});
+
 // ---------- 路由 ----------
 async function route(force) {
   if (!tok()) return showLogin('');
@@ -1121,7 +1153,7 @@ async function route(force) {
     else viewInbox();
   } catch (e) {
     showPane('main');
-    if (e.notMember) { $('main').innerHTML = '<div class="panel"><h2>尚未加入公文交換系統</h2><p>' + esc(e.message) + '</p></div>'; $('logout').style.display = ''; return; }
+    if (e.notMember) { $('main').innerHTML = '<div class="panel"><h2>尚未加入公文交換系統</h2><p>' + esc(e.message) + '</p></div>'; $('logout').style.display = ''; $('pwBtn').style.display = ''; return; }
     if (tok()) $('main').innerHTML = '<div class="panel"><p class="err">' + esc(errText(e)) + '</p><button class="btn" onclick="location.reload()">重新整理</button></div>';
   }
 }
