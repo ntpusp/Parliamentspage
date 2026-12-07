@@ -9,6 +9,7 @@
 <style>
 :root{--acc:#5f7487;--acc2:#4f6476;--bg:#f3f6f8;--card:#fff;--ink:#2f3a44;--mut:#5f6d79;--line:#dde4ea;--th:#e8eef2;--sel:#eef3f7;--rose:#94605a;--rosebg:#ecdcd8;--bluebg:#e3eaf0;--blue:#445869;--okbg:#e1ebe6;--ok:#3f5f50;--greybg:#eef1f3}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none !important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--acc2)}
@@ -58,6 +59,71 @@ tr.go{cursor:pointer}tr.go:hover td{background:var(--sel)}
 .radio{display:flex;flex-wrap:wrap;gap:8px}.radio label{flex:1 1 150px;display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
 .radio input{margin-top:4px}
 .login{max-width:380px;margin:60px auto}
+/* ---------- 撰稿（公文編輯器） ---------- */
+.vw{padding:18px 24px 40px;max-width:1100px;margin:0 auto}
+.vw h1{margin:0;font-size:24px;letter-spacing:.04em}
+.gwagency{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC','PMingLiU',serif;font-size:20px;font-weight:700}
+.gwnew{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.gwnew button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);text-align:left;cursor:pointer}
+.gwnew button:hover{border-color:var(--acc);background:var(--sel)}
+.gwnew .big{font-family:'Noto Serif TC','Noto Serif CJK TC',serif;font-size:28px;font-weight:700;line-height:1;color:var(--acc2)}
+.gwnew .d{font-size:13px;line-height:1.6;color:var(--mut)}
+.segs,.row{display:flex;flex-wrap:wrap;gap:8px}
+.seg{min-height:36px;padding:0 14px;border:1px solid #cdd7df;border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;font-size:14px}
+.seg[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.gwlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.gwli{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;background:#fff}
+.gwli:hover{border-color:var(--acc);background:var(--sel)}
+.gwli .t{font-size:16px;font-weight:700;word-break:break-word}
+.gwli .m{grid-column:2/4;font-size:13px;color:var(--mut)}
+.gwbadge{display:inline-flex;align-items:center;justify-content:center;min-width:2.6em;padding:4px 8px;border-radius:8px;background:var(--bluebg);color:var(--blue);font-family:'Noto Serif TC','Noto Serif CJK TC',serif;font-weight:700;font-size:14px}
+.gwst{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--greybg);color:var(--mut);white-space:nowrap}
+.gwst.sealed{background:var(--okbg);color:var(--ok)}.gwst.wait{background:var(--bluebg);color:var(--blue)}
+.gwhead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.gwhead .draft{font-size:14px;color:var(--rose);border:1px solid var(--rosebg);border-radius:6px;padding:0 8px}
+.gwed{display:flex;flex-direction:column;gap:14px}
+.gwed fieldset{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:14px}
+.gwgrp{display:flex;flex-direction:column;gap:18px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.gwgrp>h2{margin:0;font-size:17px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld>label,.fld .lb{font-weight:700;font-size:14px}
+.req{color:var(--rose)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gwstatus{width:100%;font-size:13px;color:var(--mut)}.gwstatus b{color:var(--ink)}
+.gwtree{display:flex;flex-direction:column;gap:10px}
+.gwit{display:flex;flex-direction:column;gap:8px;margin-left:calc(var(--lv,0) * 22px)}
+.gwrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:start}
+.gwlab{min-width:2.6em;padding-top:8px;font-size:16px;font-weight:700;font-family:'Noto Serif TC','Noto Serif CJK TC',serif;color:var(--acc2)}
+.gwrow textarea.in{min-height:48px}
+.gwbt{grid-column:2;display:flex;flex-wrap:wrap;gap:6px}
+.gwbt button{min-height:32px;padding:0 10px;font-size:13px;border:1px solid #cdd7df;border-radius:6px;background:#fff;color:var(--acc2);cursor:pointer}
+.gwbt button:disabled{opacity:.35;cursor:default}.gwbt button:hover:not(:disabled){background:var(--sel)}
+.addbtn{align-self:flex-start}
+.gwtb{margin:2px 0 6px;display:flex;flex-direction:column;gap:8px}
+.gwtbw{overflow-x:auto}.gwtb table{border-collapse:collapse;min-width:100%;width:auto}
+.gwtb td{border:1px solid #cdd7df;padding:0;vertical-align:middle}.gwtb td .in{border:0;border-radius:0;min-width:7em;width:100%;padding:6px 10px}
+.gwtb td.on{outline:3px solid var(--acc);outline-offset:-3px}
+.gwtb td .in.hd{background:var(--th);font-weight:700;text-align:center;display:block}
+.gwchk{display:flex;gap:8px;align-items:flex-start;font-weight:400 !important;cursor:pointer}.gwchk input{width:18px;height:18px;margin-top:3px;flex:none}
+.gwrej{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--rose);border-radius:10px;background:#fff}
+.gwbody{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC','PMingLiU',serif;font-size:17px !important;line-height:1.9 !important}
+.gwwarn{padding:12px 16px;border-radius:8px;font-size:14px;line-height:1.7;background:var(--rosebg);color:#6f433e}
+.gwinfo{padding:12px 16px;border-radius:8px;font-size:14px;line-height:1.7;background:var(--bluebg);color:var(--blue)}
+.gwprob{margin:6px 0 0;padding-left:1.4em;font-size:14px;line-height:1.7;color:var(--rose)}
+.gwbar{position:sticky;bottom:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:2px solid var(--acc)}
+.gwbar .sp{flex:1 1 auto}
+.gwseals{margin:0;padding-left:1.3em;font-size:14px;line-height:1.9}
+.gwlink{background:none;border:0;padding:0;color:var(--acc2);font-size:inherit;text-decoration:underline;cursor:pointer}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;color:var(--ink);box-shadow:0 18px 50px rgba(47,58,68,.25)}
+dialog::backdrop{background:rgba(47,58,68,.35)}
+dialog .hd{display:block;padding:18px 22px 6px}dialog .hd h2{margin:0 0 6px;font-size:18px}
+dialog .ft{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:12px 22px 18px}
+dialog.cf{width:min(520px,92vw)}
+dialog.gwpv{width:min(980px,96vw);max-width:96vw;height:92vh;max-height:92vh}
+dialog.gwpv[open]{display:flex;flex-direction:column}
+.gwpv iframe{flex:1 1 auto;width:100%;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#525659}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media(max-width:800px){.gwnew{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.vw{padding:12px}}
 @media(max-width:700px){.hd,.tabs{padding-left:12px;padding-right:12px}main{padding:12px}.pdf{height:70vh}}
 </style>
 </head>
@@ -66,12 +132,134 @@ tr.go{cursor:pointer}tr.go:hover td{background:var(--sel)}
   <div class="hd">
     <a class="logo" href="#home"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h10l6 6v16a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="none" stroke="#5f7487" stroke-width="2.2" stroke-linejoin="round"/><path d="M19 4v6h6" fill="none" stroke="#5f7487" stroke-width="2.2" stroke-linejoin="round"/><path d="M11.5 17h9" stroke="#5f7487" stroke-width="2.2" stroke-linecap="round"/></svg><b>學生自治公文系統</b></a>
     <span class="who" id="who"></span>
-    <a class="btn pri" id="newDoc" href="index.html#doc/new-函" style="display:none;align-items:center;text-decoration:none">＋ 撰寫公文</a>
+    <a class="btn pri" id="newDoc" href="#write" style="display:none">＋ 撰寫公文</a>
     <button class="btn" id="logout" type="button" style="display:none">登出</button>
   </div>
   <nav class="tabs" id="tabs" aria-label="功能"></nav>
 </header>
 <main id="main"><div class="empty">讀取中…</div></main>
+<div class="vw" id="viewWrite" hidden>
+  <div class="gwwarn" id="gwMobile" hidden><b>請改用電腦撰稿。</b>公文 PDF 必須使用電腦內建的「標楷體」產生，手機與平板沒有這個字型。收文簽收、核判、分文等功能在手機上仍可使用。</div>
+  <div id="gwDesk">
+  <section class="panel" id="gwOrgBox"><span class="sub">發文機關</span><div class="gwagency" id="gwAgency">讀取中…</div><div class="sub" id="gwAcct"></div><div id="gwAgSwitch" hidden></div>
+    <div class="gwwarn" id="gwMissing" hidden style="margin-top:10px"></div></section>
+  <div class="gwfont" id="gwFont1" style="margin-bottom:14px"></div>
+  <p class="err" id="gwDocsErr" role="alert"></p>
+  <section class="panel"><h2>撰擬新稿</h2>
+  <div class="gwnew">
+    <button type="button" data-new="函"><span class="big">函</span><span class="d">對外行文：受文者、主旨、說明、辦法、正副本。</span></button>
+    <button type="button" data-new="令"><span class="big">令</span><span class="d">人事任命、法規制定、修正、廢止；依欄位自動產生令文。</span></button>
+    <button type="button" data-new="開會通知單"><span class="big">開會通知單</span><span class="d">開會事由、時間、地點、出席者；文末蓋機關條戳。</span></button>
+    <button type="button" data-new="公告"><span class="big">公告</span><span class="d">對公眾宣布事項：主旨、依據、公告事項。</span></button>
+  </div>
+  <p class="sub" style="margin:10px 0 0">稿件儲存後按「送陳核」進入層核；決行前一律是稿，不配號、不蓋章。</p></section>
+  <section class="panel"><h2>本機關稿件</h2>
+  <div class="segs" role="group" aria-label="依狀態篩選" id="gwFilter"></div>
+  <div class="gwlist" id="gwList" aria-live="polite"></div></section>
+  </div>
+</div>
+<div class="vw" id="viewDoc" hidden>
+  <p style="margin:0 0 10px"><a href="#write">← 返回撰稿</a></p>
+  <div class="gwed">
+    <section class="panel gwhead" style="margin:0"><h1 id="gwTitle">函</h1><span class="draft">稿</span><span class="gwagency" id="gwAgency2" style="font-size:16px"></span><div class="gwstatus" id="gwStatus"></div></section>
+    <div class="gwfont" id="gwFont2"></div>
+    <div class="gwinfo" id="gwSealedBox" hidden></div>
+    <div class="gwrej" id="gwRejBox" hidden><label for="gwRejWhy">退回理由（申請人會看到）</label><textarea class="in" id="gwRejWhy" rows="2" maxlength="300"></textarea>
+      <div class="btns"><button type="button" class="btn pri" id="gwRejGo">確認退回</button><button type="button" class="btn" id="gwRejNo">取消</button></div></div>
+    <fieldset id="gwFs">
+      <!-- 函與令共用 -->
+      <div class="gwgrp">
+        <h2>發文資訊</h2>
+        <div class="two">
+          <div class="fld"><label for="gwDate">發文日期</label><input class="in" id="gwDate" data-k="date" type="date" aria-describedby="gwDateRoc"><div class="sub" id="gwDateRoc"></div></div>
+          <div class="fld"><label for="gwDocNo">發文字號</label><input class="in" id="gwDocNo" data-k="docNo" autocomplete="off" aria-describedby="gwDocNoHint">
+            <div class="sub" id="gwDocNoHint">可暫留空白；系統不會自動取號。 <button type="button" class="gwlink" id="gwPrefix" hidden>帶入字軌</button></div></div>
+        </div>
+        <div class="fld" id="gwAuthBox" hidden><label class="gwchk"><input type="checkbox" id="gwAuthNote"> 署名下方印出決行註記：<span id="gwAuthText"></span></label>
+          <div class="sub">依分層負責授權決行的公文才勾選；沒勾就不印。</div></div>
+        <div class="two" data-only="函 開會通知單">
+          <div class="fld"><label for="gwSpeed">速別</label><select class="in" id="gwSpeed" data-k="speed"><option>普通件</option><option>速件</option><option>最速件</option></select></div>
+          <div class="fld"><label for="gwSecret">密等</label><select class="in" id="gwSecret" data-k="secret"><option>普通</option><option>密</option><option>機密</option><option>極機密</option><option>絕對機密</option></select></div>
+        </div>
+        <div class="fld" id="gwSecretBox" hidden data-only="函 開會通知單"><label for="gwSecretCond">解密條件或保密期限 <span class="req">*</span></label><input class="in" id="gwSecretCond" data-k="secretCond" autocomplete="off"></div>
+      </div>
+
+      <!-- 函 -->
+      <div class="gwgrp" data-only="函 公告 開會通知單">
+        <h2>正文</h2>
+        <div class="fld" data-only="函 開會通知單"><label for="gwReceiver">受文者（本份） <span class="req">*</span></label>
+          <div class="sub" id="gwRecHint">印在文首「受文者」。分送多個單位時，每一份填該份的受文者；文末的正本、副本清單另外填寫。</div>
+          <input class="in" id="gwReceiver" data-k="receiver" list="gwRecList" aria-describedby="gwRecHint" autocomplete="off"><datalist id="gwRecList"></datalist></div>
+        <div class="fld" data-only="函"><label for="gwContact">承辦人</label><div class="sub" id="gwContactHint">印在地址下方，例如「秘書處 王○○」。留空就不印這一行。</div>
+          <input class="in" id="gwContact" data-k="contact" aria-describedby="gwContactHint" autocomplete="off"></div>
+        <div class="fld"><label for="gwAtt">附件</label><div class="sub" id="gwAttHint">一行填一個附件名稱。第一版只列示名稱，不上傳檔案。</div>
+          <textarea class="in" id="gwAtt" data-list="attachments" rows="2" aria-describedby="gwAttHint"></textarea></div>
+        <div class="fld" data-only="函 公告"><label for="gwSubject">主旨 <span class="req">*</span></label><textarea class="in" id="gwSubject" data-k="subject" rows="3"></textarea></div>
+        <div class="fld" data-only="開會通知單"><label for="gwMReason">開會事由 <span class="req">*</span></label><textarea class="in" id="gwMReason" data-k="meetReason" rows="2"></textarea></div>
+        <div class="two" data-only="開會通知單">
+          <div class="fld"><label for="gwMDate">開會日期 <span class="req">*</span></label><input class="in" id="gwMDate" data-k="meetDate" type="date"></div>
+          <div class="fld"><label for="gwMTime">開會時間</label><input class="in" id="gwMTime" data-k="meetTime" placeholder="例如：下午2時" autocomplete="off"><div class="sub">印成「中華民國○年○月○日（星期○）下午2時」。</div></div>
+        </div>
+        <div class="fld" data-only="開會通知單"><label for="gwMPlace">開會地點 <span class="req">*</span></label><input class="in" id="gwMPlace" data-k="meetPlace" autocomplete="off"></div>
+        <div class="two" data-only="開會通知單">
+          <div class="fld"><label for="gwChair">主持人</label><input class="in" id="gwChair" data-k="chair" placeholder="例如：議長　王○○" autocomplete="off"></div>
+          <div class="fld"><label for="gwMContact">聯絡人及電話</label><input class="in" id="gwMContact" data-k="meetContact" placeholder="例如：秘書長　李○○　02-0000-0000" autocomplete="off"></div>
+        </div>
+        <div class="fld" data-only="開會通知單"><span class="lb" id="gwMNoteL">備註</span><div class="sub">可不填；只有一項且沒有子項時，緊接「備註：」書寫、不加項次。</div>
+          <div class="gwtree" id="gwMeetNotes" data-tree="meetNotes" aria-labelledby="gwMNoteL"></div></div>
+        <div class="fld" data-only="公告"><label for="gwBasis">依據</label><div class="sub" id="gwBasisHint">可不填；例如法規條次或會議決議。</div><textarea class="in" id="gwBasis" data-k="basis" rows="2" aria-describedby="gwBasisHint"></textarea></div>
+        <div class="fld" data-only="公告"><span class="lb" id="gwNotL">公告事項</span><div class="sub">可不填；只有一項且沒有子項時，緊接「公告事項：」書寫、不加項次。</div>
+          <div class="gwtree" id="gwNotices" data-tree="notices" aria-labelledby="gwNotL"></div></div>
+        <div class="fld" data-only="函"><span class="lb" id="gwExpL">說明</span><div class="sub">可不填；只有一項且沒有子項時，公文上緊接「說明：」書寫、不加項次。</div>
+          <div class="gwtree" id="gwExplain" data-tree="explain" aria-labelledby="gwExpL"></div></div>
+        <div class="fld" data-only="函"><span class="lb" id="gwMeaL">辦法</span><div class="sub">可不填；未填就不印「辦法」。</div>
+          <div class="gwtree" id="gwMeasures" data-tree="measures" aria-labelledby="gwMeaL"></div></div>
+      </div>
+      <div class="gwgrp" data-only="函">
+        <h2>正本、副本</h2>
+        <div class="fld"><label for="gwMain">正本 <span class="req">*</span></label><div class="sub" id="gwMainHint">一行填一個單位。</div><textarea class="in" id="gwMain" data-list="mainCopies" rows="3" aria-describedby="gwMainHint"></textarea></div>
+        <div class="fld"><label for="gwCc">副本</label><textarea class="in" id="gwCc" data-list="ccCopies" rows="3" aria-describedby="gwMainHint"></textarea></div>
+      </div>
+
+      <div class="gwgrp" data-only="開會通知單">
+        <h2>出席者、列席者、副本</h2>
+        <div class="fld"><label for="gwAttend">出席者 <span class="req">*</span></label><div class="sub" id="gwAttHint2">一行填一位或一個單位。</div><textarea class="in" id="gwAttend" data-list="attendees" rows="3" aria-describedby="gwAttHint2"></textarea></div>
+        <div class="fld"><label for="gwObserve">列席者</label><textarea class="in" id="gwObserve" data-list="observers" rows="2" aria-describedby="gwAttHint2"></textarea></div>
+        <div class="fld"><label for="gwCc2">副本</label><textarea class="in" id="gwCc2" data-list="ccCopies" rows="2" aria-describedby="gwAttHint2"></textarea></div>
+      </div>
+
+      <!-- 令 -->
+      <div class="gwgrp" data-only="令">
+        <h2>令的類別</h2>
+        <div class="row" role="group" aria-label="令的類別" id="gwOType"></div>
+        <div class="fld" data-ot="人事任命"><label for="gwOName">受任人姓名 <span class="req">*</span></label><input class="in" id="gwOName" data-o="name" autocomplete="off"></div>
+        <div class="fld" data-ot="人事任命"><label for="gwOPost">職務全銜 <span class="req">*</span></label><input class="in" id="gwOPost" data-o="post" autocomplete="off" placeholder="例如：學生會秘書長"></div>
+        <div class="fld" data-ot="人事任命"><label for="gwOEff">生效日期</label><div class="sub">與發文日期分開；未填就不寫生效日期。</div><input class="in" id="gwOEff" data-o="effDate" type="date" style="max-width:260px"></div>
+        <div class="fld" data-ot="法規制定 法規修正 法規廢止"><label for="gwOLaw">法規全名 <span class="req">*</span></label><div class="sub">輸入完整名稱即可，系統會自動加上「」。</div><input class="in" id="gwOLaw" data-o="law" autocomplete="off" placeholder="例如：學生自治訴訟法"></div>
+        <div class="fld" data-ot="法規修正"><span class="lb">修正方式 <span class="req">*</span></span><div class="row" role="group" aria-label="修正方式" id="gwOAmend"></div></div>
+        <div class="fld" data-ot="法規修正" id="gwOArtBox"><label for="gwOArt">修正條次</label><div class="sub">例如「第七條及第九條」「第二十條之一」；未逐條列舉可留空。</div><input class="in" id="gwOArt" data-o="articles" autocomplete="off"></div>
+      </div>
+      <div class="gwgrp" data-only="令">
+        <h2><label for="gwBody">令文草稿</label></h2>
+        <div class="sub" id="gwBodyNote" aria-live="polite"></div>
+        <textarea class="in gwbody" id="gwBody" rows="5"></textarea>
+        <div class="gwwarn" id="gwStale" hidden><span id="gwStaleText"></span><div class="btns" style="margin-top:10px"><button type="button" class="btn" id="gwRegen">依目前欄位重新產生</button></div></div>
+      </div>
+    </fieldset>
+    <div id="gwSeals" hidden><h2 class="gwh2" style="margin-top:8px">用印紀錄</h2><ul class="gwseals" id="gwSealList"></ul></div>
+    <div class="err" id="gwErr" role="alert"></div>
+    <div class="gwbar" id="gwBar"></div>
+  </div>
+</div>
+<dialog class="cf" id="gwDlg" aria-labelledby="gwDlgT">
+  <div class="hd"><h2 id="gwDlgT"></h2><p id="gwDlgP" style="white-space:pre-line"></p></div>
+  <div class="ft"><button type="button" class="btn" id="gwDlgNo">取消</button><button type="button" class="btn pri" id="gwDlgOk">確定</button></div>
+</dialog>
+<dialog class="gwpv" id="gwPv" aria-labelledby="gwPvT">
+  <div class="hd"><h2 id="gwPvT" style="margin:0;font-size:20px">公文預覽</h2><p class="sub" id="gwPvP" style="margin:6px 0 0"></p></div>
+  <iframe id="gwPvF" title="公文 PDF 預覽"></iframe>
+  <div class="ft"><a class="btn" id="gwPvOpen" target="_blank" rel="noopener">在新分頁開啟</a><button type="button" class="btn" id="gwPvDown">下載這份 PDF</button><button type="button" class="btn" id="gwPvClose">關閉</button><button type="button" class="btn pri" id="gwPvSeal" hidden>確認用印並匯出</button></div>
+
 
 <script src="gongwen-core.js"></script>
 <script src="gongwen-pdf.js"></script>
@@ -99,7 +287,9 @@ async function api(data) {
 const errText = (e) => e.message + (e.problems ? '\n' + e.problems.map((p) => '・' + p.msg).join('\n') : '');
 
 // ---------- 登入 ----------
+function showPane(name) { $('main').hidden = name !== 'main'; $('viewWrite').hidden = name !== 'write'; $('viewDoc').hidden = name !== 'doc'; }
 function showLogin(msg) {
+  showPane('main');
   $('tabs').innerHTML = ''; $('who').textContent = ''; $('newDoc').style.display = 'none'; $('logout').style.display = 'none';
   $('main').innerHTML = '<form class="panel login" id="lf"><h2>登入</h2><p class="sub" style="margin-top:0">使用會內系統帳號登入。</p>' +
     '<label class="f">帳號<input class="in" id="lu" autocomplete="username" required></label><br>' +
@@ -122,7 +312,8 @@ $('logout').addEventListener('click', async () => { try { await api({ type: 'log
 function tabs(cur) {
   const h = S.home, me = S.me;
   const n = { inbox: h.toSign.length + h.toAssign.length, todo: h.todo.length, mine: h.myCases.length };
-  const T = [['inbox', '收文'], ['todo', '待核'], ['sent', '發文'], ['mine', '我的公文']].concat(me.isAdmin ? [['admin', '機關管理']] : []);
+  const T = [['inbox', '收文'], ['todo', '待核'], ['sent', '發文'], ['mine', '我的公文'], ['write', '撰稿']].concat(me.isAdmin ? [['admin', '機關管理']] : []);
+  if (cur === 'doc') cur = 'write';
   $('tabs').innerHTML = T.map((t) => '<a href="#' + t[0] + '" class="' + (cur === t[0] ? 'on' : '') + '">' + t[1] + (n[t[0]] ? '<span class="n">' + n[t[0]] + '</span>' : '') + '</a>').join('');
   $('who').textContent = me.label + '・' + me.agFull + (me.unit ? '・' + me.unit : '') + (me.isHead ? '（首長）' : me.isAdmin ? '（管理員）' : '');
   $('newDoc').style.display = isMobile() ? 'none' : 'inline-flex'; $('logout').style.display = '';
@@ -172,7 +363,7 @@ function viewMine() {
   $('main').innerHTML = '<section class="panel"><h2>需要我處理</h2>' + table(['類別', '主旨', '文別', '狀態', '更新'], h.myCases.map((x) =>
     caseRow(x, [esc(x.type), '<b>' + esc(x.subject) + '</b>', esc(x.kind), chip(x.status), esc(x.updated)])), '沒有需要您處理的公文。') + '</section>' +
     '<section class="panel"><h2>陳核中（我承辦）</h2>' + table(['主旨', '目前關卡', '更新'], h.watching.map((x) => caseRow(x, ['<b>' + esc(x.subject) + '</b>', esc(x.next), esc(x.updated)])), '沒有陳核中的公文。') + '</section>' +
-    '<p class="sub">撰寫新公文：按右上角「撰寫公文」，在會內系統的公文編輯器完成稿件後按「送陳核」。</p>';
+    '<p class="sub">撰寫新公文：到「撰稿」分頁擬稿，儲存後按「送陳核」。</p>';
 }
 
 // ---------- PDF ----------
@@ -224,7 +415,7 @@ async function viewCase(id) {
       (c.type === '發文' && c.myAct === '決行' ? '<p class="sub">決行後系統配發文號、填發文日期，並在這台電腦產生正式版、蓋章、發送給受文機關。</p>' : '');
   }
   if (c.type === '發文') {
-    if (c.isHandler && (c.status === '草稿' || c.status === '退回')) act += '<div class="btns"><a class="btn" href="index.html#doc/' + esc(c.docId) + '" style="display:inline-flex;align-items:center;text-decoration:none">編輯稿件</a><button class="btn pri" data-submit="1">送陳核</button></div>';
+    if (c.isHandler && (c.status === '草稿' || c.status === '退回')) act += '<div class="btns"><a class="btn" href="#doc/' + esc(c.docId) + '">編輯稿件</a><button class="btn pri" data-submit="1">送陳核</button></div>';
     if (c.isHandler && c.status === '陳核中' && !c.myTurn) act += '<div class="btns"><button class="btn" data-withdraw="1">撤回修改</button></div>';
     if (c.canSeal) act += '<div class="btns"><button class="btn pri" data-seal="1">產生正式版並發送</button></div><p class="sub">已決行（文號 ' + esc(c.docNo) + '），尚未發送。</p>';
   } else {
@@ -308,7 +499,7 @@ document.addEventListener('click', (e) => {
   if (t.dataset.withdraw) return run(t, async () => { await api({ type: 'gxWithdraw', caseId: c.id }); await reload(); });
   if (t.dataset.assign) return run(t, async () => { const s = $('asg'), op = s.options[s.selectedIndex]; await api({ type: 'gxAssign', caseId: c.id, u: s.value, unitId: op ? op.dataset.unit : '' }); await reload(); });
   if (t.dataset.propose) return run(t, async () => { const m = document.querySelector('input[name="pm"]:checked'); await api({ type: 'gxPropose', caseId: c.id, mode: m ? m.value : '', text: $('ptext').value }); await reload(); });
-  if (t.dataset.reply) return run(t, async () => { const o = await api({ type: 'gxReply', caseId: c.id }); location.href = 'index.html#doc/' + encodeURIComponent(o.docId); });
+  if (t.dataset.reply) return run(t, async () => { const o = await api({ type: 'gxReply', caseId: c.id }); location.hash = '#doc/' + encodeURIComponent(o.docId); });
   if (t.dataset.close) return run(t, async () => { await api({ type: 'gxClose', caseId: c.id }); await reload(); });
 });
 
@@ -368,13 +559,560 @@ async function viewAdmin() {
   }); };
 }
 
+// ---------- 撰稿：公文編輯器（後端 type 以 doc 開頭；排版共用 gongwen-core.js、gongwen-pdf.js） ----------
+const gwAgSaved = () => { try { return sessionStorage.getItem('gwAgency') || ''; } catch (e) { return ''; } };
+const GWS = { ag: gwAgSaved(), init: null, list: [], filter: 'all', cur: null, hash: '', dirty: false, busy: false, pv: null, sealReq: null };
+const gwNewId = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+
+/** 和 postForm 相同，但失敗時保留後端回傳的 problems／conflict */
+async function gwPost(data) {
+  let out;
+  try {
+    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ token: tok(), agency: GWS.ag }, data)) });
+    out = await res.json();
+  } catch (err) { throw new Error('連線失敗，請確認網路後再試一次。'); }
+  if (out.relogin) { setTok(''); GWS.dirty = false; showLogin(out.error); }
+  if (!out.ok) { const e = new Error(out.error || '操作失敗，請稍後再試。'); e.problems = out.problems; e.conflict = out.conflict; throw e; }
+  return out;
+}
+function gwBytes(b64) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+/**
+ * 印圖縮小：掃描的關防／簽名章常是好幾千像素，直接放進 PDF 很慢、檔案也大。
+ * 依實際尺寸換算成約 400 dpi（足夠列印）再放入；縮小失敗就用原圖。
+ */
+async function gwShrinkPng(bytes, wMm, hMm) {
+  try {
+    const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const maxW = Math.round(wMm / 25.4 * 400), maxH = Math.round(hMm / 25.4 * 400);
+    const k = Math.min(1, maxW / bmp.width, maxH / bmp.height);
+    if (k >= 0.95) return bytes;
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+    return blob ? new Uint8Array(await blob.arrayBuffer()) : bytes;
+  } catch (e) { return bytes; }
+}
+function gwBlob(bytes) { return new Blob([typeof bytes === 'string' ? gwBytes(bytes) : bytes], { type: 'application/pdf' }); }
+/** 下載 PDF；bytes 可以是 Uint8Array 或 base64 字串 */
+function gwSaveFile(bytes, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(gwBlob(bytes)); a.download = name || '公文.pdf';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+/** 下載檔名：有發文字號就用字號（例如「峽議授秘字第1150001號.pdf」），沒有才用文別＋標題＋草稿編號 */
+function gwFileName(tail) {
+  const c = GWS.cur, safe = (x) => String(x).replace(/[\\/:*?"<>|｜\u0000-\u001f]/g, '_').trim();
+  const no = safe(c.content.docNo || '');
+  if (no && /[0-9０-９]/.test(no) && !/第\s*號$/.test(no) && !GW.PLACEHOLDER.test(no)) return no.slice(0, 80) + tail + '.pdf'; // 還沒填號碼（例如只有字軌）就不用
+  return (c.content.kind || '函') + '_' + safe(GW.docTitle(c.content)).slice(0, 40) + '_' + c.id + '_v' + c.rev + tail + '.pdf';
+}
+/** 手機、平板一律不提供公文生成（沒有標楷體） */
+function gwIsMobile() {
+  const ua = navigator.userAgent || '';
+  if (navigator.userAgentData && navigator.userAgentData.mobile) return true;
+  if (/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua)) return true;
+  return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1; // iPadOS 會偽裝成 Mac
+}
+// ---------- 標楷體（第一次使用時讀取電腦字型，存在這台電腦的瀏覽器裡） ----------
+let gwFontInfo = null;
+async function gwFontUi() {
+  gwFontInfo = await GWPDF.fontReady();
+  const html = gwFontInfo
+    ? '<div class="sub">PDF 字型：<b>標楷體</b>（已從這台電腦讀取：' + esc(gwFontInfo.name) + '）</div>'
+    : '<div class="gwwarn"><b>第一次使用請先讀取標楷體。</b>公文 PDF 會用這台電腦內建的標楷體產生，字型只存在這台電腦的瀏覽器，不會上傳。' +
+      '<div class="btns" style="margin-top:12px">' + (GWPDF.canQuerySystem() ? '<button type="button" class="btn pri" data-font="sys" style="margin-top:0">讀取電腦的標楷體</button>' : '') +
+      '<label class="btn" style="cursor:pointer">選擇字型檔…<input type="file" accept=".ttf" data-font="file" hidden></label></div>' +
+      '<div class="sub" style="margin-top:8px">按「讀取」後，瀏覽器會詢問是否允許存取字型，請按「允許」。手動選擇時，Windows 的標楷體在 C:\\Windows\\Fonts\\kaiu.ttf。</div>' +
+      '<p class="err" data-font-err role="alert"></p></div>';
+  document.querySelectorAll('.gwfont').forEach((el) => { el.innerHTML = html; });
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-font="sys"]'); if (!b) return;
+  const box = b.closest('.gwfont'), msg = box.querySelector('[data-font-err]');
+  b.disabled = true; b.textContent = '讀取中…'; msg.textContent = '';
+  GWPDF.loadSystemFont().then(gwFontUi, (err) => { msg.textContent = err.message; b.disabled = false; b.textContent = '讀取電腦的標楷體'; });
+});
+document.addEventListener('change', (e) => {
+  const inp = e.target.closest('[data-font="file"]'); if (!inp) return;
+  const msg = inp.closest('.gwfont').querySelector('[data-font-err]'); msg.textContent = '讀取中…';
+  GWPDF.loadFontFile(inp.files[0]).then(gwFontUi, (err) => { msg.textContent = err.message; });
+});
+async function gwNeedFont() {
+  if (await GWPDF.fontReady()) return;
+  await gwFontUi();
+  const e = new Error('尚未讀取標楷體，無法產生 PDF。請先按上方的「讀取電腦的標楷體」。'); throw e;
+}
+function gwAsk(title, text, okText) {
+  return new Promise((resolve) => {
+    const d = $('gwDlg'); $('gwDlgT').textContent = title; $('gwDlgP').textContent = text; $('gwDlgOk').textContent = okText || '確定';
+    const fin = (v) => { $('gwDlgOk').onclick = $('gwDlgNo').onclick = d.oncancel = null; if (d.open) d.close(); resolve(v); };
+    $('gwDlgOk').onclick = () => fin(true); $('gwDlgNo').onclick = () => fin(false); d.oncancel = (e) => { e.preventDefault(); fin(false); };
+    d.showModal();
+  });
+}
+async function gwLoadInit(force) {
+  if (!GWS.init || force || GWS.init.agency !== GWS.ag) {
+    GWS.init = await gwPost({ type: 'docInit' });
+  }
+  GWS.gx = S.me;
+  const i = GWS.init;
+  GWS.ag = i.agency; try { sessionStorage.setItem('gwAgency', i.agency); } catch (e) {}
+  // 可代多個機關發文（例如議會秘書處代學生議會、各委員會）：顯示切換鈕
+  const ags = i.agencies || [i.agency];
+  $('gwAgSwitch').hidden = ags.length < 2;
+  // 下拉選單：機關多（各委員會等）時比按鈕清楚；清單來自「公文機關設定」的「可使用身分」
+  $('gwAgSwitch').innerHTML = ags.length < 2 ? '' : '<label class="sub" for="gwAgSel" style="display:block;margin-top:12px">以哪個機關名義發文</label>' +
+    '<select class="in" id="gwAgSel" style="margin-top:6px;max-width:420px">' + ags.map((a) => '<option value="' + esc(a) + '"' + (a === i.agency ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select>';
+  $('gwAgency').textContent = $('gwAgency2').textContent = i.org.fullName || i.agency + '（機關全銜尚未設定）';
+  $('gwAcct').textContent = '承辦：' + S.me.label + (S.me.unit ? '（' + S.me.unit + '）' : '') + '・稿件送陳核後依層核辦理，決行時才配號、蓋章。';
+  $('gwMissing').hidden = !i.missing.length;
+  $('gwMissing').textContent = '以下機關資料尚未設定，請議會秘書處於試算表填寫：' + i.missing.join('、') + '。草稿仍可正常編輯。';
+  return i;
+}
+
+// ---------- 入口與草稿清單 ----------
+const GW_FILTERS = [['all', '全部'], ['草稿', '草稿'], ['陳核中', '陳核中'], ['已決行', '已決行'], ['已用印', '已發文・已用印']];
+async function gwOpenDocs() {
+  const mobile = gwIsMobile();
+  $('gwMobile').hidden = !mobile; $('gwDesk').hidden = mobile;
+  if (mobile) return;
+  gwFontUi();
+  $('gwDocsErr').textContent = ''; $('gwList').innerHTML = '<div class="sub">讀取中…</div>';
+  try {
+    const r = await Promise.all([gwLoadInit(true), gwPost({ type: 'docList' })]); // 同時讀取，少等一次
+    GWS.list = r[1].items;
+    gwRenderList();
+  } catch (err) { $('gwDocsErr').textContent = err.message; $('gwList').innerHTML = ''; }
+}
+document.addEventListener('change', (e) => {
+  if (e.target.id !== 'gwAgSel' || e.target.value === GWS.ag) return;
+  GWS.ag = e.target.value; GWS.filter = 'all';
+  gwOpenDocs();
+});
+function gwRenderList() {
+  $('gwFilter').innerHTML = GW_FILTERS.map((f) => '<button type="button" class="seg" data-f="' + f[0] + '" aria-pressed="' + (GWS.filter === f[0]) + '">' + f[1] + '</button>').join('');
+  const items = GWS.list.filter((x) => GWS.filter === 'all' || x.status === GWS.filter);
+  $('gwList').innerHTML = items.length ? items.map((x) =>
+    '<a class="gwli" href="#doc/' + encodeURIComponent(x.id) + '"><span class="gwbadge" aria-label="文別">' + esc(x.kind) + '</span>' +
+    '<span class="t">' + esc(x.title) + '</span><span class="gwst' + (x.status === '已用印' ? ' sealed' : x.status === '草稿' ? '' : ' wait') + '">' + esc(x.status === '已用印' ? '已發文・已用印' : x.status) + '</span>' +
+    '<span class="m">' + esc(x.agency) + '・最後修改 ' + esc(x.updated) + (x.updatedBy ? '（' + esc(x.updatedBy) + '）' : '') + '・第 ' + x.rev + ' 版' + (x.source ? '・另存自 ' + esc(x.source) : '') + '</span></a>').join('')
+    : '<div class="empty">' + (GWS.list.length ? '沒有符合的公文。' : '目前沒有稿件。按上方的文別開始撰稿。') + '</div>';
+}
+$('gwFilter').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b) { GWS.filter = b.dataset.f; gwRenderList(); } });
+document.querySelectorAll('[data-new]').forEach((b) => b.addEventListener('click', () => { location.hash = '#doc/new-' + b.dataset.new; }));
+
+// ---------- 編輯器 ----------
+$('gwAuthNote').addEventListener('change', () => { gwC().useAuthNote = $('gwAuthNote').checked; gwDirty(); });
+function gwBlank(kind) {
+  return { kind: kind, fileNo: '', keepYears: '', date: '', docNo: '', speed: '普通件', secret: '普通', secretCond: '', receiver: '', contact: '', attachments: [], subject: '',
+    explain: [], measures: [], basis: '', notices: [], meetReason: '', meetDate: '', meetTime: '', meetPlace: '', chair: '', meetContact: '', attendees: [], observers: [], meetNotes: [], mainCopies: [], ccCopies: [], order: { orderType: '', name: '', post: '', effDate: '', law: '', amendMode: '', articles: '' },
+    body: '', bodyManual: false, bodyBase: '', useAuthNote: false };
+}
+async function gwOpenDoc(param) {
+  $('gwErr').innerHTML = ''; GWS.dirty = false; GWS.pv = null; GWS.sealReq = null;
+  gwFontUi(); setTimeout(() => GWPDF.warm(), 1500); // 公文顯示後，再在背景載入 PDF 元件與字型（不拖慢開啟）
+  $('gwFs').disabled = true; $('gwBar').innerHTML = ''; $('gwStatus').textContent = '讀取中…';
+  try {
+    const isNew = /^new-(函|令|公告|開會通知單)$/.test(param);
+    const got = await Promise.all([gwLoadInit(false), isNew ? null : gwPost({ type: 'docGet', id: param })]); // 設定與公文同時讀取
+    if (isNew) {
+      GWS.cur = { id: '', rev: 0, status: '草稿', content: gwBlank(param.slice(4)), createKey: gwNewId(), seals: [] };
+    } else {
+      const o = got[1];
+      if (o.agency && o.agency !== GWS.ag) { GWS.ag = o.agency; await gwLoadInit(true); } // 公文屬於另一個可代發的機關
+      GWS.cur = { id: o.id, rev: o.rev, status: o.status, sealId: o.sealId, source: o.source, updated: o.updated, updatedBy: o.updatedBy, seals: o.seals || [], request: o.request || null,
+        content: Object.assign(gwBlank(o.content.kind || '函'), o.content) };
+      GWS.cur.content.order = Object.assign(gwBlank('令').order, o.content.order || {});
+    }
+    GWS.hash = 'doc/' + (GWS.cur.id || param);
+    gwFill();
+  } catch (err) { $('gwStatus').textContent = ''; $('gwErr').textContent = err.message; }
+}
+const gwC = () => GWS.cur.content;
+const gwLocked = () => GWS.cur && GWS.cur.status !== '草稿';
+function gwFill() {
+  const c = gwC(), kind = c.kind;
+  $('gwTitle').textContent = kind;
+  document.querySelectorAll('#viewDoc [data-only]').forEach((el) => { el.hidden = el.dataset.only.split(' ').indexOf(kind) === -1; });
+  document.querySelectorAll('#viewDoc [data-k]').forEach((el) => { el.value = c[el.dataset.k] || ''; });
+  const an = (GWS.init && GWS.init.org && GWS.init.org.authNote) || '';
+  $('gwAuthBox').hidden = !an || !(GWS.gx && (GWS.gx.isHead || GWS.gx.authorized)); // 只有經首長授權決行的單位（與首長）看得到
+  $('gwAuthText').textContent = an; $('gwAuthNote').checked = !!c.useAuthNote;
+  document.querySelectorAll('#viewDoc [data-list]').forEach((el) => { el.value = (c[el.dataset.list] || []).join('\n'); });
+  document.querySelectorAll('#viewDoc [data-o]').forEach((el) => { el.value = c.order[el.dataset.o] || ''; });
+  $('gwBody').value = c.body || '';
+  $('gwPrefix').hidden = !(GWS.init.org.docNoPrefix);
+  gwTree('explain'); gwTree('measures'); gwTree('notices'); gwTree('meetNotes'); gwOrderUi(); gwMisc(); gwStale();
+  $('gwFs').disabled = gwLocked();
+  const st = GWS.cur.status, rq = GWS.cur.request || null;
+  const rejected = st === '草稿' && rq && rq.reason && rq.rev === GWS.cur.rev;
+  $('gwSealedBox').hidden = !(gwLocked() || rejected);
+  $('gwSealedBox').textContent = st === '陳核中' ? '這份稿件已送陳核（第 ' + GWS.cur.rev + ' 版），內容已鎖定。核判進度請到「我的公文」查看；被退回或撤回後才能修改。'
+    : st === '已決行' ? '這份公文已決行並配發文號，內容已鎖定。請到「我的公文」開啟案件，按「產生正式版並發送」。'
+    : st === '待核准'
+    ? '已送出用印申請（' + (rq ? rq.by + '，' + rq.time + '，' : '') + '第 ' + GWS.cur.rev + ' 版），等待可用印帳號核准，內容已鎖定。' + (GWS.init.canSeal ? '請預覽確認後按「核准用印並匯出」，或「退回」並說明理由。' : '要修改請先按「撤回申請」。')
+    : st === '已用印'
+      ? '這份公文已用印（' + GWS.cur.sealId + '，第 ' + GWS.cur.rev + ' 版），內容已鎖定。要修改請按「另存為新草稿」；原用印版本與紀錄會保留。用印不代表已寄送或完成發文登記。'
+      : rejected ? '用印申請已被退回（' + rq.rejectedBy + '，' + rq.rejectedAt + '）。理由：' + rq.reason : '';
+  $('gwRejBox').hidden = true;
+  $('gwSeals').hidden = !GWS.cur.seals.length;
+  $('gwSealList').innerHTML = GWS.cur.seals.map((s) => '<li>' + esc(s.id) + '｜第 ' + s.rev + ' 版｜' + esc(s.seal) + '｜' + esc(s.by) + '｜' + esc(s.time) +
+    ' <button type="button" class="gwlink" data-sealpdf="' + esc(s.id) + '">下載用印 PDF</button></li>').join('');
+  gwStatus(); gwBar();
+}
+function gwStatus() {
+  const c = GWS.cur;
+  $('gwStatus').innerHTML = c.id
+    ? '<b>' + esc(c.id) + '</b>・第 ' + c.rev + ' 版・' + esc(c.status) + (c.updated ? '・最後儲存 ' + esc(c.updated) : '') + (c.source ? '・另存自 ' + esc(c.source) : '') +
+      (GWS.dirty ? '・<b style="color:var(--warn)">有未儲存的變更</b>' : '')
+    : '新的草稿・' + (GWS.dirty ? '<b style="color:var(--warn)">尚未儲存</b>' : '尚未儲存');
+}
+function gwBar() {
+  // 函不蓋印信，但有設定首長簽名章時可「核定」（蓋簽名章）；令、公告要有關防印圖
+  const k0 = gwC().kind;
+  const sealable = GWS.init && (k0 === '開會通知單' ? true : k0 === '函' ? GWS.init.signReady : GWS.init.sealReady); // 開會通知單蓋條戳，不需印圖
+  const W = gwSealWord();
+  const canSeal = sealable && GWS.init.canSeal, canReq = sealable && GWS.init.canRequest;
+  const st = GWS.cur.status;
+  if (GWS.gx && st !== '已用印' && st !== '待核准') {
+    $('gwBar').innerHTML = st === '草稿'
+      ? '<button type="button" class="btn pri" data-act="save">儲存草稿</button><button type="button" class="btn" data-act="preview">預覽</button><button type="button" class="btn" data-act="download">下載稿件 PDF</button><span class="sp"></span><button type="button" class="btn pri" data-act="gxsubmit">送陳核</button>'
+      : '<button type="button" class="btn" data-act="preview">預覽</button><a class="btn" href="#mine" style="display:inline-flex;align-items:center;text-decoration:none">查看核判進度</a>';
+    return;
+  }
+  $('gwBar').innerHTML = st === '已用印'
+    ? '<button type="button" class="btn pri" data-act="sealpdf">下載用印 PDF</button><button type="button" class="btn" data-act="copy">另存為新草稿</button>'
+    : st === '待核准'
+      ? '<button type="button" class="btn" data-act="preview">預覽</button><button type="button" class="btn" data-act="download">下載草稿 PDF</button><span class="sp"></span>' +
+        (canSeal ? '<button type="button" class="btn" data-act="reject">退回</button><button type="button" class="btn pri" data-act="seal">核准' + W + '並匯出</button>'
+          : '<button type="button" class="btn" data-act="withdraw">撤回申請</button>')
+      : '<button type="button" class="btn pri" data-act="save">儲存草稿</button><button type="button" class="btn" data-act="preview">預覽</button>' +
+        '<button type="button" class="btn" data-act="download">下載草稿 PDF</button><span class="sp"></span>' +
+        (canSeal ? '<button type="button" class="btn" data-act="seal">確認' + W + '並匯出</button>'
+          : canReq ? '<button type="button" class="btn" data-act="request">申請' + W + '</button>' : '');
+}
+function gwMisc() {
+  const c = gwC();
+  $('gwDateRoc').textContent = GW.rocDate(c.date) ? '公文上顯示：' + GW.rocDate(c.date) : '';
+  $('gwSecretBox').hidden = (c.kind !== '函' && c.kind !== '開會通知單') || !c.secret || c.secret === '普通';
+  $('gwRecList').innerHTML = c.mainCopies.concat(c.ccCopies).map((x) => '<option value="' + esc(x) + '">').join('');
+}
+function gwDirty() { if (!GWS.dirty) { GWS.dirty = true; gwStatus(); } }
+
+// 一般欄位
+$('viewDoc').addEventListener('input', (e) => {
+  if (!GWS.cur || gwLocked()) return;
+  const el = e.target, c = gwC();
+  if (el.dataset.k) { c[el.dataset.k] = el.value; gwMisc(); gwDirty(); }
+  else if (el.dataset.list) { c[el.dataset.list] = el.value.split('\n').map((x) => x.trim()).filter(Boolean); gwMisc(); gwDirty(); }
+  else if (el.dataset.o) { c.order[el.dataset.o] = el.value; gwOrderChanged(); gwDirty(); }
+  else if (el.dataset.cell) { const p = el.dataset.cell.split('|'); gwNode(el.closest('[data-tree]').dataset.tree, p[0]).table.rows[+p[1]][+p[2]] = el.value; gwDirty(); }
+  else if (el.dataset.path) { gwNode(el.closest('[data-tree]').dataset.tree, el.dataset.path).text = el.value; gwDirty(); }
+  else if (el.id === 'gwBody') { gwBodyInput(); gwDirty(); }
+});
+$('viewDoc').addEventListener('change', (e) => { if (e.target.tagName === 'SELECT' || e.target.type === 'date') e.target.dispatchEvent(new Event('input', { bubbles: true })); });
+$('gwPrefix').addEventListener('click', () => {
+  const p = GWS.init.org.docNoPrefix, el = $('gwDocNo');
+  el.value = p + '號'; gwC().docNo = el.value; gwDirty(); el.focus(); el.setSelectionRange(p.length, p.length);
+});
+
+// 說明／辦法：巢狀分項
+function gwNode(key, path) { let arr = gwC()[key], node = null; path.split('.').forEach((i) => { node = arr[+i]; arr = node.children; }); return node; }
+function gwParent(key, path) { const p = path.split('.'); const idx = +p.pop(); return { arr: p.length ? gwNode(key, p.join('.')).children : gwC()[key], idx: idx }; }
+function gwTree(key) {
+  const box = document.querySelector('[data-tree="' + key + '"]'), name = { explain: '說明', measures: '辦法', notices: '公告事項', meetNotes: '備註' }[key];
+  const render = (items, lv, base) => items.map((it, i) => {
+    const path = base ? base + '.' + i : String(i), label = GW.itemLabel(lv, i + 1), n = items.length;
+    return '<div class="gwit" style="--lv:' + lv + '"><div class="gwrow"><span class="gwlab" aria-hidden="true">' + label + '</span>' +
+      '<textarea class="in" rows="2" data-path="' + path + '" aria-label="' + name + ' ' + label + '">' + esc(it.text) + '</textarea>' +
+      '<div class="gwbt"><button type="button" data-act="up" data-path="' + path + '" aria-label="上移 ' + label + '"' + (i ? '' : ' disabled') + '>上移</button>' +
+      '<button type="button" data-act="down" data-path="' + path + '" aria-label="下移 ' + label + '"' + (i < n - 1 ? '' : ' disabled') + '>下移</button>' +
+      (lv + 1 < GW.MAX_DEPTH ? '<button type="button" data-act="sub" data-path="' + path + '" aria-label="在 ' + label + ' 下新增子項">＋子項</button>' : '') +
+      (it.table ? '' : '<button type="button" data-act="tbl" data-path="' + path + '" aria-label="在 ' + label + ' 插入表格">＋表格</button>') +
+      '<button type="button" data-act="del" data-path="' + path + '" aria-label="刪除 ' + label + '">刪除</button></div></div>' +
+      (it.table ? gwTableEd(it.table, path, name + ' ' + label) : '') +
+      render(it.children || [], lv + 1, path) + '</div>';
+  }).join('');
+  box.innerHTML = render(gwC()[key], 0, '') + '<button type="button" class="btn addbtn" data-act="add">＋ 新增' + name + '項目</button>';
+}
+// 分項內的表格：第一列是表頭；印在該項文字下方，跨頁時重複表頭
+function gwTableEd(tb, path, name) {
+  const rows = tb.rows, nc = rows[0].length, ms = tb.merges || [], span = {}, hid = {};
+  ms.forEach((m) => { span[m.r + ',' + m.c] = m; for (let i = m.r; i < m.r + m.rs; i++) for (let j = m.c; j < m.c + m.cs; j++) if (i !== m.r || j !== m.c) hid[i + ',' + j] = 1; });
+  const f = GWS.tbF && GWS.tbF.path === path ? GWS.tbF : null;
+  return '<div class="gwtb"><div class="gwtbw"><table><tbody>' + rows.map((r, ri) => '<tr>' + r.map((v, ci) => {
+    if (hid[ri + ',' + ci]) return '';
+    const m = span[ri + ',' + ci], on = f && f.r === ri && f.c === ci;
+    return '<td' + (m ? ' rowspan="' + m.rs + '" colspan="' + m.cs + '"' : '') + (on ? ' class="on"' : '') + '><input class="in' + (ri ? '' : ' hd') + '" data-cell="' + path + '|' + ri + '|' + ci + '" value="' + esc(v) + '" aria-label="' + esc(name) + ' 表格 ' + (ri ? '第 ' + ri + ' 列' : '表頭') + ' 第 ' + (ci + 1) + ' 欄' + (m ? '（已合併）' : '') + '"' + (ri ? '' : ' placeholder="表頭"') + '></td>';
+  }).join('') + '</tr>').join('') +
+    '</tbody></table></div><div class="gwbt">' +
+    '<button type="button" data-act="tr+" data-path="' + path + '">＋列</button>' +
+    '<button type="button" data-act="tr-" data-path="' + path + '"' + (rows.length > 2 ? '' : ' disabled') + '>－列</button>' +
+    '<button type="button" data-act="tc+" data-path="' + path + '"' + (nc < 8 ? '' : ' disabled') + '>＋欄</button>' +
+    '<button type="button" data-act="tc-" data-path="' + path + '"' + (nc > 1 ? '' : ' disabled') + '>－欄</button>' +
+    '<button type="button" data-act="mR" data-path="' + path + '">與右格合併</button>' +
+    '<button type="button" data-act="mD" data-path="' + path + '">與下格合併</button>' +
+    '<button type="button" data-act="mX" data-path="' + path + '">取消合併</button>' +
+    '<button type="button" data-act="tdel" data-path="' + path + '">刪除表格</button></div>' +
+    '<div class="sub" aria-live="polite" data-tbhint="' + path + '">' + (GWS.tbMsg && GWS.tbMsg.path === path ? esc(GWS.tbMsg.text) : '合併：先點一下要合併的格子，再按「與右格合併」或「與下格合併」。第一列是表頭（灰底、置中）；最多 8 欄；空白的列、欄不會印出。') + '</div></div>';
+}
+// 記住最後點到的格子（合併用）
+document.addEventListener('focusin', (e) => {
+  const el = e.target.closest && e.target.closest('input[data-cell]'); if (!el) return;
+  const p = el.dataset.cell.split('|'); GWS.tbF = { path: p[0], r: +p[1], c: +p[2] };
+  el.closest('table').querySelectorAll('td.on').forEach((td) => td.classList.remove('on')); el.parentNode.classList.add('on');
+});
+// 合併儲存格：dir＝'R' 向右、'D' 向下、'X' 取消；回傳要聚焦的格子或錯誤訊息
+function gwMerge(tb, f, dir) {
+  const nr = tb.rows.length, nc = tb.rows[0].length, ms = (tb.merges || []).slice();
+  const at = ms.findIndex((m) => m.r === f.r && m.c === f.c);
+  const inside = ms.find((m) => f.r >= m.r && f.r < m.r + m.rs && f.c >= m.c && f.c < m.c + m.cs && (m.r !== f.r || m.c !== f.c));
+  if (inside) return '這一格已被合併，請點合併後的那一格。';
+  if (dir === 'X') { if (at < 0) return '這一格沒有合併。'; ms.splice(at, 1); tb.merges = ms; return ''; }
+  const m = at > -1 ? Object.assign({}, ms[at]) : { r: f.r, c: f.c, rs: 1, cs: 1 };
+  if (dir === 'R') { if (m.c + m.cs >= nc) return '右邊沒有格子可以合併。'; m.cs++; }
+  else { if (m.r + m.rs >= nr) return '下面沒有格子可以合併。'; m.rs++; }
+  const others = ms.filter((x, i) => i !== at);
+  const next = GW.cleanMerges(others.concat([m]), nr, nc);
+  if (next.length < others.length + 1) return '旁邊的格子已經合併過，請先取消那一組合併。';
+  // 被蓋住的格子有字：併到左上角那一格
+  const extra = [];
+  for (let i = m.r; i < m.r + m.rs; i++) for (let j = m.c; j < m.c + m.cs; j++) if ((i !== m.r || j !== m.c) && String(tb.rows[i][j]).trim()) { extra.push(tb.rows[i][j]); tb.rows[i][j] = ''; }
+  if (extra.length) tb.rows[m.r][m.c] = [tb.rows[m.r][m.c]].concat(extra).filter((x) => String(x).trim()).join('　');
+  tb.merges = next; return '';
+}
+document.querySelectorAll('[data-tree]').forEach((box) => box.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b || gwLocked()) return;
+  const key = box.dataset.tree, act = b.dataset.act, path = b.dataset.path;
+  if (!/^m[RDX]$/.test(act)) GWS.tbMsg = null;
+  let focus = null;
+  if (act === 'add') { gwC()[key].push({ text: '', children: [] }); focus = String(gwC()[key].length - 1); }
+  else {
+    const p = gwParent(key, path), arr = p.arr, i = p.idx, pre = path.split('.').slice(0, -1);
+    const at = (j) => pre.concat([j]).join('.');
+    if (act === 'up' && i > 0) { arr.splice(i - 1, 0, arr.splice(i, 1)[0]); focus = at(i - 1); }
+    if (act === 'down' && i < arr.length - 1) { arr.splice(i + 1, 0, arr.splice(i, 1)[0]); focus = at(i + 1); }
+    if (act === 'sub') { const n = arr[i]; n.children = n.children || []; n.children.push({ text: '', children: [] }); focus = path + '.' + (n.children.length - 1); }
+    const nd = arr[i];
+    if (act === 'tbl') { nd.table = { rows: [['', ''], ['', '']] }; focus = path + '|0|0'; }
+    if (act === 'tr+') { nd.table.rows.push(nd.table.rows[0].map(() => '')); focus = path + '|' + (nd.table.rows.length - 1) + '|0'; }
+    if (act === 'tr-' && nd.table.rows.length > 2) { nd.table.rows.pop(); nd.table.merges = GW.cleanMerges(nd.table.merges, nd.table.rows.length, nd.table.rows[0].length); }
+    if (act === 'mR' || act === 'mD' || act === 'mX') {
+      const f = GWS.tbF && GWS.tbF.path === path ? GWS.tbF : null;
+      const msg = f ? gwMerge(nd.table, f, act[1]) : '請先點一下表格裡要合併的格子。';
+      GWS.tbMsg = msg ? { path: path, text: msg } : null;
+      if (f) focus = path + '|' + f.r + '|' + f.c;
+      gwTree(key); if (!msg) gwDirty();
+      const t = focus && box.querySelector('input[data-cell="' + focus + '"]'); if (t) t.focus();
+      return;
+    }
+    if (act === 'tc+' && nd.table.rows[0].length < 8) { nd.table.rows.forEach((r) => r.push('')); focus = path + '|0|' + (nd.table.rows[0].length - 1); }
+    if (act === 'tc-' && nd.table.rows[0].length > 1) { nd.table.rows.forEach((r) => r.pop()); nd.table.merges = GW.cleanMerges(nd.table.merges, nd.table.rows.length, nd.table.rows[0].length); }
+    if (act === 'tdel') {
+      if (nd.table.rows.some((r) => r.some((x) => String(x).trim())) && !window.confirm('刪除這個表格？')) return;
+      delete nd.table;
+    }
+    if (act === 'del') {
+      const n = arr[i], hasText = (x) => (x.text || '').trim() || (x.children || []).some(hasText);
+      if (hasText(n) && !window.confirm('刪除這一項' + ((n.children || []).length ? '及其子項' : '') + '？')) return;
+      arr.splice(i, 1);
+    }
+  }
+  gwTree(key); gwDirty();
+  const t = focus != null && box.querySelector('textarea[data-path="' + focus + '"], input[data-cell="' + focus + '"]');
+  if (t) t.focus(); else if (act === 'del') box.querySelector('[data-act="add"]').focus();
+}));
+
+// 令：類別、欄位、自動產生令文
+const GW_OTYPES = GW.ORDER_TYPES;
+function gwOrderUi() {
+  const o = gwC().order;
+  $('gwOType').innerHTML = GW_OTYPES.map((t) => '<button type="button" class="seg" data-ot-pick="' + t + '" aria-pressed="' + (o.orderType === t) + '">' + t + '</button>').join('');
+  $('gwOAmend').innerHTML = [['部分', '部分條文修正'], ['全文', '全文修正']].map((m) => '<button type="button" class="seg" data-am="' + m[0] + '" aria-pressed="' + (o.amendMode === m[0]) + '">' + m[1] + '</button>').join('');
+  document.querySelectorAll('#viewDoc [data-ot]').forEach((el) => { el.hidden = el.dataset.ot.split(' ').indexOf(o.orderType) === -1; });
+  if (o.orderType === '法規修正') $('gwOArtBox').hidden = o.amendMode !== '部分';
+}
+$('gwOType').addEventListener('click', (e) => { const b = e.target.closest('[data-ot-pick]'); if (!b || gwLocked()) return; gwC().order.orderType = b.dataset.otPick; gwOrderUi(); gwOrderChanged(); gwDirty(); });
+$('gwOAmend').addEventListener('click', (e) => { const b = e.target.closest('[data-am]'); if (!b || gwLocked()) return; gwC().order.amendMode = b.dataset.am; gwOrderUi(); gwOrderChanged(); gwDirty(); });
+const gwGen = () => GW.orderText(gwC().order, GWS.init && GWS.init.templates);
+function gwOrderChanged() {
+  const c = gwC();
+  if (c.kind !== '令') return;
+  if (!c.bodyManual) { c.body = gwGen(); $('gwBody').value = c.body; }
+  gwStale();
+}
+function gwBodyInput() {
+  const c = gwC(), g = gwGen();
+  c.body = $('gwBody').value;
+  if (c.body === g) { c.bodyManual = false; c.bodyBase = ''; }
+  else if (!c.bodyManual) { c.bodyManual = true; c.bodyBase = g; }
+  gwStale();
+}
+function gwStale() {
+  const c = gwC();
+  if (c.kind !== '令') return;
+  const stale = c.bodyManual && gwGen() !== c.bodyBase;
+  $('gwStale').hidden = !stale || gwLocked();
+  $('gwStaleText').textContent = '你手動修改令文之後，表單欄位或令的類別又有變更；令文沒有自動更新，目前仍是你修改的版本。';
+  $('gwBodyNote').textContent = !c.order.orderType ? '先選擇令的類別並填寫欄位，這裡會自動產生令文，也可以直接修改。'
+    : c.bodyManual ? '令文已手動修改；之後變更欄位不會自動覆寫。' : '令文會隨上方欄位即時更新，也可以直接修改。';
+}
+$('gwRegen').addEventListener('click', async () => {
+  const g = gwGen();
+  if (!await gwAsk('依目前欄位重新產生令文？', '目前的令文會被取代為：\n\n' + g + '\n\n你手動修改的文字不會保留。', '取代令文')) return;
+  const c = gwC(); c.body = g; c.bodyManual = false; c.bodyBase = ''; $('gwBody').value = g; gwStale(); gwDirty(); $('gwBody').focus();
+});
+
+// ---------- 儲存、預覽、下載、用印 ----------
+const GW_FIELD = { receiver: 'gwReceiver', subject: 'gwSubject', mainCopies: 'gwMain', secretCond: 'gwSecretCond', date: 'gwDate', orderType: 'gwOType', name: 'gwOName', post: 'gwOPost', effDate: 'gwOEff', law: 'gwOLaw', amendMode: 'gwOAmend' };
+function gwShowErr(err) {
+  const box = $('gwErr');
+  box.innerHTML = esc(err.message) + (err.problems ? '<ul class="gwprob">' + err.problems.map((p) => '<li>' + esc(p.msg) + '</li>').join('') + '</ul>' : '') +
+    (err.conflict ? '<div class="btns" style="margin-top:10px"><button type="button" class="btn" id="gwReload">重新開啟這份草稿（未儲存的變更會遺失）</button></div>' : '');
+  if (err.conflict) $('gwReload').onclick = () => { GWS.dirty = false; gwOpenDoc(GWS.cur.id); };
+  const f = err.problems && err.problems.map((p) => p.field === 'body' && gwC().kind === '令' ? 'gwBody' : p.field === 'body' ? 'gwSubject' : GW_FIELD[p.field]).find(Boolean);
+  if (f && $(f)) { const el = $(f).matches('input,textarea,select') ? $(f) : $(f).querySelector('button'); if (el) el.focus(); }
+  else box.scrollIntoView({ block: 'center' });
+}
+async function gwRun(btn, label, fn) {
+  if (GWS.busy) return;
+  GWS.busy = true; $('gwErr').innerHTML = '';
+  const all = Array.from($('gwBar').querySelectorAll('button')), old = btn ? btn.textContent : '';
+  all.forEach((b) => { b.disabled = true; }); if (btn) btn.textContent = label;
+  try { await fn(); } catch (err) { gwShowErr(err); }
+  finally { GWS.busy = false; all.forEach((b) => { b.disabled = false; }); if (btn && btn.isConnected) btn.textContent = old; }
+}
+async function gwSave() {
+  const c = GWS.cur;
+  const out = await gwPost(c.id ? { type: 'docSave', id: c.id, rev: c.rev, content: c.content } : { type: 'docSave', createKey: c.createKey, content: c.content });
+  Object.assign(c, { id: out.id, rev: out.rev, updated: out.updated, status: out.status });
+  GWS.dirty = false; GWS.hash = 'doc/' + c.id;
+  if (location.hash !== '#' + GWS.hash) history.replaceState(null, '', '#' + GWS.hash);
+  gwStatus();
+}
+/** 產生未用印 PDF：先儲存，再由後端核對版本與必填，最後在這台電腦用標楷體排版 */
+async function gwPdf(purpose) {
+  await gwNeedFont();
+  if (GWS.dirty || !GWS.cur.id) await gwSave();
+  // 後端核對版本與產生 PDF 同時進行（PDF 在這台電腦產生，不用等後端）
+  const both = await Promise.all([gwPost({ type: 'docCheck', id: GWS.cur.id, rev: GWS.cur.rev, purpose: purpose }), GWPDF.render(GWS.cur.content, GWS.init.org, null)]);
+  const r = both[1];
+  return { bytes: r.bytes, rev: GWS.cur.rev, name: gwFileName('（草稿）') };
+}
+/** 函只蓋首長簽名章，叫「核定」；令、公告叫「用印」 */
+function gwSealWord() { const k = GWS.cur && GWS.cur.content && GWS.cur.content.kind; return k === '函' || k === '開會通知單' ? '核定' : '用印'; }
+function gwPreview(out, mode) { // mode：'seal' 用印、'request' 申請用印、其他＝單純預覽
+  const canSealThis = mode === 'seal', req = mode === 'request';
+  if (GWS.pv && GWS.pv.url) URL.revokeObjectURL(GWS.pv.url);
+  const url = URL.createObjectURL(gwBlob(out.bytes));
+  GWS.pv = { url: url, out: out, rev: out.rev };
+  $('gwPvF').src = url; $('gwPvOpen').href = url;
+  GWS.pv.mode = mode;
+ const Wd = gwSealWord(), stamp = gwC().kind === '開會通知單' ? '條戳' : Wd === '核定' ? '首長簽名章' : '「' + (GWS.init.sealName || '關防') + '」' + (GWS.init.signReady ? '與首長簽名章' : '');
+  $('gwPvT').textContent = canSealThis ? Wd + '前確認：第 ' + out.rev + ' 版' : req ? '申請' + Wd + '前確認：第 ' + out.rev + ' 版' : '公文預覽（第 ' + out.rev + ' 版）';
+  $('gwPvP').textContent = canSealThis
+    ? '請確認內容無誤。按「確認' + Wd + '並匯出」會為這一版蓋上本機關' + stamp + '並留存 PDF；之後內容鎖定，不代表已寄送或完成發文登記。'
+    : req ? '請確認內容無誤。送出後這一版會鎖定，等待可用印帳號（例如會長）核准' + Wd + '；核准前可以撤回。'
+    : '這就是下載的 PDF（草稿：未蓋關防與簽名章，標楷體）。';
+  $('gwPvSeal').hidden = !(canSealThis || req);
+  $('gwPvSeal').textContent = req ? '送出' + gwSealWord() + '申請' : '確認' + gwSealWord() + '並匯出';
+  $('gwPv').showModal();
+}
+$('gwPvClose').addEventListener('click', () => $('gwPv').close());
+$('gwPvDown').addEventListener('click', () => { if (GWS.pv) gwSaveFile(GWS.pv.out.bytes, GWS.pv.out.name); });
+$('gwPvSeal').addEventListener('click', async () => {
+  const btn = $('gwPvSeal'); if (btn.disabled) return;
+  const rev = GWS.pv.rev;
+  if (GWS.pv.mode === 'request') {
+    btn.disabled = true; btn.textContent = '送出中…';
+    try {
+      await gwPost({ type: 'docRequest', id: GWS.cur.id, rev: rev });
+      $('gwPv').close(); await gwOpenDoc(GWS.cur.id);
+      $('gwErr').innerHTML = '<div class="gwinfo">已送出用印申請（第 ' + rev + ' 版），等待核准。</div>';
+    } catch (err) { $('gwPv').close(); gwShowErr(err); }
+    finally { btn.disabled = false; btn.textContent = '送出' + gwSealWord() + '申請'; }
+    return;
+  }
+  if (!GWS.sealReq || GWS.sealReq.rev !== rev || GWS.sealReq.id !== GWS.cur.id) GWS.sealReq = { id: GWS.cur.id, rev: rev, key: gwNewId() };
+  btn.disabled = true; btn.textContent = gwSealWord() + '中…';
+  try {
+    // 第一段：後端核對帳號、機關、版本後，才提供本機關的關防印圖
+    const begin = await gwPost({ type: 'docSealBegin', id: GWS.cur.id, rev: rev, requestId: GWS.sealReq.key });
+    let out, bytes = null;
+    if (begin.done) out = { sealId: begin.sealId, repeated: true };
+    else {
+      // 第二段：在這台電腦以標楷體排版並疊印，上傳留存
+      const imgs = await Promise.all([
+        begin.png ? gwShrinkPng(gwBytes(begin.png), begin.place.w, begin.place.h) : null,
+        begin.sign ? gwShrinkPng(gwBytes(begin.sign.png), begin.sign.place.w, begin.sign.place.h) : null]);
+      const r = await GWPDF.render(GWS.cur.content, GWS.init.org,
+        begin.png ? Object.assign({}, begin.place, { png: imgs[0] }) : null,
+        begin.strip ? { strip: GWS.init.org.fullName } : begin.sign ? Object.assign({}, begin.sign.place, { png: imgs[1] }) : null);
+      bytes = r.bytes;
+      out = await gwPost({ type: 'docSealCommit', id: GWS.cur.id, rev: rev, requestId: GWS.sealReq.key, pdf: GWPDF.toBase64(bytes) });
+    }
+    $('gwPv').close();
+    if (bytes && !out.repeated) gwSaveFile(bytes, gwFileName(''));
+    else { const o = await gwPost({ type: 'docSealPdf', sealId: out.sealId }); gwSaveFile(o.pdf, gwFileName('')); }
+    GWS.sealReq = null;
+    await gwOpenDoc(GWS.cur.id);
+    $('gwErr').innerHTML = '<div class="gwinfo">已用印（' + esc(out.sealId) + '），用印 PDF 已下載並留存。' + (out.repeated ? '（這次操作先前已完成，未重複用印。）' : '') + '</div>';
+  } catch (err) { $('gwPv').close(); gwShowErr(err); }
+  finally { btn.disabled = false; btn.textContent = '確認' + gwSealWord() + '並匯出'; }
+});
+$('gwBar').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'save') gwRun(b, '儲存中…', async () => { await gwSave(); $('gwErr').innerHTML = '<div class="gwinfo">已儲存（第 ' + GWS.cur.rev + ' 版）。</div>'; });
+  if (act === 'preview') gwRun(b, '產生中…', async () => gwPreview(await gwPdf('preview'), ''));
+  if (act === 'request') gwRun(b, '產生中…', async () => gwPreview(await gwPdf('preview'), 'request'));
+  if (act === 'withdraw') gwRun(b, '撤回中…', async () => { await gwPost({ type: 'docWithdraw', id: GWS.cur.id }); await gwOpenDoc(GWS.cur.id); $('gwErr').innerHTML = '<div class="gwinfo">已撤回用印申請，可以繼續修改。</div>'; });
+  if (act === 'reject') { $('gwRejBox').hidden = false; $('gwRejWhy').focus(); }
+  if (act === 'download') gwRun(b, '產生中…', async () => { const o = await gwPdf('download'); gwSaveFile(o.bytes, o.name); });
+  if (act === 'seal') gwRun(b, '產生中…', async () => gwPreview(await gwPdf('preview'), 'seal'));
+  if (act === 'sealpdf') gwRun(b, '下載中…', async () => { const o = await gwPost({ type: 'docSealPdf', sealId: GWS.cur.sealId }); gwSaveFile(o.pdf, gwFileName('')); });
+  if (act === 'copy') gwRun(b, '建立中…', async () => { const o = await gwPost({ type: 'docCopy', id: GWS.cur.id, createKey: gwNewId() }); location.hash = '#doc/' + o.id; });
+  if (act === 'gxsubmit') gwRun(b, '送出中…', async () => {
+    if (GWS.dirty || !GWS.cur.id) await gwSave();
+    if (!await gwAsk('送陳核？', '第 ' + GWS.cur.rev + ' 版會送交層核，送出後內容鎖定；被退回或撤回後才能修改。決行前一律以稿呈現，不配號、不蓋章。', '送陳核')) return;
+    const o = await gwPost({ type: 'gxSubmit', docId: GWS.cur.id, rev: GWS.cur.rev });
+    GWS.dirty = false; await loadHome(true); location.hash = '#case/' + encodeURIComponent(o.caseId);
+  });
+});
+$('gwRejNo').addEventListener('click', () => { $('gwRejBox').hidden = true; });
+$('gwRejGo').addEventListener('click', () => {
+  const why = $('gwRejWhy').value.trim();
+  if (!why) { $('gwRejWhy').focus(); return; }
+  gwRun($('gwRejGo'), '退回中…', async () => {
+    await gwPost({ type: 'docReject', id: GWS.cur.id, reason: why }); $('gwRejWhy').value = '';
+    await gwOpenDoc(GWS.cur.id); $('gwErr').innerHTML = '<div class="gwinfo">已退回用印申請，申請人可以修改後重新申請。</div>';
+  });
+});
+$('gwSealList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sealpdf]'); if (!b) return;
+  gwRun(null, '', async () => { const o = await gwPost({ type: 'docSealPdf', sealId: b.dataset.sealpdf }); gwSaveFile(o.pdf, gwFileName('')); });
+});
+window.addEventListener('beforeunload', (e) => { if (GWS.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+
 // ---------- 路由 ----------
 async function route(force) {
   if (!tok()) return showLogin('');
   const h = (location.hash || '#inbox').slice(1), name = h.split('/')[0];
+  // 編輯中的稿件有未儲存的變更：離開前先確認
+  if (GWS.dirty && !$('viewDoc').hidden && h !== GWS.hash) {
+    if (!window.confirm('這份稿件有未儲存的變更，確定要離開嗎？')) { history.replaceState(null, '', '#' + GWS.hash); return; }
+    GWS.dirty = false;
+  }
   try {
     await loadHome(force);
     tabs(name);
+    if (name === 'write') { showPane('write'); await gwOpenDocs(); return; }
+    if (name === 'doc') {
+      if (gwIsMobile()) { location.replace('#write'); return; }
+      let p = h.slice(4); try { p = decodeURIComponent(p); } catch (e) {}
+      showPane('doc'); window.scrollTo(0, 0); await gwOpenDoc(p); return;
+    }
+    showPane('main');
     if (name === 'case') await viewCase(decodeURIComponent(h.slice(5)));
     else if (name === 'todo') viewTodo();
     else if (name === 'sent') viewSent();
@@ -382,12 +1120,14 @@ async function route(force) {
     else if (name === 'admin' && S.me.isAdmin) await viewAdmin();
     else viewInbox();
   } catch (e) {
+    showPane('main');
     if (e.notMember) { $('main').innerHTML = '<div class="panel"><h2>尚未加入公文交換系統</h2><p>' + esc(e.message) + '</p></div>'; $('logout').style.display = ''; return; }
     if (tok()) $('main').innerHTML = '<div class="panel"><p class="err">' + esc(errText(e)) + '</p><button class="btn" onclick="location.reload()">重新整理</button></div>';
   }
 }
 window.addEventListener('hashchange', () => route(false));
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.home) route(true); });
+// 回到這個分頁時更新清單；撰稿與編輯中不重新整理，以免蓋掉正在填寫的內容
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.home && $('viewDoc').hidden && $('viewWrite').hidden) route(true); });
 route(true);
 }
 </script>
