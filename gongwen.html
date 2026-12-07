@@ -810,7 +810,7 @@ function gwMisc() {
   $('gwSecretBox').hidden = (c.kind !== '函' && c.kind !== '開會通知單') || !c.secret || c.secret === '普通';
   $('gwRecList').innerHTML = c.mainCopies.concat(c.ccCopies).map((x) => '<option value="' + esc(x) + '">').join('');
 }
-function gwDirty() { if (!GWS.dirty) { GWS.dirty = true; gwStatus(); } }
+function gwDirty() { GWS.edits = (GWS.edits || 0) + 1; if (!GWS.dirty) { GWS.dirty = true; gwStatus(); } }   // edits：儲存進行中又有修改時，存完仍標示未儲存
 
 // 一般欄位
 $('viewDoc').addEventListener('input', (e) => {
@@ -996,21 +996,32 @@ async function gwRun(btn, label, fn) {
   finally { GWS.busy = false; all.forEach((b) => { b.disabled = false; }); if (btn && btn.isConnected) btn.textContent = old; }
 }
 async function gwSave() {
-  const c = GWS.cur;
-  const out = await gwPost(c.id ? { type: 'docSave', id: c.id, rev: c.rev, content: c.content } : { type: 'docSave', createKey: c.createKey, content: c.content });
-  Object.assign(c, { id: out.id, rev: out.rev, updated: out.updated, status: out.status });
-  GWS.dirty = false; GWS.hash = 'doc/' + c.id;
-  if (location.hash !== '#' + GWS.hash) history.replaceState(null, '', '#' + GWS.hash);
-  gwStatus();
+  if (GWS.saving) { try { await GWS.saving; } catch (e) {} if (!GWS.dirty && GWS.cur.id) return; }   // 背景儲存還在跑：等它做完，沒有新修改就不必再存
+  const c = GWS.cur, v0 = GWS.edits || 0;
+  const p = gwPost(c.id ? { type: 'docSave', id: c.id, rev: c.rev, content: c.content } : { type: 'docSave', createKey: c.createKey, content: c.content });
+  GWS.saving = p;
+  try {
+    const out = await p;
+    Object.assign(c, { id: out.id, rev: out.rev, updated: out.updated, status: out.status });
+    GWS.dirty = (GWS.edits || 0) !== v0; GWS.hash = 'doc/' + c.id;
+    if (location.hash !== '#' + GWS.hash) history.replaceState(null, '', '#' + GWS.hash);
+    gwStatus();
+  } finally { if (GWS.saving === p) GWS.saving = null; }
 }
-/** 產生未用印 PDF：先儲存，再由後端核對版本與必填，最後在這台電腦用標楷體排版 */
-async function gwPdf(purpose) {
+/**
+ * 產生稿件 PDF：必填檢查在這台電腦做（與後端同一份 gongwen-core.js），用畫面上的內容直接排版。
+ * 有未儲存的變更就在背景儲存，預覽不必等；下載（檔名要用公文編號）與用印流程（wait）才等儲存完成。
+ * 後端核對與「預覽／下載」紀錄在儲存後背景送出。
+ */
+async function gwPdf(purpose, wait) {
   await gwNeedFont();
-  if (GWS.dirty || !GWS.cur.id) await gwSave();
-  // 後端核對版本與產生 PDF 同時進行（PDF 在這台電腦產生，不用等後端）
-  const both = await Promise.all([gwPost({ type: 'docCheck', id: GWS.cur.id, rev: GWS.cur.rev, purpose: purpose }), GWPDF.render(GWS.cur.content, GWS.init.org, null)]);
-  const r = both[1];
-  return { bytes: r.bytes, rev: GWS.cur.rev, name: gwFileName('（草稿）') };
+  const probs = GW.validate(GWS.cur.content, GWS.init.org, false);
+  if (probs.length) { const e = new Error('還有欄位需要補填，暫時無法產生 PDF。'); e.problems = probs; throw e; }
+  const saved = GWS.dirty || !GWS.cur.id ? gwSave() : Promise.resolve();
+  saved.then(() => gwPost({ type: 'docCheck', id: GWS.cur.id, rev: GWS.cur.rev, purpose: purpose })).catch((err) => gwShowErr(err));
+  const r = await GWPDF.render(GWS.cur.content, GWS.init.org, null);
+  if (wait || purpose === 'download') await saved;
+  return { bytes: r.bytes, rev: GWS.cur.rev, name: gwFileName('（草稿）'), saved: saved };
 }
 /** 函只蓋首長簽名章，叫「核定」；令、公告叫「用印」 */
 function gwSealWord() { const k = GWS.cur && GWS.cur.content && GWS.cur.content.kind; return k === '函' || k === '開會通知單' ? '核定' : '用印'; }
@@ -1022,7 +1033,9 @@ function gwPreview(out, mode) { // mode：'seal' 用印、'request' 申請用印
   $('gwPvF').src = url; $('gwPvOpen').href = url;
   GWS.pv.mode = mode;
  const Wd = gwSealWord(), stamp = gwC().kind === '開會通知單' ? '條戳' : Wd === '核定' ? '首長簽名章' : '「' + (GWS.init.sealName || '關防') + '」' + (GWS.init.signReady ? '與首長簽名章' : '');
-  $('gwPvT').textContent = canSealThis ? Wd + '前確認：第 ' + out.rev + ' 版' : req ? '申請' + Wd + '前確認：第 ' + out.rev + ' 版' : '公文預覽（第 ' + out.rev + ' 版）';
+  const pending = !canSealThis && !req && GWS.saving;
+  $('gwPvT').textContent = canSealThis ? Wd + '前確認：第 ' + out.rev + ' 版' : req ? '申請' + Wd + '前確認：第 ' + out.rev + ' 版' : pending ? '公文預覽（儲存中…）' : '公文預覽（第 ' + out.rev + ' 版）';
+  if (pending && out.saved) out.saved.then(() => { if (GWS.pv && GWS.pv.out === out) { out.rev = GWS.pv.rev = GWS.cur.rev; out.name = gwFileName('（草稿）'); $('gwPvT').textContent = '公文預覽（第 ' + GWS.cur.rev + ' 版，已儲存）'; } }, () => { if (GWS.pv && GWS.pv.out === out) $('gwPvT').textContent = '公文預覽（尚未儲存）'; });
   $('gwPvP').textContent = canSealThis
     ? '請確認內容無誤。按「確認' + Wd + '並匯出」會為這一版蓋上本機關' + stamp + '並留存 PDF；之後內容鎖定，不代表已寄送或完成發文登記。'
     : req ? '請確認內容無誤。送出後這一版會鎖定，等待可用印帳號（例如會長）核准' + Wd + '；核准前可以撤回。'
@@ -1078,11 +1091,11 @@ $('gwBar').addEventListener('click', (e) => {
   const act = b.dataset.act;
   if (act === 'save') gwRun(b, '儲存中…', async () => { await gwSave(); $('gwErr').innerHTML = '<div class="gwinfo">已儲存（第 ' + GWS.cur.rev + ' 版）。</div>'; });
   if (act === 'preview') gwRun(b, '產生中…', async () => gwPreview(await gwPdf('preview'), ''));
-  if (act === 'request') gwRun(b, '產生中…', async () => gwPreview(await gwPdf('preview'), 'request'));
+  if (act === 'request') gwRun(b, '產生中…', async () => gwPreview(await gwPdf('preview', true), 'request'));
   if (act === 'withdraw') gwRun(b, '撤回中…', async () => { await gwPost({ type: 'docWithdraw', id: GWS.cur.id }); await gwOpenDoc(GWS.cur.id); $('gwErr').innerHTML = '<div class="gwinfo">已撤回用印申請，可以繼續修改。</div>'; });
   if (act === 'reject') { $('gwRejBox').hidden = false; $('gwRejWhy').focus(); }
   if (act === 'download') gwRun(b, '產生中…', async () => { const o = await gwPdf('download'); gwSaveFile(o.bytes, o.name); });
-  if (act === 'seal') gwRun(b, '產生中…', async () => gwPreview(await gwPdf('preview'), 'seal'));
+  if (act === 'seal') gwRun(b, '產生中…', async () => gwPreview(await gwPdf('preview', true), 'seal'));
   if (act === 'sealpdf') gwRun(b, '下載中…', async () => { const o = await gwPost({ type: 'docSealPdf', sealId: GWS.cur.sealId }); gwSaveFile(o.pdf, gwFileName('')); });
   if (act === 'copy') gwRun(b, '建立中…', async () => { const o = await gwPost({ type: 'docCopy', id: GWS.cur.id, createKey: gwNewId() }); location.hash = '#doc/' + o.id; });
   if (act === 'gxsubmit') gwRun(b, '送出中…', async () => {
