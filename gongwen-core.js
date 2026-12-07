@@ -259,7 +259,8 @@ var GW = (function () {
   function P(text, size, opt) {
     opt = opt || {};
     return { text: s(text), size: size, align: opt.align || 'left', indent: opt.indent || 0, first: opt.first != null ? opt.first : (opt.indent || 0),
-      before: opt.before || 0, after: opt.after || 0, lineHeight: opt.lineHeight != null ? opt.lineHeight : LINE[size] || size * 1.5, keepNext: !!opt.keepNext, reserve: opt.reserve || 0, tag: opt.tag || '' };
+      before: opt.before || 0, after: opt.after || 0, lineHeight: opt.lineHeight != null ? opt.lineHeight : LINE[size] || size * 1.5, keepNext: !!opt.keepNext, reserve: opt.reserve || 0, tag: opt.tag || '',
+      squeeze: opt.squeeze || 1, color: opt.color || null, bold: !!opt.bold };
   }
   /** 「標題：內容」：續行與內容起點對齊（主旨、受文者、正本等） */
   function labeled(label, text, size, opt) {
@@ -289,8 +290,13 @@ var GW = (function () {
     });
   }
 
-  /** 函（信封不開窗紙本函）。org：機關設定 */
-  function layoutHan(doc, org) {
+  /** 函的機關署名（正式版）：紅色粗楷體 36 點、字寬 80%，靠左；文字預設為機關全銜去掉「國立臺北大學」（例：三峽校區學生議會財務委員會） */
+  var RED_SIGN = { size: 36, squeeze: 0.8, color: [0.753, 0, 0] };
+  function redName(org) { return t(org && org.signName) || t(org && org.fullName).replace(/^國立臺北大學/, ''); }
+
+  /** 函（信封不開窗紙本函）。org：機關設定；opt.redName：正式版才印的紅色機關署名 */
+  function layoutHan(doc, org, opt) {
+    opt = opt || {};
     var out = [], half = PAGE.content * 0.5;
     // 檔號、保存年限：首頁右上方，10 點字；一律留白（由承辦人列印後視需要手寫）
     out.push(P('檔　　號：', SIZE.ref, { indent: PAGE.content * 0.72, tag: 'fileNo' }));
@@ -298,7 +304,7 @@ var GW = (function () {
     // 機關全銜＋文別：20 點字置中
     out.push(P(t(org.fullName) + '　函', SIZE.title, { align: 'center', after: 6, tag: 'title' }));
     // 地址、聯絡方式：12 點字，從版面中線起
-    [['地址：', org.address], ['承辦人：', doc.contact], ['電話：', org.phone], ['傳真：', org.fax], ['電子信箱：', org.email]].forEach(function (r) {
+    [['地址：', org.address], ['聯絡人：', doc.contact], ['電話：', org.phone], ['傳真：', org.fax], ['電子郵件：', org.email]].forEach(function (r) {
       if (t(r[1])) out.push(labeled(r[0], t(r[1]), SIZE.info, { indent: half, tag: 'contact' }));
     });
     out.push(labeled('受文者：', t(doc.receiver), SIZE.main, { before: 12, after: 4, tag: 'receiver' }));
@@ -306,14 +312,16 @@ var GW = (function () {
     out.push(labeled('發文字號：', t(doc.docNo), SIZE.info, { tag: 'docNo' }));
     out.push(labeled('速別：', t(doc.speed) || '普通件', SIZE.info, { tag: 'speed' }));
     var sec = t(doc.secret) || '普通';
-    out.push(labeled('密等及解密條件或保密期限：', sec === '普通' ? '' : sec + (t(doc.secretCond) ? '（' + t(doc.secretCond) + '）' : ''), SIZE.info, { tag: 'secret' }));
+    out.push(labeled('密等及解密條件或保密期限：', sec + (sec !== '普通' && t(doc.secretCond) ? '（' + t(doc.secretCond) + '）' : ''), SIZE.info, { tag: 'secret' }));
     out.push(labeled('附件：', list(doc.attachments).join('、'), SIZE.info, { after: 10, tag: 'attachments' }));
     out.push(labeled('主旨：', t(doc.subject), SIZE.main, { tag: 'subject' }));
     section('說明', doc.explain, out);
     section('辦法', doc.measures, out);
     out.push(labeled('正本：', list(doc.mainCopies).join('、'), SIZE.info, { before: 14, tag: 'main' }));
     out.push(labeled('副本：', list(doc.ccCopies).join('、'), SIZE.info, { tag: 'cc' }));
-    out.push(signPara(org, org.signHan, half, 30)); // 函不蓋印信；署名留空＝預留空白給首長簽名章
+    // 正式版：先印紅色機關署名，再蓋首長簽名章（稿不印）
+    if (t(opt.redName)) out.push(P(t(opt.redName), RED_SIGN.size, { before: 30, lineHeight: RED_SIGN.size * 1.4, keepNext: true, squeeze: RED_SIGN.squeeze, color: RED_SIGN.color, bold: true, tag: 'redName' }));
+    out.push(signPara(org, org.signHan, half, t(opt.redName) ? 4 : 30)); // 函不蓋印信；署名留空＝預留空白給首長簽名章
     authNote(org, out, doc);
     return out;
   }
@@ -422,9 +430,9 @@ var GW = (function () {
     if (t(org.authNote) && doc && doc.useAuthNote) out.push(P(t(org.authNote), SIZE.info, { indent: PAGE.content * 0.4, tag: 'authNote' }));
   }
 
-  function layout(doc, org) {
+  function layout(doc, org, opt) {
     doc = doc || {}; org = org || {};
-    return doc.kind === '令' ? layoutLing(doc, org) : doc.kind === '公告' ? layoutGong(doc, org) : doc.kind === '開會通知單' ? layoutMeet(doc, org) : layoutHan(doc, org);
+    return doc.kind === '令' ? layoutLing(doc, org) : doc.kind === '公告' ? layoutGong(doc, org) : doc.kind === '開會通知單' ? layoutMeet(doc, org) : layoutHan(doc, org, opt);
   }
 
   /** 用印位置預設值（毫米，相對於錨點段落左上角；可在「公文機關設定」改） */
@@ -440,7 +448,7 @@ var GW = (function () {
     rocDate: rocDate, bareLawName: bareLawName, quoteLaw: quoteLaw, normArticles: normArticles,
     orderParts: orderParts, orderText: orderText, itemLabel: itemLabel, labelEm: labelEm, zhNum: zhNum,
     flatten: flatten, hasItems: hasItems, list: list, docTitle: docTitle, validate: validate,
-    layout: layout, signBox: signBox, STRIP: STRIP, weekday: weekday, meetTimeText: meetTimeText, cleanTable: cleanTable, cleanMerges: cleanMerges, defaultSealPos: defaultSealPos, SEAL_MM: SEAL_MM, PLACEHOLDER: PLACEHOLDER
+    layout: layout, signBox: signBox, STRIP: STRIP, RED_SIGN: RED_SIGN, redName: redName, weekday: weekday, meetTimeText: meetTimeText, cleanTable: cleanTable, cleanMerges: cleanMerges, defaultSealPos: defaultSealPos, SEAL_MM: SEAL_MM, PLACEHOLDER: PLACEHOLDER
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = GW;

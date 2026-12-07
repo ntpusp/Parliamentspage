@@ -191,7 +191,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
         <div class="fld" data-only="函 開會通知單"><label for="gwReceiver">受文者（本份） <span class="req">*</span></label>
           <div class="sub" id="gwRecHint">印在文首「受文者」。分送多個單位時，每一份填該份的受文者；文末的正本、副本清單另外填寫。</div>
           <input class="in" id="gwReceiver" data-k="receiver" list="gwRecList" aria-describedby="gwRecHint" autocomplete="off"><datalist id="gwRecList"></datalist></div>
-        <div class="fld" data-only="函"><label for="gwContact">承辦人</label><div class="sub" id="gwContactHint">印在地址下方，例如「秘書處 王○○」。留空就不印這一行。</div>
+        <div class="fld" data-only="函"><label for="gwContact">聯絡人</label><div class="sub" id="gwContactHint">印在地址下方，例如「陳○○秘書」。留空就不印這一行。</div>
           <input class="in" id="gwContact" data-k="contact" aria-describedby="gwContactHint" autocomplete="off"></div>
         <div class="fld"><label for="gwAtt">附件</label><div class="sub" id="gwAttHint">一行填一個附件名稱。第一版只列示名稱，不上傳檔案。</div>
           <textarea class="in" id="gwAtt" data-list="attachments" rows="2" aria-describedby="gwAttHint"></textarea></div>
@@ -489,8 +489,9 @@ async function sealAndSend(caseId) {
   const b = await api({ type: 'gxSealBegin', caseId: caseId, requestId: key });
   if (b.done) return;
   const imgs = await Promise.all([b.png ? shrinkPng(b64bytes(b.png), b.place.w, b.place.h) : null, b.sign ? shrinkPng(b64bytes(b.sign.png), b.sign.place.w, b.sign.place.h) : null]);
-  const r = await GWPDF.render(b.content, b.org, b.png ? Object.assign({}, b.place, { png: imgs[0] }) : null,
-    b.strip ? { strip: b.org.fullName } : b.sign ? Object.assign({}, b.sign.place, { png: imgs[1] }) : null);
+  let sign = b.strip ? { strip: b.org.fullName } : b.sign ? Object.assign({}, b.sign.place, { png: imgs[1] }) : null;
+  if (b.content.kind === '函') sign = Object.assign(sign || {}, { redName: GW.redName(b.org) });   // 函的正式版：紅色機關署名＋首長簽名章
+  const r = await GWPDF.render(b.content, b.org, b.png ? Object.assign({}, b.place, { png: imgs[0] }) : null, sign);
   await api({ type: 'gxSealCommit', caseId: caseId, requestId: key, rev: b.rev, pdf: GWPDF.toBase64(r.bytes) });
 }
 document.addEventListener('click', (e) => {

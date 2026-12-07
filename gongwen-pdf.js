@@ -3,7 +3,7 @@
  *
  * - 字型：讀取這台電腦內建的「標楷體」（Windows：kaiu.ttf），只在本機使用並暫存在瀏覽器（IndexedDB），不會上傳。
  *   英文與阿拉伯數字用 Times New Roman（政府文書格式參考規範）。PDF 內嵌字型子集，文字可選取、可搜尋。
- * - 版面：依 gongwen-core.js 的版面模型（GW.layout）排版、換行、分頁，頁尾加「第 N 頁，共 M 頁」。
+ * - 版面：依 gongwen-core.js 的版面模型（GW.layout）排版、換行、分頁，頁尾加「第N頁　共M頁」。
  * - 用印：關防印圖由後端核對權限後才提供，疊在版面模型標記的位置（跨頁也只印一次）。
  * - 元件：pdf-lib、fontkit 由 jsDelivr 載入，固定版本並核對 SRI 雜湊值。
  */
@@ -133,7 +133,7 @@ var GWPDF = (function () {
         hy += b.lineHeight; return;
       }
       if (b.type === 'table') { table(b, bi); return; }
-      var lh = b.lineHeight, wOf = function (s) { return measure(s, b.size); };
+      var lh = b.lineHeight, sq = b.squeeze || 1, wOf = function (s) { return measure(s, b.size) * sq; };
       var lines = b.text ? wrap(b.text, wOf, cw - b.first, cw - b.indent) : [''];
       if (y > top) y += b.before;
       // 段名（說明：、辦法：）不單獨留在頁尾：至少要放得下下一段的第一行
@@ -142,9 +142,9 @@ var GWPDF = (function () {
       lines.forEach(function (t, li) {
         if (y + lh > bottom) newPage();
         var x = P.margin + (li === 0 ? b.first : b.indent);
-        if (b.align === 'center') x = P.margin + (cw - measure(t, b.size)) / 2;
-        else if (b.align === 'right') x = P.margin + cw - measure(t, b.size);
-        pages[pages.length - 1].push({ x: x, top: y, lh: lh, size: b.size, text: t, block: bi });
+        if (b.align === 'center') x = P.margin + (cw - measure(t, b.size) * sq) / 2;
+        else if (b.align === 'right') x = P.margin + cw - measure(t, b.size) * sq;
+        pages[pages.length - 1].push({ x: x, top: y, lh: lh, size: b.size, text: t, block: bi, squeeze: sq, color: b.color, bold: b.bold });
         if (li === 0 && !anchor && / sealAnchor|^sealAnchor/.test(b.tag)) anchor = { page: pages.length - 1, x: P.margin, top: y };
         if (li === 0 && !signAnchor && /signAnchor/.test(b.tag)) signAnchor = { page: pages.length - 1, x: x + (t ? measure(t, b.size) : 0), top: y, lh: lh, hasText: !!t };
         y += lh;
@@ -280,7 +280,7 @@ var GWPDF = (function () {
               page.drawLine({ start: { x: gx, y: cuts[k] }, end: { x: gx, y: cuts[k + 1] }, thickness: 0.5, color: gray, dashArray: [3, 3] });
             }
           }
-          var lay = paginate(GW.layout(doc, org), measure), n = lay.pages.length;
+          var lay = paginate(GW.layout(doc, org, { redName: sign && sign.redName }), measure), n = lay.pages.length;
           var pages = lay.pages.map(function (lines, pi) {
             var page = pdf.addPage([P.width, P.height]);
             lines.forEach(function (ln) {
@@ -289,10 +289,18 @@ var GWPDF = (function () {
                 page.drawRectangle({ x: ln.x, y: P.height - ln.top - ln.h, width: ln.w, height: ln.h, borderColor: L.rgb(0, 0, 0), borderWidth: 0.6 });
                 return;
               }
+              if (ln.squeeze !== 1 || ln.color || ln.bold) { // 紅色機關署名等：字寬縮放、顏色、描邊加粗
+                var c = ln.color || [0, 0, 0], col = L.rgb(c[0], c[1], c[2]);
+                page.pushOperators(L.pushGraphicsState(), L.setCharacterSqueeze((ln.squeeze || 1) * 100));
+                if (ln.bold) page.pushOperators(L.setTextRenderingMode(L.TextRenderingMode.FillAndOutline), L.setLineWidth(0.9), L.setStrokingRgbColor(c[0], c[1], c[2]));
+                page.drawText(ln.text, { x: ln.x, y: P.height - (ln.top + (ln.lh - ln.size) / 2 + ln.size * 0.86), size: ln.size, font: kaiF, color: col });
+                page.pushOperators(L.popGraphicsState());
+                return;
+              }
               draw(page, ln.text, ln.x, ln.top + (ln.lh - ln.size) / 2 + ln.size * 0.86, ln.size);
             });
             gutter(page);
-            var foot = '第 ' + (pi + 1) + ' 頁，共 ' + n + ' 頁';
+            var foot = '第' + (pi + 1) + '頁　共' + n + '頁';
             draw(page, foot, (P.width - measure(foot, 10)) / 2, P.height - P.margin / 2, 10);
             return page;
           });
@@ -320,7 +328,7 @@ var GWPDF = (function () {
             pg0.pushOperators(L.popGraphicsState());
             sign = null;
           }
-          if (sign) {
+          if (sign && sign.png) {
             if (!lay.signAnchor) throw err('找不到簽名章位置。', 'anchor');
             var mm2 = function (v) { return v / 25.4 * 72; };
             sealP = sealP.then(function () { return pdf.embedPng(sign.png); }).then(function (img) {
