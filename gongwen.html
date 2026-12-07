@@ -154,6 +154,9 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
     <button type="button" data-new="公告"><span class="big">公告</span><span class="d">對公眾宣布事項：主旨、依據、公告事項。</span></button>
   </div>
   <p class="sub" style="margin:10px 0 0">稿件儲存後按「送陳核」進入層核；決行前一律是稿，不配號、不蓋章。</p></section>
+  <section class="panel"><h2>本機關範本</h2>
+  <div class="gwlist" id="gwTplList" aria-live="polite"><div class="sub">讀取中…</div></div>
+  <p class="sub" style="margin:10px 0 0">在稿件編輯畫面按「存成範本」新增。範本不含發文日期與文號；同機關的人都能用，修改、刪除限建立者或機關首長、管理員。每個機關最多 30 個。</p></section>
   <section class="panel"><h2>本機關稿件</h2>
   <div class="segs" role="group" aria-label="依狀態篩選" id="gwFilter"></div>
   <div class="gwlist" id="gwList" aria-live="polite"></div></section>
@@ -262,6 +265,17 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
     <p class="err" id="pwErr" role="alert" style="margin:0"></p>
   </div>
   <div class="ft"><button type="button" class="btn" id="pwNo">取消</button><button type="submit" class="btn pri" id="pwOk">修改密碼</button></div>
+  </form>
+</dialog>
+<dialog class="cf" id="gwTplDlg" aria-labelledby="gwTplT">
+  <form id="gwTplForm" novalidate>
+  <div class="hd"><h2 id="gwTplT">存成範本</h2><p class="sub" style="margin:0">存在本機關，同機關的人都能用。發文日期、文號不會存進範本。</p></div>
+  <div style="display:flex;flex-direction:column;gap:12px;padding:8px 22px">
+    <div class="fld"><label for="gwTplTo">存到</label><select class="in" id="gwTplTo"></select></div>
+    <div class="fld"><label for="gwTplName">範本名稱</label><input class="in" id="gwTplName" maxlength="40" autocomplete="off"></div>
+    <p class="err" id="gwTplErr" role="alert" style="margin:0"></p>
+  </div>
+  <div class="ft"><button type="button" class="btn" id="gwTplNo">取消</button><button type="submit" class="btn pri" id="gwTplOk">儲存範本</button></div>
   </form>
 </dialog>
 <dialog class="cf" id="gwDlg" aria-labelledby="gwDlgT">
@@ -693,10 +707,58 @@ async function gwOpenDocs() {
   $('gwDocsErr').textContent = ''; $('gwList').innerHTML = '<div class="sub">讀取中…</div>';
   try {
     const r = await Promise.all([gwLoadInit(true), gwPost({ type: 'docList' })]); // 同時讀取，少等一次
-    GWS.list = r[1].items;
-    gwRenderList();
-  } catch (err) { $('gwDocsErr').textContent = err.message; $('gwList').innerHTML = ''; }
+    GWS.list = r[1].items; GWS.tpls = r[1].templates || [];
+    gwRenderList(); gwRenderTpls();
+  } catch (err) { $('gwDocsErr').textContent = err.message; $('gwList').innerHTML = ''; $('gwTplList').innerHTML = ''; }
 }
+// ---------- 公文範本 ----------
+function gwRenderTpls() {
+  const list = GWS.tpls || [];
+  $('gwTplList').innerHTML = list.length ? list.map((x) =>
+    '<div class="gwli"><span class="gwbadge" aria-label="文別">' + esc(x.kind) + '</span><span class="t">' + esc(x.name) + '</span>' +
+    '<span class="btns"><button type="button" class="btn pri" data-tpl-use="' + esc(x.id) + '">用這個範本撰稿</button>' + (x.canEdit ? '<button type="button" class="btn warn" data-tpl-del="' + esc(x.id) + '">刪除</button>' : '') + '</span>' +
+    '<span class="m">' + esc(x.by) + '・' + esc(x.updated) + '</span></div>').join('')
+    : '<div class="empty">本機關還沒有範本。打開任一份稿件，按「存成範本」就會出現在這裡。</div>';
+}
+$('gwTplList').addEventListener('click', async (e) => {
+  const u = e.target.closest('[data-tpl-use]'), d = e.target.closest('[data-tpl-del]');
+  if (u) { location.hash = '#doc/tpl-' + encodeURIComponent(u.dataset.tplUse); return; }
+  if (!d) return;
+  const t = (GWS.tpls || []).find((x) => x.id === d.dataset.tplDel);
+  if (!t || !await gwAsk('刪除範本？', '「' + t.name + '」會從本機關的範本清單移除，已經用它寫好的稿件不受影響。', '刪除')) return;
+  d.disabled = true; d.textContent = '刪除中…';
+  try { await gwPost({ type: 'docTplDel', tplId: t.id }); GWS.tpls = GWS.tpls.filter((x) => x.id !== t.id); gwRenderTpls(); }
+  catch (err) { $('gwDocsErr').textContent = err.message; d.disabled = false; d.textContent = '刪除'; }
+});
+/** 存成範本：可存成新範本，或覆蓋自己能改的既有範本 */
+async function gwTplOpen() {
+  const c = gwC(), err = $('gwTplErr');
+  err.textContent = '';
+  const fill = () => {
+    const mine = (GWS.tpls || []).filter((x) => x.canEdit);
+    $('gwTplTo').innerHTML = '<option value="">（存成新範本）</option>' + mine.map((x) => '<option value="' + esc(x.id) + '">覆蓋：' + esc(x.name) + '（' + esc(x.kind) + '）</option>').join('');
+  };
+  fill();
+  $('gwTplName').value = String(GW.docTitle(c) || c.kind).slice(0, 40);
+  $('gwTplDlg').showModal(); $('gwTplName').focus(); $('gwTplName').select();
+  if (!GWS.tpls) { try { const o = await gwPost({ type: 'docList' }); GWS.tpls = o.templates || []; fill(); } catch (e) {} }   // 直接開稿件時還沒讀過範本清單
+}
+$('gwTplTo').addEventListener('change', () => { const t = (GWS.tpls || []).find((x) => x.id === $('gwTplTo').value); if (t) $('gwTplName').value = t.name; });
+$('gwTplNo').addEventListener('click', () => $('gwTplDlg').close());
+$('gwTplForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('gwTplName').value.trim(), to = $('gwTplTo').value, b = $('gwTplOk'), err = $('gwTplErr');
+  if (!name) { err.textContent = '請填寫範本名稱。'; $('gwTplName').focus(); return; }
+  b.disabled = true; b.textContent = '儲存中…'; err.textContent = '';
+  try {
+    const o = await gwPost({ type: 'docTplSave', tplId: to || undefined, name: name, content: gwC() });
+    const now = new Date().toLocaleString('zh-TW', { hour12: false }), me = (S.me && S.me.label) || '';
+    GWS.tpls = (GWS.tpls || []).filter((x) => x.id !== o.id).concat([{ id: o.id, name: name, kind: gwC().kind, by: me, updated: now, canEdit: true }]);
+    $('gwTplDlg').close();
+    $('gwErr').innerHTML = '<div class="gwinfo">已存成範本「' + esc(name) + '」。之後在「撰稿」頁的「本機關範本」就能用它開新稿。</div>';
+  } catch (er) { err.textContent = er.message; }
+  finally { b.disabled = false; b.textContent = '儲存範本'; }
+});
 document.addEventListener('change', (e) => {
   if (e.target.id !== 'gwAgSel' || e.target.value === GWS.ag) return;
   GWS.ag = e.target.value; GWS.filter = 'all';
@@ -726,10 +788,14 @@ async function gwOpenDoc(param) {
   gwFontUi(); setTimeout(() => GWPDF.warm(), 1500); // 公文顯示後，再在背景載入 PDF 元件與字型（不拖慢開啟）
   $('gwFs').disabled = true; $('gwBar').innerHTML = ''; $('gwStatus').textContent = '讀取中…';
   try {
-    const isNew = /^new-(函|令|公告|開會通知單)$/.test(param);
-    const got = await Promise.all([gwLoadInit(false), isNew ? null : gwPost({ type: 'docGet', id: param })]); // 設定與公文同時讀取
+    const isNew = /^new-(函|令|公告|開會通知單)$/.test(param), isTpl = /^tpl-/.test(param);
+    const got = await Promise.all([gwLoadInit(false), isNew ? null : isTpl ? gwPost({ type: 'docTplGet', tplId: param.slice(4) }) : gwPost({ type: 'docGet', id: param })]); // 設定與公文同時讀取
     if (isNew) {
       GWS.cur = { id: '', rev: 0, status: '草稿', content: gwBlank(param.slice(4)), createKey: gwNewId(), seals: [] };
+    } else if (isTpl) {   // 從範本開新稿：內容照範本，發文日期、文號留空，尚未儲存
+      const o = got[1], k = o.content.kind || o.kind || '函';
+      GWS.cur = { id: '', rev: 0, status: '草稿', content: Object.assign(gwBlank(k), o.content, { date: '', docNo: '' }), createKey: gwNewId(), seals: [], fromTpl: o.name };
+      GWS.cur.content.order = Object.assign(gwBlank('令').order, o.content.order || {});
     } else {
       const o = got[1];
       if (o.agency && o.agency !== GWS.ag) { GWS.ag = o.agency; await gwLoadInit(true); } // 公文屬於另一個可代發的機關
@@ -739,6 +805,7 @@ async function gwOpenDoc(param) {
     }
     GWS.hash = 'doc/' + (GWS.cur.id || param);
     gwFill();
+    if (GWS.cur.fromTpl) { $('gwErr').innerHTML = '<div class="gwinfo">已套用範本「' + esc(GWS.cur.fromTpl) + '」。修改後按「儲存草稿」就會存成一份新稿，範本本身不會改變。</div>'; gwDirty(); }
   } catch (err) { $('gwStatus').textContent = ''; $('gwErr').textContent = err.message; }
 }
 const gwC = () => GWS.cur.content;
@@ -781,6 +848,12 @@ function gwStatus() {
     : '新的草稿・' + (GWS.dirty ? '<b style="color:var(--warn)">尚未儲存</b>' : '尚未儲存');
 }
 function gwBar() {
+  gwBar0();
+  // 每種狀態都可以把這份公文存成範本（放在左側按鈕組的最後）
+  const btn = '<button type="button" class="btn" data-act="tpl">存成範本</button>', sp = $('gwBar').querySelector('.sp');
+  if (sp) sp.insertAdjacentHTML('beforebegin', btn); else $('gwBar').insertAdjacentHTML('beforeend', btn);
+}
+function gwBar0() {
   // 函不蓋印信，但有設定首長簽名章時可「核定」（蓋簽名章）；令、公告要有關防印圖
   const k0 = gwC().kind;
   const sealable = GWS.init && (k0 === '開會通知單' ? true : k0 === '函' ? GWS.init.signReady : GWS.init.sealReady); // 開會通知單蓋條戳，不需印圖
@@ -1089,6 +1162,7 @@ $('gwPvSeal').addEventListener('click', async () => {
 $('gwBar').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const act = b.dataset.act;
+  if (act === 'tpl') { gwTplOpen(); return; }
   if (act === 'save') gwRun(b, '儲存中…', async () => { await gwSave(); $('gwErr').innerHTML = '<div class="gwinfo">已儲存（第 ' + GWS.cur.rev + ' 版）。</div>'; });
   if (act === 'preview') gwRun(b, '產生中…', async () => gwPreview(await gwPdf('preview'), ''));
   if (act === 'request') gwRun(b, '產生中…', async () => gwPreview(await gwPdf('preview', true), 'request'));
