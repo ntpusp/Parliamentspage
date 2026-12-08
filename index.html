@@ -1208,7 +1208,7 @@ html[data-theme="dark"] .atrow.dirty{background:#3a2e17}
       <span><span class="k">學生會・學生法院・秘書處</span><h2>索資回覆</h2><p>查看議員向貴單位索取的資料，線上回覆內容與附件，系統會寄給索資議員。</p></span>
       <span class="go">前往回覆<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
-    <a class="card" href="#sreply" data-roles="學生會,學生法院,秘書處,選委會">
+    <a class="card" href="#sreply" data-roles="學生會,學生法院,選委會">
       <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10l2.5 2.5L16 8"/></svg></span>
       <span><span class="k">學生會・學生法院・選委會</span><h2>建議報告回覆</h2><p>回覆委員會建議報告：全部採納、部分採納或不採納及理由，回覆會公開在委員會頁。</p></span>
       <span class="go">前往回覆<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
@@ -1262,7 +1262,7 @@ html[data-theme="dark"] .atrow.dirty{background:#3a2e17}
   <main id="rpList"></main>
 </div>
 
-<!-- ====== 建議報告回覆（受建議部會；秘書處可代為登錄書面回覆） ====== -->
+<!-- ====== 建議報告回覆（受建議部門：學生會、學生法院、選委會；議會秘書處不回覆） ====== -->
 <div class="wrap" id="viewSReply" hidden>
   <header>
     <div class="topbar"><div class="school">國立臺北大學三峽校區學生議會　會內系統</div><a class="secbtn" href="#member">返回會內系統</a></div>
@@ -2483,7 +2483,7 @@ const CL_ROLES = ['學生議員']; // 建議事項、索資、邀請列席備詢
 // 只能使用公文系統的身分（例如臺北校區學生會）：會內系統只看得到「學生自治公文系統」
 const DOC_ONLY_ROLES = ['臺北校區學生會', '公文系統'];
 const isDocOnly = () => DOC_ONLY_ROLES.indexOf(getRole()) !== -1;
-const PAGE_ROLES = { suggest: CL_ROLES, request: CL_ROLES, invite: CL_ROLES, reply: REPLY_ROLES, sreply: REPLY_ROLES };
+const PAGE_ROLES = { suggest: CL_ROLES, request: CL_ROLES, invite: CL_ROLES, reply: REPLY_ROLES, sreply: ['學生會', '學生法院', '選委會'] };
 const getRole = () => { try { return localStorage.getItem('memberRole') || ''; } catch (e) { return ''; } };
 const getUnits = () => { try { return JSON.parse(localStorage.getItem('memberUnits') || '[]'); } catch (e) { return []; } };
 const isFull = () => FULL_ROLES.indexOf(getRole()) !== -1;
@@ -3216,7 +3216,7 @@ $('mtList').addEventListener('click', async (e) => {
   catch (er) { secFail(er); b.disabled = false; b.textContent = '刪除'; }
 });
 
-/* ====== 建議報告（依組織職權行使法第 34 條之 1）：秘書處發布委員會擬好的報告（#sugrep）、受建議部門回覆（#sreply） ====== */
+/* ====== 建議報告（依組織職權行使法第 34 條之 1）：秘書處發布委員會擬好的報告（#sugrep）、受建議部門回覆（#sreply，只限學生會、學生法院、選委會；議會秘書處不回覆） ====== */
 const SG_LOOK = { '全部採納': ['var(--ink)', 'var(--paper)'], '部分採納': ['var(--infobg)', 'var(--infofg)'], '不採納': ['var(--warnbg)', 'var(--warn)'],
   '待回覆': ['var(--infobg)', 'var(--infofg)'], '逾期未回覆': ['var(--warnbg)', 'var(--warn)'], '無回覆義務': ['var(--grbg)', 'var(--grfg)'] };
 const sgToday = () => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
