@@ -639,24 +639,6 @@ html[data-theme="dark"] .atrow.dirty{background:#3a2e17}
 .atseg button[aria-pressed="true"][data-v="出席"]{background:var(--infobg);color:var(--infofg)}
 .atseg button[aria-pressed="true"][data-v="請假"]{background:var(--grbg);color:var(--grfg)}
 .atseg button[aria-pressed="true"][data-v="缺席"]{background:var(--warnbg);color:var(--warn)}
-/* 首頁「你的學生議員」 */
-.mycl{display:flex;flex-direction:column;gap:18px;padding:28px 32px;border:2px solid var(--ink);border-radius:4px}
-.mycl-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 28px}
-.mycl-h .k{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
-.mycl-h h2{margin:6px 0 4px;font-size:30px;font-weight:700}
-.mycl-h p{margin:0;font-size:17px;line-height:1.7;color:var(--text2)}
-.mycl-f{flex:0 1 300px;min-width:220px}
-.mycl-f .in{min-height:48px;font-size:16px}
-.mycl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:12px}
-.mycl-p{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:4px;color:var(--ink);text-decoration:none}
-.mycl-p:hover{background:var(--paper)}
-.mycl-p .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
-.mycl-p b{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:20px}
-.mycl-p small{font-size:14px;color:var(--infofg);font-weight:700}
-.mycl-p span.cm{font-size:13px;color:var(--muted)}
-.mycl-all{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;font-size:17px;font-weight:700;color:var(--accent);text-decoration:none}
-.mycl-all:hover{text-decoration:underline;text-underline-offset:4px}
-@media (max-width:640px){.mycl{padding:20px}.mycl-h h2{font-size:24px}.mycl-f{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -1061,15 +1043,12 @@ html[data-theme="dark"] .atrow.dirty{background:#3a2e17}
 
   <nav class="homenav" aria-label="服務項目">
     <div class="glabel">公開服務・所有同學</div>
-    <section class="mycl" aria-labelledby="myclT">
-      <div class="mycl-h">
-        <div><span class="k">所有同學</span><h2 id="myclT">你的學生議員</h2><p>選你就讀的學院，看看代表你的議員是誰。</p></div>
-        <div class="mycl-f"><label for="myclSel" class="hp">你的學院</label><select class="in" id="myclSel"><option value="">選擇你的學院</option></select></div>
-      </div>
-      <div class="mycl-list" id="myclList" aria-live="polite"></div>
-      <a class="mycl-all" href="mp.html">看所有學生議員 ›</a>
-    </section>
     <div class="cards g2">
+    <a class="card" href="mp.html">
+      <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg></span>
+      <span><span class="k">所有同學</span><h2>你的學生議員</h2><p>看看代表你學院的議員是誰，以及他們的提案、表決與出席。</p></span>
+      <span class="go">查看學生議員<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
     <a class="card" href="#bills">
       <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span>
       <span><span class="k">所有同學</span><h2>議案查詢</h2><p>查看每件議案的提案人、類別與審查進度。</p></span>
@@ -1728,7 +1707,6 @@ async function loadPeople() {
   try { const r = await fetch(SHEET_API_URL + '?type=people'); const o = await r.json(); if (o && o.ok) PPL.data = o; } catch (e) {}
   PPL.loading = false;
   if (PPL.data) { if (!views.bill.hidden) renderBill(); if (!views.proposer.hidden) renderProposer(); }
-  if (!views.home.hidden) renderMyCl();
 }
 const splitNames = (s) => String(s || '').split(/[、，,／/]/).map((x) => x.trim()).filter(Boolean);
 const billTerm = (b) => { const m = String(b.id).match(/(\d{1,3})-\d+\s*$/); return m ? String(+m[1]) : ''; };
@@ -2388,7 +2366,7 @@ function show(name) {
   }
   if (name === 'proposal') limitUnits();
   if (name === 'petition') loadCouncillors();
-  if (name === 'home') { loadMeetings(); loadLive(); loadPeople(); renderMyCl(); }
+  if (name === 'home') { loadMeetings(); loadLive(); }
   if (name === 'pub' || name === 'proposer' || name === 'bill') loadPeople();
   if (name === 'history') { renderHistory(); loadHistory(); document.title = '歷史議案｜國立臺北大學三峽校區學生議會'; }
   if (name !== 'proposer' && name !== 'bill' && name !== 'history') document.title = '國立臺北大學三峽校區學生議會';
@@ -3893,25 +3871,6 @@ $('atSave').addEventListener('click', async () => {
   finally { b.textContent = '儲存'; const n = atDirty().length; b.disabled = !n; }
 });
 
-
-/* 首頁「你的學生議員」：選學院後列出該選區本屆在任議員；選擇記在這台裝置 */
-function renderMyCl() {
-  const sel = $('myclSel'), box = $('myclList'); if (!sel) return;
-  const d = PPL.data;
-  if (!d || !d.terms) { box.innerHTML = '<p class="hint" style="font-size:15px">' + (PPL.loading ? '載入議員資料中…' : '暫時讀不到議員資料。') + '</p>'; return; }
-  const terms = Object.keys(d.terms).filter((t) => (d.terms[t] || []).length).sort((a, b) => b - a);
-  const cur = String(d.term || terms[0] || ''), list = (d.terms[cur] || []).filter((p) => p.on !== false);
-  const seats = [...new Set(list.map((p) => seatKey(p.seat)).filter(Boolean))].sort((a, b) => seatRank(a) - seatRank(b));
-  let mine = ''; try { mine = localStorage.getItem('mySeat') || ''; } catch (e) {}
-  if (seats.indexOf(mine) === -1) mine = '';
-  sel.innerHTML = '<option value="">選擇你的學院</option>' + seats.map((s) => '<option value="' + esc(s) + '"' + (s === mine ? ' selected' : '') + '>' + esc(s) + '</option>').join('');
-  if (!mine) { box.innerHTML = '<p class="hint" style="font-size:15px">第 ' + esc(cur) + ' 屆共 ' + list.length + ' 位議員，分別由 ' + seats.length + ' 個選區選出。</p>'; return; }
-  const ps = list.filter((p) => seatKey(p.seat) === mine).sort((a, b) => posRank(a.role) - posRank(b.role));
-  box.innerHTML = ps.map((p) => '<a class="mycl-p" href="mp.html#' + encodeURIComponent(p.name) + '">' + avatar({ photo: p.photo }, 56) +
-    '<span class="tx"><b>' + esc(p.name) + '</b>' + (p.role ? '<small>' + esc(p.role) + '</small>' : '') +
-    ((p.committees || []).length ? '<span class="cm">' + esc(p.committees.join('、')) + '</span>' : '') + '</span></a>').join('');
-}
-$('myclSel').addEventListener('change', (e) => { try { localStorage.setItem('mySeat', e.target.value); } catch (err) {} renderMyCl(); });
 
 route();
 
