@@ -176,8 +176,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
         <h2>發文資訊</h2>
         <div class="two">
           <div class="fld"><label for="gwDate">發文日期</label><input class="in" id="gwDate" data-k="date" type="date" aria-describedby="gwDateRoc"><div class="sub" id="gwDateRoc"></div></div>
-          <div class="fld"><label for="gwDocNo">發文字號</label><input class="in" id="gwDocNo" data-k="docNo" autocomplete="off" aria-describedby="gwDocNoHint">
-            <div class="sub" id="gwDocNoHint">可暫留空白；系統不會自動取號。 <button type="button" class="gwlink" id="gwPrefix" hidden>帶入字軌</button></div></div>
+          <div class="fld"><label for="gwDocPrefix">發文字軌</label><input class="in" id="gwDocPrefix" data-k="docPrefix" maxlength="20" autocomplete="off" aria-describedby="gwDocNoHint">
+            <div class="sub" id="gwDocNoHint"></div></div>
         </div>
         <div class="fld" id="gwAuthBox" hidden><label class="gwchk"><input type="checkbox" id="gwAuthNote"> 署名下方印出決行註記：<span id="gwAuthText"></span></label>
           <div class="sub">依分層負責授權決行的公文才勾選；沒勾就不印。</div></div>
@@ -821,7 +821,7 @@ function gwFill() {
   document.querySelectorAll('#viewDoc [data-list]').forEach((el) => { el.value = (c[el.dataset.list] || []).join('\n'); });
   document.querySelectorAll('#viewDoc [data-o]').forEach((el) => { el.value = c.order[el.dataset.o] || ''; });
   $('gwBody').value = c.body || '';
-  $('gwPrefix').hidden = !(GWS.init.org.docNoPrefix);
+  gwPrefixUi();
   gwTree('explain'); gwTree('measures'); gwTree('notices'); gwTree('meetNotes'); gwOrderUi(); gwMisc(); gwStale();
   $('gwFs').disabled = gwLocked();
   const st = GWS.cur.status, rq = GWS.cur.request || null;
@@ -897,10 +897,16 @@ $('viewDoc').addEventListener('input', (e) => {
   else if (el.id === 'gwBody') { gwBodyInput(); gwDirty(); }
 });
 $('viewDoc').addEventListener('change', (e) => { if (e.target.tagName === 'SELECT' || e.target.type === 'date') e.target.dispatchEvent(new Event('input', { bubbles: true })); });
-$('gwPrefix').addEventListener('click', () => {
-  const p = GWS.init.org.docNoPrefix, el = $('gwDocNo');
-  el.value = p + '號'; gwC().docNo = el.value; gwDirty(); el.focus(); el.setSelectionRange(p.length, p.length);
-});
+/** 發文字軌：承辦依需要自己填；留空就用「公文機關設定」的字軌。決行時系統接上「民國年月日＋當日流水號」配發文號 */
+function gwPrefixUi() {
+  const c = gwC(), def = String((GWS.init && GWS.init.org && GWS.init.org.docNoPrefix) || '').split(/[,，、;；\n]+/)[0].trim();
+  $('gwDocPrefix').placeholder = def ? def + '（預設）' : '例如：峽法字';
+  const d = new Date(), ymd = (d.getFullYear() - 1911) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  const p = String(c.docPrefix || def || '').trim().replace(/號$/, ''), ex = p ? (/第$/.test(p) ? p : p + '第') + ymd + '001號' : '';
+  $('gwDocNoHint').textContent = c.docNo ? '發文字號：' + c.docNo
+    : p ? '決行時自動配號，例如「' + ex + '」（民國年月日＋當日流水號）。' : '請填字軌，例如「峽法字」；決行時系統會接上民國年月日＋當日流水號。';
+}
+$('gwDocPrefix').addEventListener('input', () => setTimeout(gwPrefixUi));   // 等內容寫進稿件後再更新提示
 
 // 說明／辦法：巢狀分項
 function gwNode(key, path) { let arr = gwC()[key], node = null; path.split('.').forEach((i) => { node = arr[+i]; arr = node.children; }); return node; }
