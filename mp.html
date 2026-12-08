@@ -169,11 +169,21 @@ a.cvrow:hover{background:var(--paper)}
 .cvcon dt{font-weight:700;color:var(--muted)}.cvcon dd{margin:0;word-break:break-all}
 .cvcon .primary{margin-top:auto;display:inline-flex;align-items:center;text-decoration:none}
 @media (max-width:700px){.clgrp>div:last-child{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.clgrp .clopt{flex:0 0 auto;white-space:nowrap;border:2px solid var(--line);border-radius:999px;min-height:40px;padding:0 12px}.clgrp .clopt[aria-pressed="true"]{border-color:var(--ink)}.clside{gap:14px}.cvrow{grid-template-columns:1fr}.cvterm{grid-template-columns:1fr}.cvtabs .pt{display:none}.clfind .r{flex-wrap:wrap}}
+.cvvote{display:grid;grid-template-columns:96px minmax(0,1fr) 220px;gap:10px 24px;align-items:center;padding:18px 8px;border-bottom:1px solid var(--line)}
+.vtag{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:4px;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:19px;font-weight:700}
+.cvvote .t{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:19px;font-weight:700;line-height:1.4;color:var(--ink);text-underline-offset:5px}
+.cvvote .m{font-size:14px;color:var(--muted)}.cvvote .r{font-size:14px;color:var(--text2)}.cvvote .r b{color:var(--ink)}
+.cvtbl{width:100%;min-width:520px;border-collapse:collapse;font-size:16px}
+.cvtbl th{text-align:left;padding:12px 8px;font-size:14px;color:var(--muted);border-bottom:3px double var(--ink)}
+.cvtbl td{padding:14px 8px;border-bottom:1px solid var(--line)}
+.cvtbl .vtag{display:inline-flex;min-height:0;padding:3px 12px;font-family:inherit;font-size:14px}
+.cvnote{margin:0 0 16px;font-size:16px;line-height:1.7;color:var(--text2);max-width:44em}
+@media (max-width:700px){.cvvote{grid-template-columns:72px minmax(0,1fr)}.cvvote .r{grid-column:2}.vtag{min-height:52px;font-size:16px}}
 </style>
 </head>
 <body class="tabbed">
-<nav class="appbar" id="appbar" aria-label="主選單"><div class="ab-in"><a class="ab-brand" href="index.html"><svg width="30" height="39" viewBox="170 45 760 995" aria-hidden="true"><polygon points="182,295 494,313 494,918 182,1010" fill="var(--mk1)"/><polygon points="437,104 808,56 808,800 437,786" fill="var(--mk2)"/><polygon points="615,414 907,395 907,1020 615,921" fill="none" stroke="var(--mk3)" stroke-width="14" stroke-linejoin="miter"/></svg><span class="ab-name"><small>國立臺北大學</small><b>三峽校區學生議會</b></span></a><div class="ab-links"><a href="index.html#bills">議案查詢</a><a href="index.html#history">歷史議案</a><a href="councillors.html" aria-current="page">學生議員</a><a href="Law/">法規資料庫</a><a href="petition/">請願系統</a></div><a class="ab-sec" href="index.html#member"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>會內系統</span></a></div></nav>
-<nav class="tabbar" id="tabbar" aria-label="分頁"><a href="index.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>首頁</a><a href="index.html#bills"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>議案</a><a href="councillors.html" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg>議員</a><a href="index.html#calT"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>會議期程</a><a href="index.html#member"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>會內系統</a></nav>
+<nav class="appbar" id="appbar" aria-label="主選單"><div class="ab-in"><a class="ab-brand" href="index.html"><svg width="30" height="39" viewBox="170 45 760 995" aria-hidden="true"><polygon points="182,295 494,313 494,918 182,1010" fill="var(--mk1)"/><polygon points="437,104 808,56 808,800 437,786" fill="var(--mk2)"/><polygon points="615,414 907,395 907,1020 615,921" fill="none" stroke="var(--mk3)" stroke-width="14" stroke-linejoin="miter"/></svg><span class="ab-name"><small>國立臺北大學</small><b>三峽校區學生議會</b></span></a><div class="ab-links"><a href="index.html#bills">議案查詢</a><a href="index.html#history">歷史議案</a><a href="mp.html" aria-current="page">學生議員</a><a href="Law/">法規資料庫</a><a href="petition/">請願系統</a></div><a class="ab-sec" href="index.html#member"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>會內系統</span></a></div></nav>
+<nav class="tabbar" id="tabbar" aria-label="分頁"><a href="index.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>首頁</a><a href="index.html#bills"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>議案</a><a href="mp.html" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg>議員</a><a href="index.html#calT"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>會議期程</a><a href="index.html#member"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>會內系統</a></nav>
 <button type="button" class="themebtn" id="themeBtn" aria-label="切換夜間模式" aria-pressed="false"></button>
 
 <!-- ====== 學生議員：名冊（#councillors）與個人頁（#councillors/姓名） ====== -->
@@ -217,7 +227,7 @@ a.cvrow:hover{background:var(--paper)}
 </div>
 
 <script>
-/* ====== 學生議員（councillors.html）：名冊（councillors.html）與個人頁（councillors.html#姓名）
+/* ====== 學生議員（mp.html）：名冊（mp.html）與個人頁（mp.html#姓名）
    議員資料來自 Apps Script ?type=people（「議員名單」工作表）；提案紀錄讀議案資料（同一支 Apps Script） ====== */
 const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwZE63WWksqAi3wLooESVdFFwMyEpqEZIn5ez6EA-OaHtRznH0bFEANbFFrJDreazoR/exec';
 const $ = (id) => document.getElementById(id);
@@ -262,13 +272,27 @@ const PERSON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const imgTag = (src) => src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
 
 /* ---------- 資料 ---------- */
-const D = { people: null, peopleErr: '', bills: null, billsErr: '' };
+const D = { people: null, peopleErr: '', bills: null, billsErr: '', votes: null, votesErr: '', votesLoading: false, att: null, attErr: '', attLoading: false };
 async function getJSON(q) { const r = await fetch(SHEET_API_URL + q); return r.json(); }
 async function loadAll() {
   getJSON('?type=people').then((o) => { if (o && o.ok) D.people = o; else D.peopleErr = (o && o.error) || '讀取失敗'; })
     .catch(() => { D.peopleErr = '連線失敗'; }).finally(route);
   getJSON('').then((o) => { if (o && o.ok && o.values && o.values.length) D.bills = toBills(o.values); else D.billsErr = '暫時讀不到議案'; })
     .catch(() => { D.billsErr = '暫時讀不到議案'; }).finally(() => { if (!$('viewCouncillor').hidden) renderCouncillor(); });
+}
+function loadVotes() {
+  if (D.votes || D.votesLoading || D.votesErr) return;
+  D.votesLoading = true;
+  getJSON('?type=votes').then((o) => { if (o && o.ok) D.votes = o; else D.votesErr = (o && o.error) || '暫時讀不到表決資料'; })
+    .catch(() => { D.votesErr = '暫時讀不到表決資料'; })
+    .finally(() => { D.votesLoading = false; if (!$('viewCouncillor').hidden) renderCouncillor(); });
+}
+function loadAtt() {
+  if (D.att || D.attLoading || D.attErr) return;
+  D.attLoading = true;
+  getJSON('?type=attendance').then((o) => { if (o && o.ok) D.att = o; else D.attErr = (o && o.error) || '暫時讀不到出缺席資料'; })
+    .catch(() => { D.attErr = '暫時讀不到出缺席資料'; })
+    .finally(() => { D.attLoading = false; if (!$('viewCouncillor').hidden) renderCouncillor(); });
 }
 const PEOPLE_FAIL = () => '暫時讀不到議員資料，請稍後再試。' + (D.peopleErr ? '（' + esc(D.peopleErr) + '）' : '');
 
@@ -328,7 +352,22 @@ $('clFind').addEventListener('submit', (e) => {
 
 /* ---------- 個人頁：同一個人跨屆的資料合在一起（依姓名比對） ---------- */
 const CV = { name: '', tab: 'overview' };
-const CV_TABS = [['overview', '概覽'], ['bills', '提案紀錄'], ['roles', '委員會與經歷'], ['contact', '聯絡方式']];
+const CV_TABS = [['overview', '概覽'], ['bills', '提案紀錄'], ['votes', '表決紀錄'], ['attend', '出席紀錄'], ['roles', '委員會與經歷'], ['contact', '聯絡方式']];
+/* 表決：記名明細的投票（贊成、反對、棄權、同意、不同意、未投票、未出席） */
+const VOTE_LOOK = { '出席': ['var(--infobg)', 'var(--infofg)'], '請假': ['var(--grbg)', 'var(--grfg)'], '缺席': ['var(--warnbg)', 'var(--warn)'], '贊成': ['var(--infobg)', 'var(--infofg)'], '同意': ['var(--infobg)', 'var(--infofg)'], '反對': ['var(--warnbg)', 'var(--warn)'], '不同意': ['var(--warnbg)', 'var(--warn)'],
+  '棄權': ['var(--grbg)', 'var(--grfg)'], '未投票': ['var(--bg)', 'var(--muted)'], '未出席': ['var(--bg)', 'var(--muted)'] };
+const vTag = (c) => { const l = VOTE_LOOK[c] || VOTE_LOOK['未投票']; return '<span class="vtag" style="background:' + l[0] + ';color:' + l[1] + (l[0] === 'var(--bg)' ? ';box-shadow:inset 0 0 0 1px var(--line)' : '') + '">' + esc(c) + '</span>'; };
+function myVotes(name) {
+  if (!D.votes) return null;
+  return ((D.votes.detail || {})[pName(name)] || []).map((x) => ({ v: D.votes.votes[x[0]], c: x[1] })).filter((x) => x.v);
+}
+/* 出缺席：秘書處在會內系統登記，會議來自會議期程；新的在前 */
+function myAtt(name) {
+  if (!D.att) return null;
+  return ((D.att.records || {})[pName(name)] || []).map((x) => Object.assign({ st: x[1] }, D.att.meetings[x[0]])).filter((x) => x.date)
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+}
+const tally = (v) => v.kind === '人事案' ? '同意 ' + v.yes + '・不同意 ' + v.no : '贊成 ' + v.yes + '・反對 ' + v.no + '・棄權 ' + v.abs;
 function cvEntries(name) {
   const k = pName(name), out = [];
   clTerms().forEach((t) => (D.people.terms[t] || []).forEach((p) => { if (pName(p.name) === k) out.push(Object.assign({ term: t }, p)); }));
@@ -351,6 +390,13 @@ function renderCouncillor() {
     : '第 ' + tlist.join('、') + ' 屆' + (seat ? seat + '的' : '') + '學生議員' + (p.role ? '，曾任' + p.role : '') + '。';
   const tab = CV_TABS.some((t) => t[0] === CV.tab) ? CV.tab : 'overview';
   const bills = D.bills ? billsOf(p.name) : null;
+  loadVotes();
+  const mvAll = myVotes(p.name);
+  loadAtt();
+  const ma = myAtt(p.name), attWait = D.attErr ? esc(D.attErr) + '，請稍後再試。' : '載入出缺席資料中…';
+  const cnt = (s) => (ma || []).filter((x) => x.st === s).length;
+  const mv = mvAll ? mvAll.filter((x) => x.c !== '未投票' && x.c !== '未出席') : null;
+  const voteWait = D.votesErr ? esc(D.votesErr) + '，請稍後再試。' : '載入表決資料中…';
   const grp = (b) => (b.status === '已退回' || b.status === '已撤案') ? 'out' : b.status === '審查中' ? 'review' : 'passed';
   const ptUrl = isNow && p.id ? 'index.html#petition/' + encodeURIComponent(p.id) : '';
   let html = '<section class="clband cvband"><nav class="crumb" aria-label="導覽路徑"><a href="#">學生議員</a> › ' + esc(p.name) + '</nav>' +
@@ -365,6 +411,10 @@ function renderCouncillor() {
     html += '<section class="cvsec cvtiles" aria-label="概覽">' +
       '<button type="button" class="cvtile" data-cvt="bills"><span class="k">提案紀錄</span><span class="v">' + (bills ? bills.length + ' 件議案' : D.billsErr ? '暫時讀不到' : '載入中…') + '</span>' +
       '<span class="d">' + (bills ? (bills.length ? '已通過 ' + bills.filter((b) => grp(b) === 'passed').length + ' 件、審查中 ' + bills.filter((b) => grp(b) === 'review').length + ' 件。最新：' + esc(latest.title) : '還沒有提出或共同提出議案。') : '') + '</span><span class="g">看所有提案 ›</span></button>' +
+      '<button type="button" class="cvtile" data-cvt="votes"><span class="k">表決紀錄</span><span class="v">' + (mv ? '投票 ' + mv.length + ' 次' : D.votesErr ? '暫時讀不到' : '載入中…') + '</span>' +
+      '<span class="d">' + (mv ? (mv.length ? '記名表決。最近一次：' + esc(mv[0].v.title) + '，' + esc(mv[0].c) + '。' : '還沒有記名表決紀錄。') : '') + '</span><span class="g">看表決紀錄 ›</span></button>' +
+      '<button type="button" class="cvtile" data-cvt="attend"><span class="k">會議出席</span><span class="v">' + (ma ? (ma.length ? '出席 ' + cnt('出席') + ' / ' + ma.length + ' 場' : '尚無紀錄') : D.attErr ? '暫時讀不到' : '載入中…') + '</span>' +
+      '<span class="d">' + (ma && ma.length ? '請假 ' + cnt('請假') + ' 場、缺席 ' + cnt('缺席') + ' 場。' : ma ? '秘書處還沒有登記這位議員的出缺席。' : '') + '</span><span class="g">看每場會議 ›</span></button>' +
       '<button type="button" class="cvtile" data-cvt="roles"><span class="k">委員會與經歷</span><span class="v">' + esc(p.role || coms[0] || '學生議員') + '</span>' +
       '<span class="d">' + esc((coms.length && p.role ? coms.join('、') + '委員。' : '') + (tlist.length > 1 ? '擔任第 ' + tlist.join('、') + ' 屆議員。' : '第 ' + p.term + ' 屆議員。')) + '</span><span class="g">看完整經歷 ›</span></button>' +
       '<button type="button" class="cvtile" data-cvt="contact"><span class="k">聯絡方式</span><span class="v">' + (p.mail || p.ig ? '信箱・社群' : '透過陳情或秘書處') + '</span>' +
@@ -379,6 +429,26 @@ function renderCouncillor() {
         '<span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="t">' + esc(b.title) + '</span><span class="m">' + esc(b.cat) + '・' + esc(b.date) + ' 提案' + (others.length ? '・共同提案：' + esc(others.join('、')) : '') + '</span></span>' +
         '<span class="r">目前進度<b>' + esc(currentLabel(b)) + '</b></span></a>';
     }).join('') + '</div><p class="hint" style="margin-top:14px;font-size:15px">列出擔任提案人或共同提案人的議案。要依屆次或狀態篩選，請到 <a href="index.html#proposer/' + encodeURIComponent(p.name) + '">' + esc(p.name) + ' 的提案人頁</a>。</p>';
+    html += '</section>';
+  } else if (tab === 'votes') {
+    html += '<section class="cvsec" aria-label="表決紀錄"><h2>表決紀錄</h2><p class="cvnote">這裡列出議員在記名表決中投下的票。不記名表決只公開總結果，不列個人投票。資料來自議會表決系統。</p>';
+    if (!mv) html += '<div class="empty">' + voteWait + '</div>';
+    else if (!mv.length) html += '<div class="empty">還沒有記名表決的投票紀錄。</div>';
+    else html += '<div class="cvlist">' + mv.map((x) => {
+      const v = x.v;
+      return '<div class="cvvote">' + vTag(x.c).replace('class="vtag"', 'class="vtag" aria-label="本人投票：' + esc(x.c) + '"') +
+        '<span style="display:flex;flex-direction:column;gap:6px;min-width:0">' + (v.billId ? '<a class="t" href="index.html#bills/' + encodeURIComponent(v.billId) + '">' + esc(v.title) + '</a>' : '<span class="t">' + esc(v.title) + '</span>') +
+        '<span class="m">' + esc([v.meeting, v.date].filter(Boolean).join('・')) + ' 表決' + (v.billId ? '・議案 ' + esc(v.billId.replace(/^NTPUSP-/i, '')) : '') + '</span></span>' +
+        '<span class="r" style="display:flex;flex-direction:column;gap:4px"><span>表決結果：<b>' + esc(v.result) + '</b></span><span>' + esc(tally(v)) + '</span></span></div>';
+    }).join('') + '</div>';
+    html += '</section>';
+  } else if (tab === 'attend') {
+    html += '<section class="cvsec" aria-label="出席紀錄"><h2>出席紀錄</h2><p class="cvnote">由學生議會秘書處依會議期程登記。</p>';
+    if (!ma) html += '<div class="empty">' + attWait + '</div>';
+    else if (!ma.length) html += '<div class="empty">秘書處還沒有登記這位議員的出缺席。</div>';
+    else html += '<p style="margin:0 0 12px;font-size:16px;font-weight:700">出席 ' + cnt('出席') + ' 場・請假 ' + cnt('請假') + ' 場・缺席 ' + cnt('缺席') + ' 場</p><div style="overflow-x:auto"><table class="cvtbl"><thead><tr><th scope="col">日期</th><th scope="col">會議</th><th scope="col">出缺席</th></tr></thead><tbody>' +
+      ma.map((x) => '<tr><td style="white-space:nowrap;font-weight:700">' + esc(String(x.date).replace(/-/g, '/')) + '</td><td>' + esc(x.name) + (x.type && x.name.indexOf(x.type) === -1 ? '<span style="color:var(--muted)">（' + esc(x.type) + '）</span>' : '') + '</td><td>' + vTag(x.st) + '</td></tr>').join('') +
+      '</tbody></table></div>';
     html += '</section>';
   } else if (tab === 'roles') {
     html += '<section class="cvsec" aria-label="委員會與經歷"><h2>委員會與經歷</h2><div class="cvlist">' + es.map((x) => {
@@ -405,7 +475,7 @@ document.addEventListener('click', (e) => {
   const tb = document.querySelector('#cvBody [role=tab][aria-selected="true"]'); if (tb) tb.focus();
 });
 
-/* ---------- 網址：councillors.html → 名冊；councillors.html#姓名 → 個人頁 ---------- */
+/* ---------- 網址：mp.html → 名冊；mp.html#姓名 → 個人頁 ---------- */
 function route() {
   let h = location.hash.replace(/^#\/?/, '');
   try { h = decodeURIComponent(h); } catch (e) {}

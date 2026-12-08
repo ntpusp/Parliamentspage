@@ -615,16 +615,34 @@ header{padding-top:40px}
 #viewRoster tr.off td:not(.act) .in{color:var(--muted)}
 .rsterms{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .rsterms .add{border-style:dashed}
-.rsph{position:relative;width:min(320px,100%);aspect-ratio:1;margin:0 auto;border-radius:4px;overflow:hidden;background:var(--paper);touch-action:none;cursor:grab}
+.rsph{position:relative;flex:0 0 auto;width:min(320px,100%,38vh);height:auto;aspect-ratio:1/1;margin:0 auto;border-radius:4px;overflow:hidden;background:var(--paper);touch-action:none;cursor:grab}
 .rsph canvas{width:100%;height:100%;display:block}
 .rsph::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 400px rgba(255,255,255,.5);outline:2px dashed var(--ink);outline-offset:-2px;pointer-events:none}
 .rsph .ph0{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font-size:15px;color:var(--text2)}
 .rszoom{display:flex;align-items:center;gap:12px;margin-top:12px}
 .rszoom input[type=range]{flex:1 1 auto;accent-color:var(--ink)}
+/* 會內系統「出缺席」（秘書處） */
+.atall{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.atall .chip{min-height:40px;padding:0 14px;font-size:15px}
+.atshow{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.atshow input{width:20px;height:20px;accent-color:var(--ink)}
+.atlist{margin-top:12px;border-top:3px double var(--ink)}
+.atrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px 8px;border-bottom:1px solid var(--line)}
+.atrow.dirty{background:#fdf3dc;box-shadow:inset 4px 0 #B54708}
+html[data-theme="dark"] .atrow.dirty{background:#3a2e17}
+.atrow .who{flex:1 1 200px;margin:0;display:flex;flex-direction:column;gap:2px;font-size:15px;color:var(--muted)}
+.atrow .who b{font-size:18px;color:var(--ink)}
+.atseg{display:flex;border:2px solid var(--ink);border-radius:4px;overflow:hidden}
+.atseg button{min-height:44px;min-width:68px;padding:0 14px;border:0;border-left:2px solid var(--ink);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
+.atseg button:first-child{border-left:0}
+.atseg button[aria-pressed="true"]{font-weight:700}
+.atseg button[aria-pressed="true"][data-v="出席"]{background:var(--infobg);color:var(--infofg)}
+.atseg button[aria-pressed="true"][data-v="請假"]{background:var(--grbg);color:var(--grfg)}
+.atseg button[aria-pressed="true"][data-v="缺席"]{background:var(--warnbg);color:var(--warn)}
 </style>
 </head>
 <body>
-<nav class="tabbar" id="tabbar" aria-label="分頁"><a href="#" data-tb="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>首頁</a><a href="#bills" data-tb="bills"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>議案</a><a href="councillors.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg>議員</a><button type="button" id="tbCal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>會議期程</button><a href="#member" data-tb="member"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>會內系統</a></nav>
+<nav class="tabbar" id="tabbar" aria-label="分頁"><a href="#" data-tb="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>首頁</a><a href="#bills" data-tb="bills"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>議案</a><a href="mp.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg>議員</a><button type="button" id="tbCal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>會議期程</button><a href="#member" data-tb="member"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>會內系統</a></nav>
 <button type="button" class="themebtn" id="themeBtn" aria-label="切換夜間模式" aria-pressed="false"></button>
 <div id="splash" role="status" aria-label="載入中">
   <img src="logo.png" alt="國立臺北大學三峽校區學生議會 NTPU Student Parliament">
@@ -649,7 +667,7 @@ header{padding-top:40px}
   setTimeout(hide, 6000); // 網路很慢時最多 6 秒就關掉
 })();
 </script>
-<nav class="appbar" id="appbar" aria-label="主選單"><div class="ab-in"><a class="ab-brand" href="#" data-ab="home"><svg width="30" height="39" viewBox="170 45 760 995" aria-hidden="true"><polygon points="182,295 494,313 494,918 182,1010" fill="var(--mk1)"/><polygon points="437,104 808,56 808,800 437,786" fill="var(--mk2)"/><polygon points="615,414 907,395 907,1020 615,921" fill="none" stroke="var(--mk3)" stroke-width="14" stroke-linejoin="miter"/></svg><span class="ab-name"><small>國立臺北大學</small><b>三峽校區學生議會</b></span></a><div class="ab-links"><a href="#bills" data-ab="pub">議案查詢</a><a href="#history" data-ab="history">歷史議案</a><a href="councillors.html">學生議員</a><a href="Law/">法規資料庫</a><a href="petition/">請願系統</a></div><a class="ab-sec" href="#member" data-ab="member"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>會內系統</span></a></div></nav>
+<nav class="appbar" id="appbar" aria-label="主選單"><div class="ab-in"><a class="ab-brand" href="#" data-ab="home"><svg width="30" height="39" viewBox="170 45 760 995" aria-hidden="true"><polygon points="182,295 494,313 494,918 182,1010" fill="var(--mk1)"/><polygon points="437,104 808,56 808,800 437,786" fill="var(--mk2)"/><polygon points="615,414 907,395 907,1020 615,921" fill="none" stroke="var(--mk3)" stroke-width="14" stroke-linejoin="miter"/></svg><span class="ab-name"><small>國立臺北大學</small><b>三峽校區學生議會</b></span></a><div class="ab-links"><a href="#bills" data-ab="pub">議案查詢</a><a href="#history" data-ab="history">歷史議案</a><a href="mp.html">學生議員</a><a href="Law/">法規資料庫</a><a href="petition/">請願系統</a></div><a class="ab-sec" href="#member" data-ab="member"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>會內系統</span></a></div></nav>
 <div class="wrap" id="viewPublic" hidden>
   <header>
     <div class="topbar">
@@ -740,6 +758,29 @@ header{padding-top:40px}
     <p class="err" id="loginErr" role="alert"></p>
     <button type="submit" class="primary">登入</button>
   </form>
+</div>
+
+<!-- ====== 會內系統「出缺席」（#attend・只限秘書處身分）：會議取自會議期程 ====== -->
+<div class="wrap" id="viewAttend" hidden>
+  <header>
+    <div class="topbar">
+      <div class="school">國立臺北大學三峽校區學生議會　會內系統</div>
+      <div class="topbtns"><a class="secbtn" href="#member">返回會內系統</a></div>
+    </div>
+    <h1>出缺席</h1>
+    <p class="intro">選一場會議，替每位議員點選出席、請假或缺席，再按「儲存」。會議來自「會議期程」；登記後會顯示在議員的公開頁面。</p>
+  </header>
+  <section class="agenda" aria-label="出缺席登記">
+    <div class="fld"><label for="atMeet">會議</label><select class="in" id="atMeet"></select></div>
+    <p class="hint" id="atMeetHint" style="margin-top:8px"></p>
+    <div class="pgtools" style="margin-top:16px">
+      <div class="atall" role="group" aria-label="全部設為"><span style="font-weight:700">全部設為</span>
+        <button type="button" class="chip sq" data-atall="出席">出席</button><button type="button" class="chip sq" data-atall="請假">請假</button><button type="button" class="chip sq" data-atall="缺席">缺席</button><button type="button" class="chip sq" data-atall="">清除</button></div>
+      <label class="atshow"><input type="checkbox" id="atAll"> 列出全部議員</label>
+    </div>
+    <div id="atList" class="atlist"><p class="hint">載入中…</p></div>
+    <div class="cfgbar"><span id="atDirty" style="font-weight:700;color:var(--orange)"></span><span class="sp"></span><button type="button" class="secbtn" id="atReset" disabled>放棄變更</button><button type="button" class="primary" id="atSave" disabled>儲存</button><p class="msg" id="atMsg" role="status"></p></div>
+  </section>
 </div>
 
 <!-- ====== 會內系統「議員名單」（#roster・只限秘書處身分） ====== -->
@@ -1119,6 +1160,11 @@ header{padding-top:40px}
       <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg></span>
       <span><span class="k">議會秘書處</span><h2>議員名單</h2><p>維護各屆議員的選區、委員會、職位、照片、信箱與 Instagram，「學生議員」頁隨即更新。</p></span>
       <span class="go">管理議員名單<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="card" href="#attend" data-roles="秘書處">
+      <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 4V2.5h6V4M8 12l2.5 2.5L16 9"/></svg></span>
+      <span><span class="k">議會秘書處</span><h2>出缺席</h2><p>依會議期程登記每位議員出席、請假或缺席，議員公開頁面隨即顯示。</p></span>
+      <span class="go">登記出缺席<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
     <a class="card" href="#prog" data-roles="秘書處">
       <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h3M14 12h3"/></svg></span>
@@ -1693,7 +1739,7 @@ function peopleOf(b) {
   const pres = false, ns = splitNames(b.proposer), ts = splitNames(b.ptitle);
   return ns.map((n, i) => {
     const info = personInfo(n, billTerm(b), pres), t = ts.length === ns.length ? ts[i] : (ns.length === 1 ? b.ptitle : '');
-    return { key: n, name: n, logo: pres ? 'su' : '', photo: pres ? '' : (info && info.photo), link: info ? 'councillors.html#' + encodeURIComponent(n) : '',
+    return { key: n, name: n, logo: pres ? 'su' : '', photo: pres ? '' : (info && info.photo), link: info ? 'mp.html#' + encodeURIComponent(n) : '',
       kind: info ? info.kind : (pres ? '學生會' : (t || '提案人')),
       sub: pres ? (t || '正副會長') : info ? (info.seat || t || '') : (b.unit && b.unit !== '學生議員' && b.unit !== '議長' ? b.unit : '') };
   });
@@ -2294,7 +2340,7 @@ load();
 
 /* ====== 頁面切換（網址 #bills、#proposal、#request、#invite、#sec） ====== */
 const views = { home: $('viewHome'), reply: $('viewReply'), mlogin: $('viewMLogin'), member: $('viewMember'), pub: $('viewPublic'), login: $('viewLogin'), sec: $('viewSec'), prog: $('viewProg'), cfg: $('viewCfg'),
-  proposal: $('viewProposal'), suggest: $('viewSuggest'), request: $('viewRequest'), invite: $('viewInvite'), petition: $('viewPetition'), proposer: $('viewProposer'), bill: $('viewBill'), history: $('viewHistory'), roster: $('viewRoster') };
+  proposal: $('viewProposal'), suggest: $('viewSuggest'), request: $('viewRequest'), invite: $('viewInvite'), petition: $('viewPetition'), proposer: $('viewProposer'), bill: $('viewBill'), history: $('viewHistory'), roster: $('viewRoster'), attend: $('viewAttend') };
 function show(name) {
   Object.keys(views).forEach((k) => { views[k].hidden = k !== name; });
   const TB = { home: 'home', pub: 'bills', bill: 'bills', history: 'bills', proposer: 'bills', member: 'member', mlogin: 'member' };
@@ -2322,6 +2368,7 @@ function show(name) {
   if (name === 'sec') loadMeetings(true);
   if (name === 'cfg') cfgOpen();
   if (name === 'roster') rsOpen();
+  if (name === 'attend') atOpen();
   if (name === 'member') cfgMemberBtn();
   if (name === 'prog') pgRender();
   if (name === 'reply') { $('rpMsg').hidden = true; RP.open = null; RP.replying = null; loadReplies(); }
@@ -2383,7 +2430,7 @@ function route() {
     memberNote = '您的帳號身分（' + (getRole() || '未設定') + '）不能使用這項功能。'; go('member'); return;
   }
   // 議事作業：在會內系統裡，只限秘書處身分；用會內登入換一組議事作業通行碼，不用再輸入帳密
-  if (h === 'sec' || h === 'prog' || h === 'cfg' || h === 'roster') {
+  if (h === 'sec' || h === 'prog' || h === 'cfg' || h === 'roster' || h === 'attend') {
     if (!isMember()) { setAuthed(''); afterLogin = h; show('mlogin'); return; }
     if (getRole() !== '秘書處') { setAuthed(''); memberNote = '您的帳號身分（' + (getRole() || '未設定') + '）不能使用這項功能。'; go('member'); return; }
     if (!isAuthed()) {
@@ -2392,11 +2439,11 @@ function route() {
       postForm({ type: 'secLogin', memberToken: getTok() }, '-')
         .then((out) => { if (out.token) setAuthed(out.token); })
         .catch((e) => { memberNote = e.message; })
-        .finally(() => { secAuto = false; const now = location.hash.replace(/^#\/?/, ''); if (now === 'sec' || now === 'prog' || now === 'cfg' || now === 'roster') { if (isAuthed()) show(now); else go('member'); } });
+        .finally(() => { secAuto = false; const now = location.hash.replace(/^#\/?/, ''); if (now === 'sec' || now === 'prog' || now === 'cfg' || now === 'roster' || now === 'attend') { if (isAuthed()) show(now); else go('member'); } });
       return;
     }
   }
-  const map = { '': 'home', bills: 'pub', history: 'history', member: 'member', reply: 'reply', proposal: 'proposal', suggest: 'suggest', request: 'request', invite: 'invite', petition: 'petition', sec: 'sec', prog: 'prog', cfg: 'cfg', roster: 'roster' };
+  const map = { '': 'home', bills: 'pub', history: 'history', member: 'member', reply: 'reply', proposal: 'proposal', suggest: 'suggest', request: 'request', invite: 'invite', petition: 'petition', sec: 'sec', prog: 'prog', cfg: 'cfg', roster: 'roster', attend: 'attend' };
   show(map[h] || 'home');
 }
 const go = (h) => { if (location.hash === '#' + h) route(); else location.hash = h; };
@@ -3734,6 +3781,89 @@ $('rsPhDel').addEventListener('click', async () => {
     $('rsPhBox').close(); rsRender(); $('rsMsg').textContent = '已刪除 ' + r.name + ' 的照片。';
   } catch (err) { $('rsPhErr').textContent = err.message; }
   finally { b.disabled = false; }
+});
+
+
+/* ====== 會內系統「出缺席」（#attend・秘書處）：會議取自會議期程，紀錄存在「出缺席」工作表 ====== */
+const AT = { data: null, mid: '', marks: {}, orig: {}, all: false, loading: false };
+const AT_ST = ['出席', '請假', '缺席'];
+async function atOpen(force) {
+  if (AT.loading) return;
+  if (AT.data && !force) { atRender(); return; }
+  AT.loading = true; $('atMsg').textContent = '';
+  try {
+    AT.data = await secPost({ type: 'clAttGet' });
+    if (!AT.data.meetings.some((m) => m.id === AT.mid)) AT.mid = (AT.data.meetings[0] || {}).id || '';
+    atPick(AT.mid);
+  } catch (err) { $('atMsg').textContent = err.message; if (/重新登入/.test(err.message)) { setAuthed(''); setTimeout(() => go('attend'), 1200); } }
+  finally { AT.loading = false; }
+}
+function atPick(mid) {
+  AT.mid = mid;
+  AT.orig = Object.assign({}, (AT.data.records || {})[mid] || {});
+  AT.marks = Object.assign({}, AT.orig);
+  atRender();
+}
+/* 委員會開會：會議名稱有委員會名稱時，只列該委員會的委員（可勾「列出全部議員」） */
+function atPeople() {
+  const m = AT.data.meetings.find((x) => x.id === AT.mid);
+  let list = AT.data.councillors.filter((c) => c.on || AT.marks[c.id]);
+  const com = m && m.type === '委員會' ? (AT.data.coms || []).find((k) => m.name.indexOf(k) !== -1) : '';
+  if (com && !AT.all) list = list.filter((c) => c.com1 === com || c.com2 === com || AT.marks[c.id]);
+  return { list: list.sort((a, b) => seatRank(a.seat) - seatRank(b.seat) || posRank(a.pos) - posRank(b.pos)), com: com };
+}
+const atDirty = () => Object.keys(Object.assign({}, AT.orig, AT.marks)).filter((k) => (AT.orig[k] || '') !== (AT.marks[k] || ''));
+function atRender() {
+  const d = AT.data; if (!d) return;
+  const sel = $('atMeet');
+  sel.innerHTML = d.meetings.length ? d.meetings.map((m) => {
+    const n = Object.keys((d.records || {})[m.id] || {}).length;
+    return '<option value="' + esc(m.id) + '"' + (m.id === AT.mid ? ' selected' : '') + '>' + esc(m.date.replace(/-/g, '/') + '　' + m.name + (m.type ? '（' + m.type + '）' : '') + (n ? '　已登記 ' + n + ' 位' : '')) + '</option>';
+  }).join('') : '<option value="">會議期程裡還沒有今天以前的會議</option>';
+  const pp = atPeople();
+  $('atMeetHint').textContent = pp.com ? '這是' + pp.com + '的會議，只列出' + pp.com + '的委員。' : '列出第 ' + d.term + ' 屆在任議員。';
+  $('atAll').closest('label').hidden = !pp.com;
+  $('atList').innerHTML = !AT.mid ? '<p class="hint" style="padding:16px 0">請先到「議事作業」的會議期程新增會議。</p>' :
+    pp.list.length ? pp.list.map((c) => {
+      const v = AT.marks[c.id] || '', dirty = (AT.orig[c.id] || '') !== v;
+      return '<div class="atrow' + (dirty ? ' dirty' : '') + '"><p class="who"><b>' + esc(c.name) + '</b>' + esc([c.seat, c.pos].filter(Boolean).join('・')) + '</p>' +
+        '<div class="atseg" role="group" aria-label="' + esc(c.name) + ' 的出缺席">' + AT_ST.map((s) => '<button type="button" data-atc="' + esc(c.id) + '" data-v="' + s + '" aria-pressed="' + (v === s) + '">' + s + '</button>').join('') + '</div></div>';
+    }).join('') : '<p class="hint" style="padding:16px 0">第 ' + esc(d.term) + ' 屆還沒有在任議員，請先到「議員名單」新增。</p>';
+  const n = atDirty().length;
+  $('atDirty').textContent = n ? '有 ' + n + ' 位未儲存' : '';
+  $('atSave').disabled = !n; $('atReset').disabled = !n;
+}
+$('atMeet').addEventListener('change', async (e) => {
+  if (atDirty().length && !(await confirmBox('切換會議？', [['提醒', '這場會議還有未儲存的出缺席，切換後會放棄。']]))) { e.target.value = AT.mid; return; }
+  atPick(e.target.value); $('atMsg').textContent = '';
+});
+$('atList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-atc]'); if (!b) return;
+  const id = b.dataset.atc, v = b.dataset.v;
+  AT.marks[id] = AT.marks[id] === v ? '' : v;   // 再點一次同一個＝取消
+  atRender();
+  const again = document.querySelector('#atList [data-atc="' + CSS.escape(id) + '"][data-v="' + v + '"]'); if (again) again.focus();
+});
+document.querySelector('#viewAttend .atall').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-atall]'); if (!b || !AT.data) return;
+  atPeople().list.forEach((c) => { AT.marks[c.id] = b.dataset.atall; });
+  atRender();
+});
+$('atAll').addEventListener('change', (e) => { AT.all = e.target.checked; atRender(); });
+$('atReset').addEventListener('click', () => { AT.marks = Object.assign({}, AT.orig); atRender(); });
+$('atSave').addEventListener('click', async () => {
+  const keys = atDirty(); if (!keys.length) return;
+  const marks = {}; keys.forEach((k) => { marks[k] = AT.marks[k] || ''; });
+  const b = $('atSave'); b.disabled = true; b.textContent = '儲存中…'; $('atMsg').textContent = '';
+  try {
+    const out = await secPost({ type: 'clAttSave', meetingId: AT.mid, marks: marks });
+    AT.data.records[AT.mid] = Object.assign({}, AT.marks);
+    Object.keys(AT.data.records[AT.mid]).forEach((k) => { if (!AT.data.records[AT.mid][k]) delete AT.data.records[AT.mid][k]; });
+    AT.orig = Object.assign({}, AT.data.records[AT.mid]); AT.marks = Object.assign({}, AT.orig);
+    atRender();
+    $('atMsg').textContent = '已儲存 ' + out.changed + ' 筆。議員頁約 10 分鐘內更新。';
+  } catch (err) { $('atMsg').textContent = err.message; if (/重新登入/.test(err.message)) { setAuthed(''); setTimeout(() => go('attend'), 1200); } }
+  finally { b.textContent = '儲存'; const n = atDirty().length; b.disabled = !n; }
 });
 
 route();
