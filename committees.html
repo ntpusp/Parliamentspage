@@ -223,12 +223,15 @@ a.cmrow:hover .nm{text-decoration:underline;text-underline-offset:5px}
 .cmsg .tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
 .cmsg .tx b{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:19px;line-height:1.45}
 .cmsg .tx small{font-size:14px;color:var(--muted)}
-.cmsg .bd{padding:4px 8px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px}
-.cmsg .bd h4{margin:0 0 4px;font-size:14px;color:var(--muted)}
-.cmsg .bd p{margin:0;font-size:16px;line-height:1.75;white-space:pre-line}
-.cmsg .rp{grid-column:1/-1;padding:16px 18px;border-radius:4px;background:var(--paper)}
+.cmbody{margin:0 8px 16px;border:1px solid var(--line);border-radius:4px}
+.cmbody>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 16px;font-weight:700;color:var(--accent)}
+.cmbody>div{padding:4px 20px 20px;font-size:16px;line-height:1.85;white-space:pre-line}
+.cmrps{padding:0 0 4px}
+.cmrps-t{padding:0 8px 8px;font-size:14px;font-weight:700;color:var(--muted)}
+.cmsg .rp{margin:0 8px 16px;padding:16px 18px;border-radius:4px;background:var(--paper)}
+.cmsg .rp p{margin:0;font-size:16px;line-height:1.75;white-space:pre-line}
 .cmsg .rp h4{color:var(--ink);font-size:15px}
-@media (max-width:700px){.cmsg .bd{grid-template-columns:1fr}.cmrep-h .d{text-align:left}.cmsg>summary{gap:10px;padding:14px 4px}.cmsg .tx b{font-size:17px}}
+@media (max-width:700px){.cmrep-h .d{text-align:left}.cmsg>summary{gap:10px;padding:14px 4px}.cmsg .tx b{font-size:17px}}
 .cmcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:20px;margin-top:16px}
 .cmcard{display:flex;flex-direction:column;gap:10px;padding:24px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink);text-decoration:none;min-height:100%}
 .cmcard:hover{background:var(--paper)}
@@ -667,7 +670,7 @@ function renderCom() {
   loadAtt();
   const att = attByMeeting();
   if (hasSg) loadSg();
-  const reps = hasSg ? comReports(c) : null, sgAll = reps ? [].concat(...reps.map((r) => r.items.map((x) => Object.assign({ st: sgState(x, r.due) }, x)))) : [];
+  const reps = hasSg ? comReports(c) : null, sgAll = reps ? [].concat(...reps.map((r) => (r.replies || []).map((a) => Object.assign({ st: sgState(a, r.due) }, a)))) : [];
   const sum = c.reform ? '改制前的委員會，已不適用。' : c.former ? '已解散的' + c.kind + '。' : (c.kind + '。' + (c.exOfficio ? '由議長擔任主席，副議長與各常設委員會主席為委員。' : KIND_NOTE[c.kind] || ''));
   let html = '<section class="clband cvband cmband"><nav class="crumb" aria-label="導覽路徑"><a href="#">委員會</a> › ' + esc(c.name) + '</nav>' +
     '<div class="clb-l">' + (c.en ? '<div class="en">' + esc(c.en) + '</div>' : '') + '<h1>' + esc(c.name) + '</h1><p>' + esc(sum) + '</p><div class="tags">' +
@@ -689,7 +692,7 @@ function renderCom() {
       '<button type="button" class="cvtile" data-ct="meetings"><span class="k">下次開會</span><span class="v">' + (nx ? esc(mdw(nx.date)) : D.mts ? '尚未排定' : D.mtsErr ? '暫時讀不到' : '載入中…') + '</span>' +
         '<span class="d">' + (nx ? esc(mtWhen(nx)) + (nx.place ? '・' + esc(nx.place) : '') + '。' : '') + (D.mts ? '會議期程裡共有 ' + mts.length + ' 場。' : '') + '</span><span class="g">看所有會議 ›</span></button>' +
       (hasSg ? '<button type="button" class="cvtile" data-ct="reports"><span class="k">建議報告</span><span class="v">' + (reps ? reps.length + ' 份' : D.sgErr ? '暫時讀不到' : '載入中…') + '</span>' +
-        '<span class="d">' + (reps ? (reps.length ? '待回覆 ' + sgAll.filter((x) => x.st === '待回覆').length + ' 項、逾期 ' + sgAll.filter((x) => x.st === '逾期未回覆').length + ' 項；已回覆 ' + sgAll.filter((x) => x.adopt).length + ' 項。' : '還沒有建議報告。') : '') + '</span><span class="g">看建議報告 ›</span></button>' : '') +
+        '<span class="d">' + (reps ? (reps.length ? '待回覆 ' + sgAll.filter((x) => x.st === '待回覆').length + ' 個部門、逾期 ' + sgAll.filter((x) => x.st === '逾期未回覆').length + ' 個；已回覆 ' + sgAll.filter((x) => x.adopt).length + ' 個。' : '還沒有建議報告。') : '') + '</span><span class="g">看建議報告 ›</span></button>' : '') +
       '</section>') +
       (c.reform ? '' : '<div class="cmcols"><section aria-labelledby="cmDutyT"><h2 id="cmDutyT">職權</h2>' +
         ((c.duties || []).length ? '<ol class="cmduty">' + c.duties.map((d) => '<li>' + esc(d) + '</li>').join('') + '</ol>' : c.reform ? '<div class="empty">改制前的職權已不適用，不在這裡列出。</div>' : '<div class="empty">這個委員會的職權還沒有寫進議會服務。</div>') +
@@ -745,22 +748,21 @@ function renderCom() {
     html += '</section>';
 
   } else if (tab === 'reports') {
-    html += '<section class="cvsec" aria-label="建議報告"><h2>建議報告</h2><p class="cvnote">委員向委員會監督的部門提出建議事項，經委員會表決通過後編成建議報告。受建議部會應於一個月內回覆全部採納、部分採納或不採納及理由；學生法院無回覆義務。</p>';
+    html += '<section class="cvsec" aria-label="建議報告"><h2>建議報告</h2><p class="cvnote">委員會向所監督的部門提出建議報告。受建議部門應於一個月內回覆全部採納、部分採納或不採納及理由；學生法院無回覆義務。</p>';
     if (!reps) html += wait(D.sgErr, '建議報告');
     else if (!reps.length) html += '<div class="empty">' + esc(c.name) + '還沒有建議報告。</div>';
     else {
-      html += '<div class="cmsum">' + SG_ORDER.filter((k) => sgAll.some((x) => x.st === k)).map((k) => '<span>' + sgBadge(k) + sgAll.filter((x) => x.st === k).length + ' 項</span>').join('') + '</div>';
+      html += '<div class="cmsum" aria-label="各部門回覆統計">' + SG_ORDER.filter((k) => sgAll.some((x) => x.st === k)).map((k) => '<span>' + sgBadge(k) + sgAll.filter((x) => x.st === k).length + '</span>').join('') + '</div>';
       html += reps.map((r) => {
-        const done = r.items.filter((x) => x.adopt).length;
-        return '<article class="cmrep" aria-label="建議報告 ' + esc(r.id) + '"><div class="cmrep-h"><div><span class="k">建議報告 ' + esc(r.id) + '</span><h3>' + esc(slashD(r.date)) + '・' + esc(r.meeting) + '</h3></div>' +
-          '<span class="d">回覆期限 ' + esc(slashD(r.due)) + '<br>已回覆 ' + done + ' / ' + r.items.length + ' 項</span></div>' +
-          r.items.map((x) => {
-            const st = sgState(x, r.due);
-            return '<details class="cmsg"><summary><span class="tx"><b>' + esc(x.subj) + '</b><small>建議' + esc(x.dept) + '・提案人 ' + esc(x.who) + '</small></span>' + sgBadge(st) + '</summary>' +
-              '<div class="bd"><div><h4>說明</h4><p>' + esc(x.desc) + '</p></div><div><h4>建議方案</h4><p>' + esc(x.plan) + '</p></div>' +
-              '<div class="rp"><h4>' + esc(x.dept) + '回覆' + (x.adopt ? '：' + esc(x.adopt) + (x.replyDate ? '（' + esc(x.replyDate) + '）' : '') : '') + '</h4><p>' +
-              (x.adopt ? esc(x.reply) : st === '無回覆義務' ? '學生法院對建議事項無回覆義務，目前沒有回覆。' : st === '逾期未回覆' ? '已超過回覆期限，尚未回覆。' : '尚未回覆，回覆期限 ' + esc(slashD(r.due)) + '。') + '</p></div></div></details>';
-          }).join('') + '</article>';
+        const rs = r.replies || [], done = rs.filter((a) => a.adopt).length;
+        return '<article class="cmrep" aria-label="' + esc(r.title) + '"><div class="cmrep-h"><div><span class="k">' + esc(r.id) + '・' + esc(slashD(r.date)) + '・' + esc(r.meeting) + '</span><h3>' + esc(r.title) + '</h3></div>' +
+          '<span class="d">回覆期限 ' + esc(slashD(r.due)) + '<br>已回覆 ' + done + ' / ' + rs.length + ' 個部門</span></div>' +
+          '<details class="cmbody"><summary>閱讀報告全文</summary><div>' + esc(r.body) + '</div></details>' +
+          '<div class="cmrps"><div class="cmrps-t">受建議部門回覆</div>' + rs.map((a) => {
+            const st = sgState(a, r.due);
+            return '<details class="cmsg"><summary><span class="tx"><b>' + esc(a.dept) + '</b><small>' + (a.adopt ? (a.replyDate ? esc(a.replyDate) + ' 回覆' : '已回覆') : st === '無回覆義務' ? '無回覆義務' : st === '逾期未回覆' ? '已超過回覆期限' : '回覆期限 ' + esc(slashD(r.due))) + '</small></span>' + sgBadge(st) + '</summary>' +
+              '<div class="rp"><p>' + (a.adopt ? esc(a.reply) : st === '無回覆義務' ? '學生法院對建議報告無回覆義務，目前沒有回覆。' : st === '逾期未回覆' ? '已超過回覆期限，尚未回覆。' : '尚未回覆。') + '</p></div></details>';
+          }).join('') + '</div></article>';
       }).join('');
     }
     html += '</section>';
