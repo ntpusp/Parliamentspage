@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>委員會｜國立臺北大學三峽校區學生議會</title>
-<meta name="description" content="國立臺北大學三峽校區學生議會各委員會：職權、監督部門、委員名單、審查中的議案、開會時間與表決結果。">
+<meta name="description" content="國立臺北大學三峽校區學生議會各委員會：職權、監督部門、委員名單、審查中的議案與開會時間。">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1D2230">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -245,7 +245,7 @@ a.cmrow:hover .nm{text-decoration:underline;text-underline-offset:5px}
 .cmchair{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:10px;color:inherit;text-decoration:none;text-align:center}
 .cmchair .av{box-shadow:0 0 0 4px var(--bg)}
 .cmchair>span:last-child{display:flex;flex-direction:column;gap:2px}
-.cmtiles{grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))}
+.cmtiles{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
 .cmchair span.k{font-size:13px;font-weight:700;letter-spacing:.14em;opacity:.8}
 .cmchair b{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:22px}
 a.cmchair:hover b{text-decoration:underline;text-underline-offset:4px}
@@ -290,7 +290,7 @@ a.cmlead:hover .nm{text-decoration:underline;text-underline-offset:5px}
     <div class="clb-l">
       <div class="clb-k" id="cmTermK"></div>
       <h1>委員會</h1>
-      <p>學生議會設立各委員會分工處理議事。常設委員會審查議案、監督學生會各部門；特種委員會處理議會內部事務。點選委員會，可以看委員、審查中的議案、開會時間與表決結果。</p>
+      <p>學生議會設立各委員會分工處理議事。常設委員會審查議案、監督學生會各部門；特種委員會處理議會內部事務。點選委員會，可以看委員、審查中的議案與開會時間。</p>
     </div>
     <form class="clfind cmfind" id="cmFind" role="search" aria-label="誰在監督這個部門">
       <label for="cmFindSel">誰在監督這個部門？</label>
@@ -314,7 +314,7 @@ a.cmlead:hover .nm{text-decoration:underline;text-underline-offset:5px}
     </main>
   </div>
   <footer>
-    <div>委員名單依「議員名單」的委員會與職位欄位自動整理；議案、會議、表決與出席資料與議會服務同步。</div>
+    <div>委員名單依「議員名單」的委員會與職位欄位自動整理；議案、會議與出席資料與議會服務同步。</div>
     <div>資料有誤請洽學生議會秘書處：ntpuscs@gmail.com</div>
   </footer>
 </div>
@@ -322,7 +322,7 @@ a.cmlead:hover .nm{text-decoration:underline;text-underline-offset:5px}
 <div class="wrap" id="viewCom" hidden>
   <div id="cmBody"></div>
   <footer>
-    <div>委員名單依「議員名單」的委員會與職位欄位自動整理；議案、會議、表決與出席資料與議會服務同步。</div>
+    <div>委員名單依「議員名單」的委員會與職位欄位自動整理；議案、會議與出席資料與議會服務同步。</div>
     <div>資料有誤請洽學生議會秘書處：ntpuscs@gmail.com</div>
   </footer>
 </div>
@@ -333,7 +333,6 @@ a.cmlead:hover .nm{text-decoration:underline;text-underline-offset:5px}
    ?type=people   議員名單（委員會（一）（二）、職位）→ 委員、主席
    （無參數）      議案（審查單位、提案單位）→ 交付審查的議案
    ?type=meetings 會議期程（類型「委員會」且名稱含委員會名稱）→ 開會時間
-   ?type=votes    表決系統（會議名稱含委員會名稱）→ 委員會表決
    ?type=attendance 出缺席登記 → 委員會會議出席
    委員會的職權與監督部門寫在下面的 COMMITTEES（依官網委員會頁與建議事項的監督部門）。 ====== */
 const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwZE63WWksqAi3wLooESVdFFwMyEpqEZIn5ez6EA-OaHtRznH0bFEANbFFrJDreazoR/exec';
@@ -410,7 +409,6 @@ const seatRank = (s) => { const i = SEAT_ORDER.indexOf(seatKey(s)); return i ===
 const VOTE_LOOK = { '出席': ['var(--infobg)', 'var(--infofg)'], '請假': ['var(--grbg)', 'var(--grfg)'], '缺席': ['var(--warnbg)', 'var(--warn)'], '贊成': ['var(--infobg)', 'var(--infofg)'], '同意': ['var(--infobg)', 'var(--infofg)'], '反對': ['var(--warnbg)', 'var(--warn)'], '不同意': ['var(--warnbg)', 'var(--warn)'],
   '棄權': ['var(--grbg)', 'var(--grfg)'], '未投票': ['var(--bg)', 'var(--muted)'], '未出席': ['var(--bg)', 'var(--muted)'] };
 const vTag = (c) => { const l = VOTE_LOOK[c] || VOTE_LOOK['未投票']; return '<span class="vtag" style="background:' + l[0] + ';color:' + l[1] + (l[0] === 'var(--bg)' ? ';box-shadow:inset 0 0 0 1px var(--line)' : '') + '">' + esc(c) + '</span>'; };
-const tally = (v) => v.kind === '人事案' ? '同意 ' + v.yes + '・不同意 ' + v.no : '贊成 ' + v.yes + '・反對 ' + v.no + '・棄權 ' + v.abs;
 const WD = ['日', '一', '二', '三', '四', '五', '六'];
 const pad2 = (n) => String(n).padStart(2, '0');
 const todayKey = () => { const t = new Date(); return t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate()); };
@@ -420,7 +418,7 @@ const mtWhen = (x) => (x.start ? x.start + (x.end ? '–' + x.end : '') : '時�
 const mpUrl = (n) => 'mp.html#' + encodeURIComponent(n);
 
 /* ---------- 資料 ---------- */
-const D = { people: null, peopleErr: '', bills: null, billsErr: '', mts: null, mtsErr: '', votes: null, votesErr: '', votesLoading: false, att: null, attErr: '', attLoading: false };
+const D = { people: null, peopleErr: '', bills: null, billsErr: '', mts: null, mtsErr: '', att: null, attErr: '', attLoading: false };
 async function getJSON(q) { const r = await fetch(SHEET_API_URL + q, { cache: 'no-store' }); return r.json(); }
 const rerender = () => route();
 function loadAll() {
@@ -430,13 +428,6 @@ function loadAll() {
     .catch(() => { D.billsErr = '暫時讀不到議案'; }).finally(rerender);
   getJSON('?type=meetings').then((o) => { if (o && o.ok) D.mts = o.items || []; else D.mtsErr = '暫時讀不到會議期程'; })
     .catch(() => { D.mtsErr = '暫時讀不到會議期程'; }).finally(rerender);
-}
-function loadVotes() {
-  if (D.votes || D.votesLoading || D.votesErr) return;
-  D.votesLoading = true;
-  getJSON('?type=votes').then((o) => { if (o && o.ok) D.votes = o; else D.votesErr = (o && o.error) || '暫時讀不到表決資料'; })
-    .catch(() => { D.votesErr = '暫時讀不到表決資料'; })
-    .finally(() => { D.votesLoading = false; if (!$('viewCom').hidden) renderCom(); });
 }
 function loadAtt() {
   if (D.att || D.attLoading || D.attErr) return;
@@ -507,14 +498,6 @@ function comBills(c) {
 }
 const BILL_GROUPS = ['審查中', '尚未交付', '審查完畢', '委員會提案', '退回撤案'];
 const pending = (c) => { const bs = comBills(c); return bs ? bs.filter((b) => b.g === '審查中') : null; };
-/* 表決：會議名稱含委員會名稱 */
-function comVotes(c) {
-  if (!D.votes) return null;
-  const vs = D.votes.votes || [], by = {};
-  Object.keys(D.votes.detail || {}).forEach((n) => (D.votes.detail[n] || []).forEach((x) => { (by[x[0]] = by[x[0]] || []).push([n, x[1]]); }));
-  return Object.keys(vs).map((k) => Object.assign({ key: k, who: by[k] || [] }, vs[k])).filter((v) => v && String(v.meeting || '').indexOf(c.name) !== -1)
-    .sort((a, b) => String(b.start || b.date || '').localeCompare(String(a.start || a.date || '')));
-}
 /* 出缺席：依會議彙整 */
 function attByMeeting() {
   if (!D.att) return null;
@@ -599,7 +582,7 @@ $('cmFind').addEventListener('submit', (e) => {
 
 /* ---------- 委員會頁 ---------- */
 const CV = { name: '', tab: 'overview', term: '', bf: '審查中' };
-const TABS = [['overview', '概覽'], ['members', '委員'], ['bills', '議案'], ['meetings', '會議'], ['votes', '表決'], ['contact', '聯絡']];
+const TABS = [['overview', '概覽'], ['members', '委員'], ['bills', '議案'], ['meetings', '會議'], ['contact', '聯絡']];
 function mtRow(m, c, att) {
   const past = m.date < todayKey();
   const rec = att && att[m.id];
@@ -627,8 +610,8 @@ function renderCom() {
   const tab = TABS.some((t) => t[0] === CV.tab) ? CV.tab : 'overview';
   const bills = comBills(c), pd = bills ? bills.filter((b) => b.g === '審查中') : null;
   const mts = comMeetings(c), nx = c.former ? null : nextMeeting(c);
-  loadVotes(); loadAtt();
-  const vs = comVotes(c), att = attByMeeting();
+  loadAtt();
+  const att = attByMeeting();
   const sum = c.former ? (c.period || '已解散的委員會。') : (c.kind + '。' + (c.exOfficio ? '由議長擔任主席，副議長與各常設委員會主席為委員。' : KIND_NOTE[c.kind] || ''));
   let html = '<section class="clband cvband cmband"><nav class="crumb" aria-label="導覽路徑"><a href="#">委員會</a> › ' + esc(c.name) + '</nav>' +
     '<div class="clb-l">' + (c.en ? '<div class="en">' + esc(c.en) + '</div>' : '') + '<h1>' + esc(c.name) + '</h1><p>' + esc(sum) + '</p><div class="tags">' +
@@ -640,16 +623,13 @@ function renderCom() {
   const wait = (err, what) => '<div class="empty">' + (err ? esc(err) + '，請稍後再試。' : '載入' + what + '中…') + '</div>';
 
   if (tab === 'overview') {
-    const lv = vs && vs[0];
     html += '<section class="cvsec cvtiles cmtiles" aria-label="概覽">' +
       '<button type="button" class="cvtile" data-ct="members"><span class="k">委員</span><span class="v">' + (D.people ? mem.length + ' 位' : D.peopleErr ? '暫時讀不到' : '載入中…') + '</span>' +
         '<span class="d">' + (chair ? '主席 ' + esc(chair.name) + '。' : D.people ? '主席尚未登記。' : '') + (ts.length > 1 ? '可查第 ' + esc(ts.slice().reverse().join('、')) + ' 屆名單。' : '') + '</span><span class="g">看委員名單 ›</span></button>' +
       '<button type="button" class="cvtile" data-ct="bills"><span class="k">審查中的議案</span><span class="v">' + (bills ? pd.length + ' 件' : D.billsErr ? '暫時讀不到' : '載入中…') + '</span>' +
         '<span class="d">' + (bills ? (bills.length ? (c.name === '程序委員會' ? '形式審查階段的議案。' : '交付審查與委員會提案累計 ' + bills.length + ' 件。') + (pd[0] ? '最新：' + esc(pd[0].title) : '') : c.note && /懲戒/.test(c.note) ? esc(c.note) : '目前沒有交付這個委員會的議案。') : '') + '</span><span class="g">看議案 ›</span></button>' +
       '<button type="button" class="cvtile" data-ct="meetings"><span class="k">下次開會</span><span class="v">' + (nx ? esc(mdw(nx.date)) : D.mts ? '尚未排定' : D.mtsErr ? '暫時讀不到' : '載入中…') + '</span>' +
-        '<span class="d">' + (nx ? esc(mtWhen(nx)) + (nx.place ? '・' + esc(nx.place) : '') + '。' : '') + (D.mts ? '會議期程裡共有 ' + mts.length + ' 場。' : '') + '</span><span class="g">看所有會議 ›</span></button>' +
-      '<button type="button" class="cvtile" data-ct="votes"><span class="k">委員會表決</span><span class="v">' + (vs ? vs.length + ' 次' : D.votesErr ? '暫時讀不到' : '載入中…') + '</span>' +
-        '<span class="d">' + (lv ? '最近一次：' + esc(lv.title) + '，' + esc(lv.result) + '。' : vs ? '還沒有委員會表決紀錄。' : '') + '</span><span class="g">看表決結果 ›</span></button></section>' +
+        '<span class="d">' + (nx ? esc(mtWhen(nx)) + (nx.place ? '・' + esc(nx.place) : '') + '。' : '') + (D.mts ? '會議期程裡共有 ' + mts.length + ' 場。' : '') + '</span><span class="g">看所有會議 ›</span></button></section>' +
       '<div class="cmcols"><section aria-labelledby="cmDutyT"><h2 id="cmDutyT">職權</h2>' +
         ((c.duties || []).length ? '<ol class="cmduty">' + c.duties.map((d) => '<li>' + esc(d) + '</li>').join('') + '</ol>' : '<div class="empty">這個委員會的職權還沒有寫進議會服務。</div>') +
         (c.note ? '<p class="cvnote" style="margin-top:14px">' + esc(c.note) + '</p>' : '') + '</section>' +
@@ -714,20 +694,6 @@ function renderCom() {
       if (up.length) html += '<h3 style="margin:8px 0 10px;font-size:18px">即將舉行</h3><div class="cvlist">' + up.map((m) => mtRow(m, null, att || {})).join('') + '</div>';
       if (past.length) html += '<h3 style="margin:28px 0 10px;font-size:18px">已舉行</h3>' + (!att && !D.attErr ? '<p class="hint">載入出缺席資料中…</p>' : '') + '<div class="cvlist">' + past.map((m) => mtRow(m, null, att || {})).join('') + '</div>';
     }
-    html += '</section>';
-
-  } else if (tab === 'votes') {
-    html += '<section class="cvsec" aria-label="表決"><h2>表決</h2><p class="cvnote">委員會會議中的表決，資料來自議會表決系統。記名表決會列出每位委員的投票；不記名表決只公開總結果。</p>';
-    if (!vs) html += wait(D.votesErr, '表決資料');
-    else if (!vs.length) html += '<div class="empty">還沒有這個委員會的表決紀錄。</div>';
-    else html += '<div class="cvlist">' + vs.map((v) => {
-      const who = (v.who || []).filter((x) => x[1] !== '未投票' && x[1] !== '未出席');
-      return '<div class="cvvote">' + '<span class="vtag" style="background:' + (/不通過|否決/.test(v.result) ? 'var(--warnbg);color:var(--warn)' : 'var(--ink);color:var(--paper)') + '">' + esc(v.result || '—') + '</span>' +
-        '<span style="display:flex;flex-direction:column;gap:6px;min-width:0">' + (v.billId ? '<a class="t" href="index.html#bills/' + encodeURIComponent(v.billId) + '">' + esc(v.title) + '</a>' : '<span class="t">' + esc(v.title) + '</span>') +
-        '<span class="m">' + esc([v.meeting, v.date].filter(Boolean).join('・')) + (v.billId ? '・議案 ' + esc(String(v.billId).replace(/^NTPUSP-/i, '')) : '') + '</span>' +
-        (who.length ? '<details><summary style="cursor:pointer;font-size:14px;font-weight:700;color:var(--accent)">記名表決：看每位委員的投票</summary><div class="cmmt" style="display:block;padding:8px 0;border:0"><div class="who">' + who.map((x) => '<span><a href="' + mpUrl(x[0]) + '">' + esc(x[0]) + '</a>' + vTag(x[1]) + '</span>').join('') + '</div></div></details>' : '') + '</span>' +
-        '<span class="r">' + esc(tally(v)) + '</span></div>';
-    }).join('') + '</div>';
     html += '</section>';
 
   } else {
