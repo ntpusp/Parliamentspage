@@ -497,9 +497,16 @@ function comBills(c) {
     if (c.name === '財務委員會' && b.cat === '財務案' && !b.committee && (b.stage >= 3 || b.status === '已通過')) return Object.assign({ why: '逕送審查' }, b);
     return null;
   }).filter(Boolean);
-  return list.sort((a, b) => (a.status === '審查中' ? 0 : 1) - (b.status === '審查中' ? 0 : 1) || (+termOf(b) || 0) - (+termOf(a) || 0) || String(b.id).localeCompare(String(a.id), 'en', { numeric: true }));
+  /* 委員會這一關的狀態：目前關卡就在這個委員會（委員會審查；程序委員會是形式審查）才算「審查中」，已往下走（例如二讀）算「審查完畢」 */
+  const at = c.name === '程序委員會' ? 1 : 3;
+  list.forEach((b) => {
+    b.g = b.why === '委員會提案' ? '委員會提案' : (b.status === '已退回' || b.status === '已撤案') ? '退回撤案'
+      : b.status === '已通過' || b.stage > at ? '審查完畢' : b.stage === at ? '審查中' : '尚未交付';
+  });
+  return list.sort((a, b) => BILL_GROUPS.indexOf(a.g) - BILL_GROUPS.indexOf(b.g) || (+termOf(b) || 0) - (+termOf(a) || 0) || String(b.id).localeCompare(String(a.id), 'en', { numeric: true }));
 }
-const pending = (c) => { const bs = comBills(c); return bs ? bs.filter((b) => b.status === '審查中') : null; };
+const BILL_GROUPS = ['審查中', '尚未交付', '審查完畢', '委員會提案', '退回撤案'];
+const pending = (c) => { const bs = comBills(c); return bs ? bs.filter((b) => b.g === '審查中') : null; };
 /* 表決：會議名稱含委員會名稱 */
 function comVotes(c) {
   if (!D.votes) return null;
@@ -618,7 +625,7 @@ function renderCom() {
   if (ts.indexOf(CV.term) === -1) CV.term = defTerm;
   const mem = D.people ? membersOf(c, defTerm) : [], chair = mem.find((p) => p.chair);
   const tab = TABS.some((t) => t[0] === CV.tab) ? CV.tab : 'overview';
-  const bills = comBills(c), pd = bills ? bills.filter((b) => b.status === '審查中') : null;
+  const bills = comBills(c), pd = bills ? bills.filter((b) => b.g === '審查中') : null;
   const mts = comMeetings(c), nx = c.former ? null : nextMeeting(c);
   loadVotes(); loadAtt();
   const vs = comVotes(c), att = attByMeeting();
@@ -679,15 +686,16 @@ function renderCom() {
     if (!bills) html += wait(D.billsErr, '議案');
     else if (!bills.length) html += '<div class="empty">' + (c.note && /懲戒/.test(c.note) ? esc(c.note) : c.former ? '這個委員會沒有在議會服務登記議案。' : '目前沒有交付這個委員會的議案。') + '</div>';
     else {
-      const grp = (b) => (b.status === '已退回' || b.status === '已撤案') ? '退回撤案' : b.status === '審查中' ? '審查中' : '已完成';
-      const fs = ['審查中', '已完成', '退回撤案', '全部'].filter((f) => f === '全部' || bills.some((b) => grp(b) === f));
+      const grp = (b) => b.g;
+      const fs = BILL_GROUPS.concat('全部').filter((f) => f === '全部' || bills.some((b) => grp(b) === f));
       if (fs.indexOf(CV.bf) === -1) CV.bf = fs[0];
       const list = bills.filter((b) => CV.bf === '全部' || grp(b) === CV.bf);
       html += '<p class="cvnote">' + (c.name === '程序委員會' ? '程序委員會負責形式審查：檢查提案程序是否完備、內容是否屬於學生議會職權，並建議合併及分派提案。這裡列出在形式審查階段的議案。' : '列出交付這個委員會審查、' + (c.name === '財務委員會' ? '一讀後逕送審查的財務案，' : '') + '以及以委員會名義提出的議案。') + '</p>' +
         '<div class="cmsegs" role="group" aria-label="篩選議案">' + fs.map((f) => '<button type="button" data-cbf="' + f + '" aria-pressed="' + (f === CV.bf) + '">' + f + '<small>' + (f === '全部' ? bills.length : bills.filter((b) => grp(b) === f).length) + '</small></button>').join('') + '</div>' +
         '<div class="cvlist">' + list.map((b) => {
-          const st = STATUS[b.status];
-          return '<a class="cvrow" href="index.html#bills/' + encodeURIComponent(b.id) + '"><span class="id">議案 ' + esc(String(b.id).replace(/^NTPUSP-/i, '')) + '<span class="badge" style="background:' + st.bg + ';color:' + st.fg + '">' + esc(statusText(b.status, b.cat)) + '</span></span>' +
+          const st = b.g === '審查中' ? STATUS['審查中'] : b.g === '審查完畢' && b.status === '審查中' ? { bg: 'var(--grbg)', fg: 'var(--grfg)' } : STATUS[b.status];
+          const tx = b.g === '審查中' ? (c.name === '程序委員會' ? '形式審查中' : '委員會審查中') : b.g === '審查完畢' && b.status === '審查中' ? '已審查完畢' : statusText(b.status, b.cat);
+          return '<a class="cvrow" href="index.html#bills/' + encodeURIComponent(b.id) + '"><span class="id">議案 ' + esc(String(b.id).replace(/^NTPUSP-/i, '')) + '<span class="badge" style="background:' + st.bg + ';color:' + st.fg + '">' + esc(tx) + '</span></span>' +
             '<span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="t">' + esc(b.title) + '</span><span class="m">' + esc(b.cat) + '・' + esc(b.why) + '・' + esc(b.unit || b.proposer || '') + (b.date ? '・' + esc(b.date) + ' 提案' : '') + '</span>' +
             (b.note ? '<span class="m" style="color:var(--text2)">' + esc(b.note) + '</span>' : '') + '</span>' +
             '<span class="r">目前進度<b>' + esc(currentLabel(b)) + '</b></span></a>';
