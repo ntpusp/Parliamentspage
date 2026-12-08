@@ -149,6 +149,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   <section class="panel"><h2>撰擬新稿</h2>
   <div class="gwnew">
     <button type="button" data-new="函"><span class="big">函</span><span class="d">對外行文：受文者、主旨、說明、辦法、正副本。</span></button>
+    <button type="button" data-new="書函"><span class="big">書函</span><span class="d">磋商、徵詢意見、通報等較簡便的行文；格式同函，文末蓋紅色條戳。</span></button>
     <button type="button" data-new="令"><span class="big">令</span><span class="d">人事任命、法規制定、修正、廢止；依欄位自動產生令文。</span></button>
     <button type="button" data-new="開會通知單"><span class="big">開會通知單</span><span class="d">開會事由、時間、地點、出席者；文末蓋機關條戳。</span></button>
     <button type="button" data-new="公告"><span class="big">公告</span><span class="d">對公眾宣布事項：主旨、依據、公告事項。</span></button>
@@ -437,14 +438,18 @@ async function viewCase(id) {
   let act = '';
   const note = '<label class="f">意見' + (c.myTurn ? '（退回時必填）' : '') + '<textarea class="in" id="note" rows="2"></textarea></label>';
   if (c.myTurn) {
-    act += note + '<div class="btns" style="margin-top:10px">' + (c.myAct === '決行' ? '<button class="btn pri" data-act="決行">決行' + (c.type === '發文' ? '並發送' : '') + '</button>' : '<button class="btn pri" data-act="核可">核可（陳上一層）</button>') +
+    act += note + '<div class="btns" style="margin-top:10px">' + (c.myAct === '決行' ? '<button class="btn pri" data-act="決行">決行</button>' : '<button class="btn pri" data-act="核可">核可（陳上一層）</button>') +
       (c.canEscalate ? '<button class="btn" data-act="上呈">上呈首長</button>' : '') + '<button class="btn warn" data-act="退回">退回承辦</button></div>' +
-      (c.type === '發文' && c.myAct === '決行' ? '<p class="sub">決行後系統配發文號、填發文日期，並在這台電腦產生正式版、蓋章、發送給受文機關。</p>' : '');
+      (c.type === '發文' && c.myAct === '決行' ? '<p class="sub">決行後系統配發文號、填發文日期；接著確認系統內、系統外的受文者，再按「產生正式版」。</p>' : '');
   }
   if (c.type === '發文') {
     if (c.isHandler && (c.status === '草稿' || c.status === '退回')) act += '<div class="btns"><a class="btn" href="#doc/' + esc(c.docId) + '">編輯稿件</a><button class="btn pri" data-submit="1">送陳核</button></div>';
     if (c.isHandler && c.status === '陳核中' && !c.myTurn) act += '<div class="btns"><button class="btn" data-withdraw="1">撤回修改</button></div>';
-    if (c.canSeal) act += '<div class="btns"><button class="btn pri" data-seal="1">產生正式版並發送</button></div><p class="sub">已決行（文號 ' + esc(c.docNo) + '），尚未發送。</p>';
+    const rv = o.recv || { inside: [], outside: [], self: [] };
+    if (c.canSeal) act += '<p style="margin:0 0 8px">已決行（文號 ' + esc(c.docNo) + '），尚未產生正式版。</p>' + recvHtml(rv) +
+      '<div class="btns" style="margin-top:10px"><button class="btn pri" data-seal="1">' + (rv.inside.length ? '產生正式版並投遞' : '產生正式版') + '</button></div>' +
+      '<p class="sub">在這台電腦用標楷體產生正式版並蓋章、留存' + (rv.inside.length ? '，再投遞給系統內的受文機關' : '') + '。' + (rv.outside.length ? '系統外的受文者請在產生後下載 PDF，自行以電子郵件或紙本寄送。' : '') + '</p>';
+    if (c.status === '已發文' && rv.outside.length) act += '<div class="gwwarn"><b>系統外受文者，請下載正式版後自行寄送：</b>' + rv.outside.map((x) => esc(x.name) + '（' + esc(x.copy) + '）').join('、') + '</div>';
   } else {
     if (c.status === '待分文' || (c.status === '擬辦中' && me.isRecv && !c.isHandler)) {
       act += '<div class="btns" style="align-items:end"><label class="f" style="flex:1 1 240px">分文給承辦人<select class="in" id="asg">' + (o.accounts || []).map((a) => '<option value="' + esc(a.u) + '" data-unit="' + esc(a.unit) + '"' + (a.u === c.handler ? ' selected' : '') + '>' + esc(a.label) + '</option>').join('') + '</select></label><button class="btn pri" data-assign="1">' + (c.status === '待分文' ? '分文' : '改分') + '</button></div>';
@@ -493,17 +498,25 @@ async function run(btn, fn) {
   try { await fn(); } catch (e) { if (err) err.textContent = errText(e); else alert(errText(e)); }
   finally { S.busy = false; if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = old; } }
 }
+/** 受文者分類：系統內（投遞給機關；下級單位投遞給所屬機關）、系統外（自行寄送）、本機關（不投遞） */
+function recvHtml(rv) {
+  const row = (label, items, cls) => '<div style="margin:4px 0"><b' + (cls ? ' class="' + cls + '"' : '') + '>' + label + '</b>' + (items.length ? items.join('、') : '<span class="sub">（無）</span>') + '</div>';
+  return '<div class="recv">' +
+    row('系統內會投遞：', rv.inside.map((x) => esc(x.ag) + '（' + esc(x.copy) + (x.names.length === 1 && x.names[0] === x.ag ? '' : '：' + x.names.map(esc).join('、')) + '）')) +
+    row('系統外，請下載後自行寄送：', rv.outside.map((x) => esc(x.name) + '（' + esc(x.copy) + '）')) +
+    (rv.self.length ? row('本機關內部（不投遞）：', rv.self.map(esc)) : '') + '</div>';
+}
 /** 產生正式版並發送：後端提供印圖 → 這台電腦排版疊印 → 上傳留存、投遞 */
 async function sealAndSend(caseId) {
   const box = $('pdfbox');
-  if (isMobile()) throw new Error('手機無法產生正式版，請改用電腦按「產生正式版並發送」。');
+  if (isMobile()) throw new Error('手機無法產生正式版，請改用電腦按「產生正式版」。');
   if (!await needFont(box)) return;
   box.innerHTML = '<div class="sub">產生正式版中…</div>';
   const key = newId();
   const b = await api({ type: 'gxSealBegin', caseId: caseId, requestId: key });
   if (b.done) return;
   const imgs = await Promise.all([b.png ? shrinkPng(b64bytes(b.png), b.place.w, b.place.h) : null, b.sign ? shrinkPng(b64bytes(b.sign.png), b.sign.place.w, b.sign.place.h) : null]);
-  let sign = b.strip ? { strip: GW.stripName(b.org) } : b.sign ? Object.assign({}, b.sign.place, { png: imgs[1] }) : null;
+  let sign = b.strip ? { strip: GW.stripName(b.org), color: GW.stripColor(b.content.kind) } : b.sign ? Object.assign({}, b.sign.place, { png: imgs[1] }) : null;
   if (b.content.kind === '函' && !b.sign) sign = { redName: GW.redName(b.org) };   // 函的正式版：有首長簽名章只蓋章；沒有簽名章才印紅色機關署名
   const r = await GWPDF.render(b.content, b.org, b.png ? Object.assign({}, b.place, { png: imgs[0] }) : null, sign);
   await api({ type: 'gxSealCommit', caseId: caseId, requestId: key, rev: b.rev, pdf: GWPDF.toBase64(r.bytes) });
@@ -519,11 +532,10 @@ document.addEventListener('click', (e) => {
   const reload = async () => { await loadHome(true); await viewCase(c.id); tabs(''); };
   if (t.dataset.act) return run(t, async () => {
     const o = await api({ type: 'gxAct', caseId: c.id, action: t.dataset.act, note: ($('note') || {}).value || '' });
-    if (o.needSeal) { try { await sealAndSend(c.id); } catch (er) { await reload(); throw new Error('已決行（文號 ' + o.docNo + '），但正式版尚未發送：' + er.message + '\n可稍後按「產生正式版並發送」。'); } }
-    await reload();
+    await reload();   // 決行後不自動產生正式版：先在案件頁確認系統內、系統外的受文者
   });
   if (t.dataset.seal) return run(t, async () => { await sealAndSend(c.id); await reload(); });
-  if (t.dataset.submit) return run(t, async () => { const o = await api({ type: 'gxSubmit', docId: c.docId }); if (o.needSeal) await sealAndSend(c.id); await reload(); });
+  if (t.dataset.submit) return run(t, async () => { await api({ type: 'gxSubmit', docId: c.docId }); await reload(); });
   if (t.dataset.withdraw) return run(t, async () => { await api({ type: 'gxWithdraw', caseId: c.id }); await reload(); });
   if (t.dataset.assign) return run(t, async () => { const s = $('asg'), op = s.options[s.selectedIndex]; await api({ type: 'gxAssign', caseId: c.id, u: s.value, unitId: op ? op.dataset.unit : '' }); await reload(); });
   if (t.dataset.propose) return run(t, async () => { const m = document.querySelector('input[name="pm"]:checked'); await api({ type: 'gxPropose', caseId: c.id, mode: m ? m.value : '', text: $('ptext').value }); await reload(); });
@@ -788,7 +800,7 @@ async function gwOpenDoc(param) {
   gwFontUi(); setTimeout(() => GWPDF.warm(), 1500); // 公文顯示後，再在背景載入 PDF 元件與字型（不拖慢開啟）
   $('gwFs').disabled = true; $('gwBar').innerHTML = ''; $('gwStatus').textContent = '讀取中…';
   try {
-    const isNew = /^new-(函|令|公告|開會通知單)$/.test(param), isTpl = /^tpl-/.test(param);
+    const isNew = /^new-(函|書函|令|公告|開會通知單)$/.test(param), isTpl = /^tpl-/.test(param);
     const got = await Promise.all([gwLoadInit(false), isNew ? null : isTpl ? gwPost({ type: 'docTplGet', tplId: param.slice(4) }) : gwPost({ type: 'docGet', id: param })]); // 設定與公文同時讀取
     if (isNew) {
       GWS.cur = { id: '', rev: 0, status: '草稿', content: gwBlank(param.slice(4)), createKey: gwNewId(), seals: [] };
@@ -811,9 +823,9 @@ async function gwOpenDoc(param) {
 const gwC = () => GWS.cur.content;
 const gwLocked = () => GWS.cur && GWS.cur.status !== '草稿';
 function gwFill() {
-  const c = gwC(), kind = c.kind;
+  const c = gwC(), kind = c.kind, vk = kind === '書函' ? '函' : kind;   // 書函的欄位與函相同
   $('gwTitle').textContent = kind;
-  document.querySelectorAll('#viewDoc [data-only]').forEach((el) => { el.hidden = el.dataset.only.split(' ').indexOf(kind) === -1; });
+  document.querySelectorAll('#viewDoc [data-only]').forEach((el) => { el.hidden = el.dataset.only.split(' ').indexOf(vk) === -1; });
   document.querySelectorAll('#viewDoc [data-k]').forEach((el) => { el.value = c[el.dataset.k] || ''; });
   const an = (GWS.init && GWS.init.org && GWS.init.org.authNote) || '';
   $('gwAuthBox').hidden = !an || !(GWS.gx && (GWS.gx.isHead || GWS.gx.authorized)); // 只有經首長授權決行的單位（與首長）看得到
@@ -828,7 +840,7 @@ function gwFill() {
   const rejected = st === '草稿' && rq && rq.reason && rq.rev === GWS.cur.rev;
   $('gwSealedBox').hidden = !(gwLocked() || rejected);
   $('gwSealedBox').textContent = st === '陳核中' ? '這份稿件已送陳核（第 ' + GWS.cur.rev + ' 版），內容已鎖定。核判進度請到「我的公文」查看；被退回或撤回後才能修改。'
-    : st === '已決行' ? '這份公文已決行並配發文號，內容已鎖定。請到「我的公文」開啟案件，按「產生正式版並發送」。'
+    : st === '已決行' ? '這份公文已決行並配發文號，內容已鎖定。請到「我的公文」開啟案件，確認受文者後按「產生正式版」。'
     : st === '待核准'
     ? '已送出用印申請（' + (rq ? rq.by + '，' + rq.time + '，' : '') + '第 ' + GWS.cur.rev + ' 版），等待可用印帳號核准，內容已鎖定。' + (GWS.init.canSeal ? '請預覽確認後按「核准用印並匯出」，或「退回」並說明理由。' : '要修改請先按「撤回申請」。')
     : st === '已用印'
@@ -856,7 +868,7 @@ function gwBar() {
 function gwBar0() {
   // 函不蓋印信，但有設定首長簽名章時可「核定」（蓋簽名章）；令、公告要有關防印圖
   const k0 = gwC().kind;
-  const sealable = GWS.init && (k0 === '開會通知單' ? true : k0 === '函' ? GWS.init.signReady : GWS.init.sealReady); // 開會通知單蓋條戳，不需印圖
+  const sealable = GWS.init && (k0 === '開會通知單' || k0 === '書函' ? true : k0 === '函' ? GWS.init.signReady : GWS.init.sealReady); // 開會通知單、書函蓋條戳，不需印圖
   const W = gwSealWord();
   const canSeal = sealable && GWS.init.canSeal, canReq = sealable && GWS.init.canRequest;
   const st = GWS.cur.status;
@@ -880,7 +892,7 @@ function gwBar0() {
 function gwMisc() {
   const c = gwC();
   $('gwDateRoc').textContent = GW.rocDate(c.date) ? '公文上顯示：' + GW.rocDate(c.date) : '';
-  $('gwSecretBox').hidden = (c.kind !== '函' && c.kind !== '開會通知單') || !c.secret || c.secret === '普通';
+  $('gwSecretBox').hidden = (c.kind !== '函' && c.kind !== '書函' && c.kind !== '開會通知單') || !c.secret || c.secret === '普通';
   $('gwRecList').innerHTML = c.mainCopies.concat(c.ccCopies).map((x) => '<option value="' + esc(x) + '">').join('');
 }
 function gwDirty() { GWS.edits = (GWS.edits || 0) + 1; if (!GWS.dirty) { GWS.dirty = true; gwStatus(); } }   // edits：儲存進行中又有修改時，存完仍標示未儲存
@@ -1103,7 +1115,7 @@ async function gwPdf(purpose, wait) {
   return { bytes: r.bytes, rev: GWS.cur.rev, name: gwFileName('（草稿）'), saved: saved };
 }
 /** 函只蓋首長簽名章，叫「核定」；令、公告叫「用印」 */
-function gwSealWord() { const k = GWS.cur && GWS.cur.content && GWS.cur.content.kind; return k === '函' || k === '開會通知單' ? '核定' : '用印'; }
+function gwSealWord() { const k = GWS.cur && GWS.cur.content && GWS.cur.content.kind; return k === '函' || k === '書函' || k === '開會通知單' ? '核定' : '用印'; }
 function gwPreview(out, mode) { // mode：'seal' 用印、'request' 申請用印、其他＝單純預覽
   const canSealThis = mode === 'seal', req = mode === 'request';
   if (GWS.pv && GWS.pv.url) URL.revokeObjectURL(GWS.pv.url);
@@ -1111,7 +1123,7 @@ function gwPreview(out, mode) { // mode：'seal' 用印、'request' 申請用印
   GWS.pv = { url: url, out: out, rev: out.rev };
   $('gwPvF').src = url; $('gwPvOpen').href = url;
   GWS.pv.mode = mode;
- const Wd = gwSealWord(), stamp = gwC().kind === '開會通知單' ? '條戳' : Wd === '核定' ? '首長簽名章' : '「' + (GWS.init.sealName || '關防') + '」' + (GWS.init.signReady ? '與首長簽名章' : '');
+ const Wd = gwSealWord(), stamp = gwC().kind === '開會通知單' ? '藍色條戳' : gwC().kind === '書函' ? '紅色條戳' : Wd === '核定' ? '首長簽名章' : '「' + (GWS.init.sealName || '關防') + '」' + (GWS.init.signReady ? '與首長簽名章' : '');
   const pending = !canSealThis && !req && GWS.saving;
   $('gwPvT').textContent = canSealThis ? Wd + '前確認：第 ' + out.rev + ' 版' : req ? '申請' + Wd + '前確認：第 ' + out.rev + ' 版' : pending ? '公文預覽（儲存中…）' : '公文預覽（第 ' + out.rev + ' 版）';
   if (pending && out.saved) out.saved.then(() => { if (GWS.pv && GWS.pv.out === out) { out.rev = GWS.pv.rev = GWS.cur.rev; out.name = gwFileName('（草稿）'); $('gwPvT').textContent = '公文預覽（第 ' + GWS.cur.rev + ' 版，已儲存）'; } }, () => { if (GWS.pv && GWS.pv.out === out) $('gwPvT').textContent = '公文預覽（尚未儲存）'; });
@@ -1152,7 +1164,7 @@ $('gwPvSeal').addEventListener('click', async () => {
         begin.sign ? gwShrinkPng(gwBytes(begin.sign.png), begin.sign.place.w, begin.sign.place.h) : null]);
       const r = await GWPDF.render(GWS.cur.content, GWS.init.org,
         begin.png ? Object.assign({}, begin.place, { png: imgs[0] }) : null,
-        begin.strip ? { strip: GW.stripName(GWS.init.org) } : begin.sign ? Object.assign({}, begin.sign.place, { png: imgs[1] }) : null);
+        begin.strip ? { strip: GW.stripName(GWS.init.org), color: GW.stripColor(GWS.cur.content.kind) } : begin.sign ? Object.assign({}, begin.sign.place, { png: imgs[1] }) : null);
       bytes = r.bytes;
       out = await gwPost({ type: 'docSealCommit', id: GWS.cur.id, rev: rev, requestId: GWS.sealReq.key, pdf: GWPDF.toBase64(bytes) });
     }

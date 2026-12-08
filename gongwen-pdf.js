@@ -316,7 +316,7 @@ var GWPDF = (function () {
             });
           }
           // 首長簽名章：從署名位置起、上緣對齊；太寬時往左移，右緣對齊正文右緣
-          // 條戳（開會通知單）：機關全銜，藍色、40 點楷體、描邊加粗、長度縮放 66%，文末靠左（正文左緣）
+          // 條戳（開會通知單藍色、書函紅色）：機關全銜，40 點楷體、描邊加粗、長度縮放 66%，文末靠左（正文左緣）
           if (sign && sign.strip) {
             if (!lay.signAnchor) throw err('找不到條戳位置。', 'anchor');
             var st = GW.STRIP, txt = String(sign.strip), a0 = lay.signAnchor;
@@ -324,7 +324,7 @@ var GWPDF = (function () {
             wTxt *= st.squeeze;
             var stSize = wTxt > P.content ? st.size * P.content / wTxt : st.size;   // 還是超出正文寬度時縮小字級，不讓條戳超出版面
             var pg0 = pages[a0.page], bx = P.margin, by = P.height - (a0.top + (a0.lh - stSize) / 2 + stSize * 0.86);
-            var sc = st.color || [0, 0, 0];
+            var sc = sign.color || st.color || [0, 0, 0];
             pg0.pushOperators(L.pushGraphicsState(), L.setCharacterSqueeze(st.squeeze * 100), L.setTextRenderingMode(L.TextRenderingMode.FillAndOutline), L.setLineWidth(0.9), L.setStrokingRgbColor(sc[0], sc[1], sc[2]));
             pg0.drawText(txt, { x: bx, y: by, size: stSize, font: kaiF, color: L.rgb(sc[0], sc[1], sc[2]) });
             pg0.pushOperators(L.popGraphicsState());

@@ -201,7 +201,7 @@ var GW = (function () {
     need(t(org.fullName), 'org', '發文機關全銜尚未設定（請議會秘書處於試算表「公文機關設定」填寫）');
     if (t(doc.date)) need(!!rocDate(doc.date), 'date', '發文日期格式不正確');
     if (forSeal) need(!!rocDate(doc.date), 'date', '用印前請填寫發文日期');
-    if (doc.kind === '函') {
+    if (doc.kind === '函' || doc.kind === '書函') {
       need(t(doc.receiver), 'receiver', '請填寫受文者');
       need(t(doc.subject), 'subject', '請填寫主旨');
       need(list(doc.mainCopies).length > 0, 'mainCopies', '請至少填寫一個正本單位');
@@ -294,7 +294,7 @@ var GW = (function () {
   var RED_SIGN = { size: 36, squeeze: 0.8, color: [0.753, 0, 0] };
   function redName(org) { return t(org && org.signName) || t(org && org.fullName).replace(/^國立臺北大學/, ''); }
 
-  /** 函（信封不開窗紙本函）。org：機關設定；opt.redName：正式版才印的紅色機關署名 */
+  /** 函、書函（信封不開窗紙本函）。org：機關設定；opt.redName：正式版才印的紅色機關署名（只有函）。書函文末蓋紅色條戳 */
   function layoutHan(doc, org, opt) {
     opt = opt || {};
     var out = [], half = PAGE.content * 0.5;
@@ -302,7 +302,8 @@ var GW = (function () {
     out.push(P('檔　　號：', SIZE.ref, { indent: PAGE.content * 0.72, tag: 'fileNo' }));
     out.push(P('保存年限：', SIZE.ref, { indent: PAGE.content * 0.72, after: 6, tag: 'keepYears' }));
     // 機關全銜＋文別：20 點字置中
-    out.push(P(t(org.fullName) + '　函', SIZE.title, { align: 'center', after: 6, tag: 'title' }));
+    var shu = doc.kind === '書函';
+    out.push(P(t(org.fullName) + (shu ? '　書函' : '　函'), SIZE.title, { align: 'center', after: 6, tag: 'title' }));
     // 地址、聯絡方式：12 點字，從版面中線起
     [['地址：', org.address], ['聯絡人：', doc.contact], ['電話：', org.phone], ['傳真：', org.fax], ['電子郵件：', org.email]].forEach(function (r) {
       if (t(r[1])) out.push(labeled(r[0], t(r[1]), SIZE.info, { indent: half, tag: 'contact' }));
@@ -319,7 +320,12 @@ var GW = (function () {
     section('辦法', doc.measures, out);
     out.push(labeled('正本：', list(doc.mainCopies).join('、'), SIZE.info, { before: 14, tag: 'main' }));
     out.push(labeled('副本：', list(doc.ccCopies).join('、'), SIZE.info, { tag: 'cc' }));
-    // 正式版：先印紅色機關署名，再蓋首長簽名章（稿不印）
+    if (shu) {   // 書函：文末靠左蓋紅色條戳（正式版才蓋）；預留一個 40 點字的高度
+      out.push(P('', SIZE.sign, { before: 30, lineHeight: STRIP.size * 1.4, reserve: 0, tag: 'sign signAnchor' }));
+      authNote(org, out, doc);
+      return out;
+    }
+    // 正式版：有首長簽名章就只蓋章；沒有才印紅色機關署名（稿不印）
     if (t(opt.redName)) out.push(P(t(opt.redName), RED_SIGN.size, { before: 30, lineHeight: RED_SIGN.size * 1.4, keepNext: true, squeeze: RED_SIGN.squeeze, color: RED_SIGN.color, bold: true, tag: 'redName' }));
     out.push(signPara(org, org.signHan, half, t(opt.redName) ? 4 : 30)); // 函不蓋印信；署名留空＝預留空白給首長簽名章
     authNote(org, out, doc);
@@ -336,8 +342,9 @@ var GW = (function () {
     var d = rocDate(doc.meetDate);
     return d ? d + '（' + weekday(doc.meetDate) + '）' + t(doc.meetTime) : t(doc.meetTime);
   }
-  /** 條戳：機關全銜，40 點楷體粗體、長度縮放 66%，藍色印泥色（比照章戳刻製範例的條戳；開會通知單用） */
-  var STRIP = { size: 40, squeeze: 0.66, color: [0.106, 0.227, 0.612] };
+  /** 條戳：機關全銜，40 點楷體粗體、長度縮放 66%（比照章戳刻製範例的條戳）。開會通知單蓋藍色、書函蓋紅色 */
+  var STRIP = { size: 40, squeeze: 0.66, color: [0.106, 0.227, 0.612], colors: { '開會通知單': [0.106, 0.227, 0.612], '書函': [0.753, 0, 0] } };
+  function stripColor(kind) { return STRIP.colors[kind] || STRIP.color; }
   /** 條戳文字：機關全銜；學生議會所屬委員會太長，省略「國立臺北大學」（例：三峽校區學生議會財務委員會） */
   function stripName(org) {
     var f = t(org && org.fullName);
@@ -453,7 +460,7 @@ var GW = (function () {
     rocDate: rocDate, bareLawName: bareLawName, quoteLaw: quoteLaw, normArticles: normArticles,
     orderParts: orderParts, orderText: orderText, itemLabel: itemLabel, labelEm: labelEm, zhNum: zhNum,
     flatten: flatten, hasItems: hasItems, list: list, docTitle: docTitle, validate: validate,
-    layout: layout, signBox: signBox, STRIP: STRIP, stripName: stripName, RED_SIGN: RED_SIGN, redName: redName, weekday: weekday, meetTimeText: meetTimeText, cleanTable: cleanTable, cleanMerges: cleanMerges, defaultSealPos: defaultSealPos, SEAL_MM: SEAL_MM, PLACEHOLDER: PLACEHOLDER
+    layout: layout, signBox: signBox, STRIP: STRIP, stripName: stripName, stripColor: stripColor, RED_SIGN: RED_SIGN, redName: redName, weekday: weekday, meetTimeText: meetTimeText, cleanTable: cleanTable, cleanMerges: cleanMerges, defaultSealPos: defaultSealPos, SEAL_MM: SEAL_MM, PLACEHOLDER: PLACEHOLDER
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = GW;
