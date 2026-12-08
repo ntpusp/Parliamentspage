@@ -336,8 +336,8 @@ var GW = (function () {
     var d = rocDate(doc.meetDate);
     return d ? d + '（' + weekday(doc.meetDate) + '）' + t(doc.meetTime) : t(doc.meetTime);
   }
-  /** 條戳：機關全銜，40 點楷體粗體、長度縮放 66%（比照章戳刻製範例的條戳；開會通知單用） */
-  var STRIP = { size: 40, squeeze: 0.66 };
+  /** 條戳：機關全銜，40 點楷體粗體、長度縮放 66%，藍色印泥色（比照章戳刻製範例的條戳；開會通知單用） */
+  var STRIP = { size: 40, squeeze: 0.66, color: [0.106, 0.227, 0.612] };
 
   /** 開會通知單（格式比照文書處理手冊）：文末蓋機關條戳 */
   function layoutMeet(doc, org) {
