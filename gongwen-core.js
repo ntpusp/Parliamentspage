@@ -338,6 +338,11 @@ var GW = (function () {
   }
   /** 條戳：機關全銜，40 點楷體粗體、長度縮放 66%，藍色印泥色（比照章戳刻製範例的條戳；開會通知單用） */
   var STRIP = { size: 40, squeeze: 0.66, color: [0.106, 0.227, 0.612] };
+  /** 條戳文字：機關全銜；學生議會所屬委員會太長，省略「國立臺北大學」（例：三峽校區學生議會財務委員會） */
+  function stripName(org) {
+    var f = t(org && org.fullName);
+    return /^國立臺北大學三峽校區學生議會.+委員會$/.test(f) ? f.replace(/^國立臺北大學/, '') : f;
+  }
 
   /** 開會通知單（格式比照文書處理手冊）：文末蓋機關條戳 */
   function layoutMeet(doc, org) {
@@ -448,7 +453,7 @@ var GW = (function () {
     rocDate: rocDate, bareLawName: bareLawName, quoteLaw: quoteLaw, normArticles: normArticles,
     orderParts: orderParts, orderText: orderText, itemLabel: itemLabel, labelEm: labelEm, zhNum: zhNum,
     flatten: flatten, hasItems: hasItems, list: list, docTitle: docTitle, validate: validate,
-    layout: layout, signBox: signBox, STRIP: STRIP, RED_SIGN: RED_SIGN, redName: redName, weekday: weekday, meetTimeText: meetTimeText, cleanTable: cleanTable, cleanMerges: cleanMerges, defaultSealPos: defaultSealPos, SEAL_MM: SEAL_MM, PLACEHOLDER: PLACEHOLDER
+    layout: layout, signBox: signBox, STRIP: STRIP, stripName: stripName, RED_SIGN: RED_SIGN, redName: redName, weekday: weekday, meetTimeText: meetTimeText, cleanTable: cleanTable, cleanMerges: cleanMerges, defaultSealPos: defaultSealPos, SEAL_MM: SEAL_MM, PLACEHOLDER: PLACEHOLDER
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = GW;

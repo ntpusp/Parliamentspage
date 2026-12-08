@@ -322,10 +322,11 @@ var GWPDF = (function () {
             var st = GW.STRIP, txt = String(sign.strip), a0 = lay.signAnchor;
             var wTxt = 0; for (var q = 0; q < txt.length; q++) wTxt += cw(txt.charAt(q), st.size);
             wTxt *= st.squeeze;
-            var pg0 = pages[a0.page], bx = P.margin, by = P.height - (a0.top + (a0.lh - st.size) / 2 + st.size * 0.86);
+            var stSize = wTxt > P.content ? st.size * P.content / wTxt : st.size;   // 還是超出正文寬度時縮小字級，不讓條戳超出版面
+            var pg0 = pages[a0.page], bx = P.margin, by = P.height - (a0.top + (a0.lh - stSize) / 2 + stSize * 0.86);
             var sc = st.color || [0, 0, 0];
             pg0.pushOperators(L.pushGraphicsState(), L.setCharacterSqueeze(st.squeeze * 100), L.setTextRenderingMode(L.TextRenderingMode.FillAndOutline), L.setLineWidth(0.9), L.setStrokingRgbColor(sc[0], sc[1], sc[2]));
-            pg0.drawText(txt, { x: bx, y: by, size: st.size, font: kaiF, color: L.rgb(sc[0], sc[1], sc[2]) });
+            pg0.drawText(txt, { x: bx, y: by, size: stSize, font: kaiF, color: L.rgb(sc[0], sc[1], sc[2]) });
             pg0.pushOperators(L.popGraphicsState());
             sign = null;
           }
