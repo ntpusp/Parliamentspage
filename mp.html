@@ -359,7 +359,8 @@ const VOTE_LOOK = { '出席': ['var(--infobg)', 'var(--infofg)'], '請假': ['va
 const vTag = (c) => { const l = VOTE_LOOK[c] || VOTE_LOOK['未投票']; return '<span class="vtag" style="background:' + l[0] + ';color:' + l[1] + (l[0] === 'var(--bg)' ? ';box-shadow:inset 0 0 0 1px var(--line)' : '') + '">' + esc(c) + '</span>'; };
 function myVotes(name) {
   if (!D.votes) return null;
-  return ((D.votes.detail || {})[pName(name)] || []).map((x) => ({ v: D.votes.votes[x[0]], c: x[1] })).filter((x) => x.v);
+  return ((D.votes.detail || {})[pName(name)] || []).map((x) => ({ v: D.votes.votes[x[0]], c: x[1] })).filter((x) => x.v)
+    .sort((a, b) => String(b.v.start).localeCompare(String(a.v.start)));   // 最新的在上
 }
 /* 出缺席：秘書處在會內系統登記，會議來自會議期程；新的在前 */
 function myAtt(name) {
