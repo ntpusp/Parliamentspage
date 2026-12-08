@@ -272,13 +272,16 @@ const PERSON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const imgTag = (src) => src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
 
 /* ---------- 資料 ---------- */
-const D = { people: null, peopleErr: '', bills: null, billsErr: '', votes: null, votesErr: '', votesLoading: false, att: null, attErr: '', attLoading: false };
+const D = { people: null, peopleErr: '', bills: null, billsErr: '', hist: null, votes: null, votesErr: '', votesLoading: false, att: null, attErr: '', attLoading: false };
 async function getJSON(q) { const r = await fetch(SHEET_API_URL + q); return r.json(); }
 async function loadAll() {
   getJSON('?type=people').then((o) => { if (o && o.ok) D.people = o; else D.peopleErr = (o && o.error) || '讀取失敗'; })
     .catch(() => { D.peopleErr = '連線失敗'; }).finally(route);
   getJSON('').then((o) => { if (o && o.ok && o.values && o.values.length) D.bills = toBills(o.values); else D.billsErr = '暫時讀不到議案'; })
     .catch(() => { D.billsErr = '暫時讀不到議案'; }).finally(() => { if (!$('viewCouncillor').hidden) renderCouncillor(); });
+  // 歷史議案（第 23～25 屆舊制議案）：讀不到就只顯示現行議案
+  getJSON('?type=history').then((o) => { D.hist = o && o.ok && o.values && o.values.length ? toBills(o.values).map((b) => Object.assign(b, { hist: true })) : []; })
+    .catch(() => { D.hist = []; }).finally(() => { if (!$('viewCouncillor').hidden) renderCouncillor(); });
 }
 function loadVotes() {
   if (D.votes || D.votesLoading || D.votesErr) return;
@@ -374,7 +377,7 @@ function cvEntries(name) {
   clTerms().forEach((t) => (D.people.terms[t] || []).forEach((p) => { if (pName(p.name) === k) out.push(Object.assign({ term: t }, p)); }));
   return out;
 }
-const billsOf = (name) => (D.bills || []).filter((b) => !isOrgBill(b) && splitNames(b.proposer).some((n) => pName(n) === pName(name)))
+const billsOf = (name) => (D.bills || []).concat((D.hist || []).filter((h) => !(D.bills || []).some((b) => b.id === h.id))).filter((b) => !isOrgBill(b) && splitNames(b.proposer).some((n) => pName(n) === pName(name)))
   .sort((a, b) => (+termOf(b) || 0) - (+termOf(a) || 0) || String(b.id).localeCompare(String(a.id), 'en', { numeric: true }));
 function renderCouncillor() {
   const box = $('cvBody'), name = CV.name;
@@ -428,7 +431,7 @@ function renderCouncillor() {
       const st = STATUS[b.status], others = splitNames(b.proposer).filter((n) => pName(n) !== pName(p.name));
       return '<a class="cvrow" href="index.html#bills/' + encodeURIComponent(b.id) + '"><span class="id">議案 ' + esc(String(b.id).replace(/^NTPUSP-/i, '')) + '<span class="badge" style="background:' + st.bg + ';color:' + st.fg + '">' + esc(statusText(b.status, b.cat)) + '</span></span>' +
         '<span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="t">' + esc(b.title) + '</span><span class="m">' + esc(b.cat) + '・' + esc(b.date) + ' 提案' + (others.length ? '・共同提案：' + esc(others.join('、')) : '') + '</span></span>' +
-        '<span class="r">目前進度<b>' + esc(currentLabel(b)) + '</b></span></a>';
+        '<span class="r">' + (b.hist ? '歷史議案<b>' + esc(statusText(b.status, b.cat)) + '</b>' : '目前進度<b>' + esc(currentLabel(b)) + '</b>') + '</span></a>';
     }).join('') + '</div><p class="hint" style="margin-top:14px;font-size:15px">列出擔任提案人或共同提案人的議案。要依屆次或狀態篩選，請到 <a href="index.html#proposer/' + encodeURIComponent(p.name) + '">' + esc(p.name) + ' 的提案人頁</a>。</p>';
     html += '</section>';
   } else if (tab === 'votes') {
