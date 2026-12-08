@@ -667,7 +667,7 @@ html[data-theme="dark"] .atrow.dirty{background:#3a2e17}
   setTimeout(hide, 6000); // 網路很慢時最多 6 秒就關掉
 })();
 </script>
-<nav class="appbar" id="appbar" aria-label="主選單"><div class="ab-in"><a class="ab-brand" href="#" data-ab="home"><svg width="30" height="39" viewBox="170 45 760 995" aria-hidden="true"><polygon points="182,295 494,313 494,918 182,1010" fill="var(--mk1)"/><polygon points="437,104 808,56 808,800 437,786" fill="var(--mk2)"/><polygon points="615,414 907,395 907,1020 615,921" fill="none" stroke="var(--mk3)" stroke-width="14" stroke-linejoin="miter"/></svg><span class="ab-name"><small>國立臺北大學</small><b>三峽校區學生議會</b></span></a><div class="ab-links"><a href="#bills" data-ab="pub">議案查詢</a><a href="#history" data-ab="history">歷史議案</a><a href="mp.html">學生議員</a><a href="Law/">法規資料庫</a><a href="petition/">請願系統</a></div><a class="ab-sec" href="#member" data-ab="member"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>會內系統</span></a></div></nav>
+<nav class="appbar" id="appbar" aria-label="主選單"><div class="ab-in"><a class="ab-brand" href="#" data-ab="home"><svg width="30" height="39" viewBox="170 45 760 995" aria-hidden="true"><polygon points="182,295 494,313 494,918 182,1010" fill="var(--mk1)"/><polygon points="437,104 808,56 808,800 437,786" fill="var(--mk2)"/><polygon points="615,414 907,395 907,1020 615,921" fill="none" stroke="var(--mk3)" stroke-width="14" stroke-linejoin="miter"/></svg><span class="ab-name"><small>國立臺北大學</small><b>三峽校區學生議會</b></span></a><div class="ab-links"><a href="#bills" data-ab="pub">議案查詢</a><a href="#history" data-ab="history">歷史議案</a><a href="mp.html">學生議員</a><a href="committees.html">委員會</a><a href="Law/">法規資料庫</a><a href="petition/">請願系統</a></div><a class="ab-sec" href="#member" data-ab="member"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>會內系統</span></a></div></nav>
 <div class="wrap" id="viewPublic" hidden>
   <header>
     <div class="topbar">
@@ -1048,6 +1048,11 @@ html[data-theme="dark"] .atrow.dirty{background:#3a2e17}
       <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg></span>
       <span><span class="k">所有同學</span><h2>你的學生議員</h2><p>看看代表你學院的議員是誰，以及他們的提案、表決與出席。</p></span>
       <span class="go">查看學生議員<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="card" href="committees.html">
+      <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="14" width="18" height="6" rx="1"/><circle cx="7" cy="9" r="2.3"/><circle cx="12" cy="7.5" r="2.3"/><circle cx="17" cy="9" r="2.3"/></svg></span>
+      <span><span class="k">所有同學</span><h2>委員會</h2><p>各委員會的職權、委員、審查中的議案、開會時間與表決結果。</p></span>
+      <span class="go">查看委員會<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
     <a class="card" href="#bills">
       <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span>
@@ -2049,7 +2054,7 @@ function renderBill() {
       '<nav class="bp-pnav" aria-label="其他議案">' + pn(prev, 'p') + pn(next, 'n') + '</nav>' +
     '</div><aside class="bp-side" aria-label="審查歷程">' +
       '<section class="bp-sec bp-card" aria-labelledby="bpS3"><h2 id="bpS3">審查歷程</h2>' +
-        '<div class="bp-now"><span>目前進度：<b>' + esc(currentLabel(b)) + '</b></span>' + (nx ? '<span>下一關：' + esc(nx) + '</span>' : '') + (b.committee ? '<span>審查單位：' + esc(b.committee) + '</span>' : '') + '</div>' +
+        '<div class="bp-now"><span>目前進度：<b>' + esc(currentLabel(b)) + '</b></span>' + (nx ? '<span>下一關：' + esc(nx) + '</span>' : '') + (b.committee ? '<span>審查單位：' + String(b.committee).split(/[、，,]/).map((x) => x.trim()).filter(Boolean).map((x) => /委員會$/.test(x) ? '<a href="committees.html#' + encodeURIComponent(x) + '">' + esc(x) + '</a>' : esc(x)).join('、') + '</span>' : '') + '</div>' +
         '<ol class="steps">' + sp.map(stepLi).join('') + '</ol>' +
         (b.note ? '<div class="note"><strong>最新說明：</strong>' + esc(b.note) + '</div>' : '') + '</section>' +
     '</aside></div>';
