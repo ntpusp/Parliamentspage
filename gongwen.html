@@ -504,7 +504,7 @@ async function sealAndSend(caseId) {
   if (b.done) return;
   const imgs = await Promise.all([b.png ? shrinkPng(b64bytes(b.png), b.place.w, b.place.h) : null, b.sign ? shrinkPng(b64bytes(b.sign.png), b.sign.place.w, b.sign.place.h) : null]);
   let sign = b.strip ? { strip: b.org.fullName } : b.sign ? Object.assign({}, b.sign.place, { png: imgs[1] }) : null;
-  if (b.content.kind === '函') sign = Object.assign(sign || {}, { redName: GW.redName(b.org) });   // 函的正式版：紅色機關署名＋首長簽名章
+  if (b.content.kind === '函' && !b.sign) sign = { redName: GW.redName(b.org) };   // 函的正式版：有首長簽名章只蓋章；沒有簽名章才印紅色機關署名
   const r = await GWPDF.render(b.content, b.org, b.png ? Object.assign({}, b.place, { png: imgs[0] }) : null, sign);
   await api({ type: 'gxSealCommit', caseId: caseId, requestId: key, rev: b.rev, pdf: GWPDF.toBase64(r.bytes) });
 }
