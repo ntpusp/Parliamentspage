@@ -125,6 +125,26 @@ html[data-theme="dark"]{--mk1:#7F8DAD;--mk2:#A9B8D6;--mk3:#C9D3E6}
 .clcard .ps{font-size:14px;font-weight:700;color:var(--infofg)}
 .clcard .cm{font-size:14px;color:var(--muted)}
 .clcard .off{align-self:flex-start;font-size:12px;padding:1px 8px;border-radius:4px;background:var(--grbg);color:var(--grfg)}
+/* 名冊最上面：本屆正副議長（議長連到議長頁） */
+.cllead{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.cllead a{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:4px;text-decoration:none}
+.cllead .sp{background:#1D2230;color:#F7F4EC}
+html[data-theme="dark"] .cllead .sp{background:#232A3A}
+.cllead .sp::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#B08D57,#D9BE8C 50%,#B08D57)}
+.cllead .dp{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.cllead .clph{width:72px;height:90px;border-bottom:0}
+.cllead .sp .clph{background:linear-gradient(160deg,#6B7E9C,#4F6283);color:#C9D3E6;box-shadow:0 0 0 2px #B08D57}
+.cllead .tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.cllead .k{font-size:13px;font-weight:700;letter-spacing:.12em}
+.cllead .sp .k{color:#D9BE8C}.cllead .dp .k{color:var(--infofg)}
+.cllead .k em{font-style:normal;font-family:'Noto Serif TC',Georgia,serif;letter-spacing:.04em;color:#F7F4EC;margin-left:8px}
+.cllead .nm{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:24px;font-weight:700;letter-spacing:.06em}
+.cllead .st{font-size:14px;opacity:.85}
+.cllead .go{flex:0 0 auto;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:4px;font-size:14px;font-weight:700}
+.cllead .sp .go{background:#F7F4EC;color:#1D2230}
+.cllead .dp .go{color:var(--accent);padding:0}
+.cllead a:hover .nm{text-decoration:underline;text-underline-offset:4px}
+@media (max-width:700px){.cllead{grid-template-columns:1fr;gap:10px}.cllead a{padding:14px 16px;gap:14px}.cllead .clph{width:60px;height:75px}.cllead .nm{font-size:21px}}
 /* 直式照片（名冊）：沒有照片時顯示人像示意圖 */
 .clph{position:relative;flex:0 0 auto;width:72px;height:88px;border-radius:4px;overflow:hidden;background:var(--paper);color:var(--muted);display:flex;align-items:flex-end;justify-content:center;box-shadow:inset 0 0 0 1px var(--line);border-bottom:4px solid var(--ink)}
 .clph svg{width:80%;height:auto}
@@ -208,6 +228,7 @@ a.cvrow:hover{background:var(--paper)}
       <div class="clgrp" role="group" aria-labelledby="clGC" id="clComsBox"><div class="clgt" id="clGC">委員會</div><div id="clComs"></div></div>
     </aside>
     <main class="clmain" id="clMain" tabindex="-1">
+      <div id="clLead"></div>
       <div class="clhead"><h2 id="clCount" aria-live="polite">載入中…</h2><span>依選區排列</span></div>
       <div class="clgrid" id="clList"></div>
     </main>
@@ -332,7 +353,14 @@ function renderCouncillors() {
   const list = all.filter((p) => (!CL.seat || seatKey(p.seat) === CL.seat) && (!CL.com || clComsOf(p).indexOf(CL.com) !== -1) && (!q || String(p.name).indexOf(q) !== -1))
     .sort((a, b) => seatRank(a.seat) - seatRank(b.seat) || posRank(a.role) - posRank(b.role) || String(a.name).localeCompare(String(b.name), 'zh-Hant'));
   $('clCount').textContent = (CL.seat ? CL.seat + '・' : '') + list.length + ' 位議員';
-  $('clList').innerHTML = list.length ? list.map((p) => '<a class="clcard" href="#' + encodeURIComponent(p.name) + '">' + clPhoto(p) +
+  // 看本屆、沒有搜尋或篩選時：正副議長放在最上面（議長那張連到議長頁），下面清單不再重複列
+  const lead = CL.term === cur && !CL.seat && !CL.com && !q ? ['議長', '副議長'].map((r) => all.find((p) => p.role === r && p.on !== false)).filter(Boolean) : [];
+  $('clLead').className = lead.length ? 'cllead' : '';
+  $('clLead').innerHTML = lead.map((p) => p.role === '議長'
+    ? '<a class="sp" href="speaker.html">' + clPhoto(p) + '<span class="tx"><span class="k">議長<em>The Speaker</em></span><span class="nm">' + esc(p.name) + '</span><span class="st">' + esc(p.seat || '') + '</span></span><span class="go">議長頁 ›</span></a>'
+    : '<a class="dp" href="#' + encodeURIComponent(p.name) + '">' + clPhoto(p) + '<span class="tx"><span class="k">' + esc(p.role) + '</span><span class="nm">' + esc(p.name) + '</span><span class="st">' + esc(p.seat || '') + '</span></span><span class="go">個人頁 ›</span></a>').join('');
+  const rest = lead.length ? list.filter((p) => lead.indexOf(p) === -1) : list;
+  $('clList').innerHTML = list.length ? rest.map((p) => '<a class="clcard" href="#' + encodeURIComponent(p.name) + '">' + clPhoto(p) +
     '<span class="tx"><span class="nm">' + esc(p.name) + '</span><span class="st">' + esc(p.seat || '') + '</span>' +
     (p.role ? '<span class="ps">' + esc(p.role) + '</span>' : '') +
     (clComsOf(p).length ? '<span class="cm">' + esc(clComsOf(p).join('、')) + '</span>' : '') +
