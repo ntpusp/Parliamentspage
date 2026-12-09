@@ -105,7 +105,8 @@ html[data-theme="dark"]{--goldtx:#D9BE8C;--goldbg:#33291A;--navy:#232A3A;--photo
 /* 主視覺 */
 .sphero{position:relative;display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);min-height:420px;border-radius:4px;overflow:hidden;background:linear-gradient(135deg,#5B6E8B,#3E4E69 60%,#2A3448)}
 .sphero .pn{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:40px 44px;background:rgba(29,34,48,.94);color:var(--onnavy)}
-.sphero .pn .q{margin:0;font-size:40px;font-weight:900;line-height:1.25;letter-spacing:.04em}
+.sphero .pn .q{margin:0;font-size:44px;font-weight:900;line-height:1.25;letter-spacing:.08em}
+.sphero .pn .q .mp{margin-left:12px;font-size:24px;font-weight:700;letter-spacing:.1em;color:var(--onnavy2)}
 .sphero .pn p{margin:0;font-size:16px;line-height:1.85;color:#E6E8EE}
 .sphero .pt{display:flex;align-items:center;justify-content:center;padding:40px}
 .btn-cream{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:4px;background:#F7F4EC;color:#1D2230;font-size:15px;font-weight:700;text-decoration:none}
@@ -409,7 +410,7 @@ function homeDesk() {
   const list = SP.allNews ? nd.items : nd.items.slice(0, 5);
   return band('學生議會議長') + '<div class="spwrap">' +
     '<section class="sphero" aria-label="議長介紹"><div class="pn">' + eyebrow() +
-    '<p class="q serif">「現在開會」</p><p>議長由議員互選產生，主持學生議會的會議，維持議場秩序並點名議員發言；對外代表學生議會，並責成議會秘書處處理行政庶務。</p>' +
+    '<p class="q serif">' + (sp ? esc(sp.name) + '<span class="mp">議員</span>' : '議長') + '</p><p>議長由議員互選產生，主持學生議會的會議，維持議場秩序並點名議員發言；對外代表學生議會，並責成議會秘書處處理行政庶務。</p>' +
     '<a class="btn-cream" href="#duties">認識議長的角色 ›</a></div><div class="pt">' + portrait(sp, heroSrc()) + '</div></section>' +
     '<div class="splay"><main>' +
     '<section aria-labelledby="news"><h2 id="news" class="h2 serif">議長最新消息</h2>' + featCard(nd.next) +
