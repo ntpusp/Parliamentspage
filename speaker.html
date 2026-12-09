@@ -230,6 +230,14 @@ html[data-theme="dark"]{--goldtx:#D9BE8C;--goldbg:#33291A;--navy:#232A3A;--photo
 .hcard .bd{padding:12px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
 .hcard h3{margin:0;font-size:20px;letter-spacing:.04em}
 .pd{font-size:12px;font-weight:700;color:var(--goldtx)}
+.hrow{display:grid;grid-template-columns:180px minmax(0,1fr);gap:28px;padding:28px 0;border-bottom:1px solid var(--line)}
+.hrow .pp{position:relative;aspect-ratio:4/5;border-radius:4px;overflow:hidden;background:var(--grbg);color:var(--muted);display:flex;align-items:flex-end;justify-content:center}
+.hrow .pp svg{width:70%;height:auto}
+.hrow .pp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hrow .bd{display:flex;flex-direction:column;gap:4px;min-width:0}
+.hrow h3{margin:2px 0 0;font-size:26px;letter-spacing:.04em}
+.hrow .st{font-size:14px;color:var(--muted)}
+.bio{margin-top:10px;font-size:17px;line-height:1.95;color:var(--text2);white-space:pre-line;max-width:40em}
 .htbl{width:100%;border-collapse:collapse;font-size:15px}
 .htbl th{text-align:left;padding:10px;font-size:13px;color:var(--muted);border-bottom:2px solid var(--ink)}
 .htbl td{padding:12px 10px;border-bottom:1px solid var(--line)}
@@ -250,6 +258,11 @@ html[data-theme="dark"]{--goldtx:#D9BE8C;--goldbg:#33291A;--navy:#232A3A;--photo
   .trad .ic{width:44px;height:44px}
   .histcur{grid-template-columns:1fr}
   .histcur .portrait{width:200px}
+  .hrow{display:block;overflow:hidden;padding:20px 0}
+  .hrow .pp{float:left;width:96px;margin:0 16px 8px 0}
+  .hrow .bd{display:block}.hrow .bd>*{display:block}
+  .hrow h3{font-size:21px}
+  .bio{font-size:16px}
   .feat{grid-template-columns:84px minmax(0,1fr)}
   .feat .d{padding:12px 6px}.feat .d b{font-size:32px}.feat .d small{font-size:11px;letter-spacing:.05em}.feat .d span{display:none}.feat .d i{font-size:13px;margin-top:2px}
   .feat .b{padding:12px 14px;gap:4px}.feat h3{font-size:18px}
@@ -324,6 +337,7 @@ const ICON_PATHS = {
 };
 const LOGO_MARK = '<svg width="28" height="36" viewBox="170 45 760 995" aria-hidden="true"><polygon points="182,295 494,313 494,918 182,1010" fill="var(--gold)"/><polygon points="437,104 808,56 808,800 437,786" fill="var(--gold2)"/><polygon points="615,414 907,395 907,1020 615,921" fill="none" stroke="var(--gold2)" stroke-width="14"/></svg>';
 const icon = (name, size) => ICON_PATHS[name] ? '<svg width="' + (size || 28) + '" height="' + (size || 28) + '" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON_PATHS[name] + '</svg>' : LOGO_MARK;
+const short = (s, n) => { const a = [...String(s || '').replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n).join('') + '…' : a.join(''); };
 const ARROW = '<span aria-hidden="true">›</span>';
 const WD = ['日', '一', '二', '三', '四', '五', '六'];
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -445,9 +459,9 @@ function mPanel() {
     return '<div style="display:flex;align-items:baseline;justify-content:space-between"><h2 class="ksec serif">歷任議長</h2><span style="font-size:13px;color:var(--muted)">由新到舊</span></div>' +
       (hist.length ? '<div style="border-top:1px solid var(--line)">' + hist.slice(0, 8).map((h) => '<div class="mrow">' + mini(h.photo, h.cur) +
         '<span class="tx"><span class="pd">第 ' + esc(h.term) + ' 屆' + (h.period ? '・' + esc(h.period) : '') + (h.cur ? '・現任' : '') + '</span><span class="nm serif">' + esc(h.name) + '</span>' +
-        (h.seat ? '<span style="font-size:13px;color:var(--muted)">' + esc(h.seat) + '</span>' : '') + (h.bio ? '<span style="font-size:14px;line-height:1.6;color:var(--text2)">' + esc(h.bio) + '</span>' : '') + '</span></div>').join('') + '</div>'
+        (h.seat ? '<span style="font-size:13px;color:var(--muted)">' + esc(h.seat) + '</span>' : '') + (h.bio ? '<span style="font-size:14px;line-height:1.6;color:var(--text2)">' + esc(short(h.bio, 48)) + '</span>' : '') + '</span></div>').join('') + '</div>'
         : '<p class="none">' + (D.sp ? '歷任議長資料整理中。' : '載入中…') + '</p>') +
-      '<a class="more" href="#history">看全部歷任議長 ›</a>';
+      '<a class="more" href="#history">看歷任議長的完整介紹 ›</a>';
   }
   if (SP.mtab === 'contact') {
     return '<h2 class="ksec serif">聯絡議長</h2><div class="softbox" style="padding:12px 14px;margin-bottom:12px"><dl style="margin:0"><div><dt>議長官方信箱</dt><dd><a href="mailto:' + SPEAKER_MAIL + '" style="font-weight:700">' + SPEAKER_MAIL + '</a></dd></div>' +
@@ -507,12 +521,13 @@ function pageHistory() {
   const body = !D.sp ? '<p class="p">' + (D.err ? '暫時讀不到議長資料，請稍後再試。' : '載入中…') + '</p>' :
     (cur ? '<section class="histcur" aria-labelledby="h0">' + portrait(cur) + '<div class="tx"><span class="tag" style="background:var(--gold);color:#1D2230">現任</span>' +
       '<span class="pd" style="font-size:14px">第 ' + esc(cur.term) + ' 屆' + (cur.period ? '・' + esc(cur.period) : '') + '</span><h2 id="h0" class="serif">' + esc(cur.name) + '</h2>' +
-      (cur.seat ? '<span style="font-size:15px;color:var(--muted)">' + esc(cur.seat) + '</span>' : '') + (cur.bio ? '<p class="p" style="font-size:16px">' + esc(cur.bio) + '</p>' : '') +
+      (cur.seat ? '<span style="font-size:15px;color:var(--muted)">' + esc(cur.seat) + '</span>' : '') + (cur.bio ? '<div class="bio">' + esc(cur.bio) + '</div>' : '') +
       '<a class="more" href="mp.html#' + encodeURIComponent(cur.name) + '">議員個人頁 ›</a></div></section>' : '') +
-    (cards.length ? '<section aria-labelledby="h1x"><h2 id="h1x" class="h2 serif" style="margin-bottom:14px">歷任議長</h2><div class="hcards">' + cards.map((h) => '<article class="hcard"><div class="pp">' + PERSON_SVG + imgTag(h.photo) +
-      '<span class="tm">第 ' + esc(h.term) + ' 屆</span></div><div class="bd">' + (h.period ? '<span class="pd">' + esc(h.period) + '</span>' : '') + '<h3 class="serif">' + esc(h.name) + '</h3>' +
-      (h.seat ? '<span style="font-size:13px;color:var(--muted)">' + esc(h.seat) + '</span>' : '') + (h.bio ? '<p style="margin:4px 0 0;font-size:14px;line-height:1.65;color:var(--text2)">' + esc(h.bio) + '</p>' : '') +
-      (h.inRoster ? '<a class="more" style="font-size:14px;min-height:36px;margin-top:auto" href="mp.html#' + encodeURIComponent(h.name) + '">議員個人頁 ›</a>' : '') + '</div></article>').join('') + '</div></section>' : '') +
+    (cards.length ? '<section aria-labelledby="h1x"><h2 id="h1x" class="h2 serif" style="margin-bottom:6px">歷任議長</h2>' + cards.map((h) => '<article class="hrow">' +
+      '<div class="pp">' + PERSON_SVG + imgTag(h.photo) + '</div><div class="bd"><span class="pd">第 ' + esc(h.term) + ' 屆' + (h.period ? '・' + esc(h.period) : '') + '</span>' +
+      '<h3 class="serif">' + esc(h.name) + '</h3>' + (h.seat ? '<span class="st">' + esc(h.seat) + '</span>' : '') +
+      (h.bio ? '<div class="bio">' + esc(h.bio) + '</div>' : '') +
+      (h.inRoster ? '<a class="more" style="font-size:14px;min-height:36px" href="mp.html#' + encodeURIComponent(h.name) + '">議員個人頁 ›</a>' : '') + '</div></article>').join('') + '</section>' : '') +
     (table.length ? '<section aria-labelledby="h2x"><h2 id="h2x" class="h2 serif">' + (cards.length ? '更早的議長' : '歷任議長') + '</h2><div style="overflow-x:auto"><table class="htbl"><thead><tr><th scope="col">屆次</th><th scope="col">議長</th><th scope="col">選區</th><th scope="col">任期</th></tr></thead><tbody>' +
       table.map((h) => '<tr><td style="font-weight:700">第 ' + esc(h.term) + ' 屆</td><td class="serif" style="font-size:17px;font-weight:700">' + (h.inRoster ? '<a href="mp.html#' + encodeURIComponent(h.name) + '" style="color:var(--ink)">' + esc(h.name) + '</a>' : esc(h.name)) + '</td><td style="color:var(--text2)">' + esc(h.seat) + '</td><td style="color:var(--text2)">' + esc(h.period) + '</td></tr>').join('') +
       '</tbody></table></div></section>' : '') +

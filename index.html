@@ -471,7 +471,9 @@ a.primary{display:inline-flex;align-items:center;text-decoration:none;margin-top
 .spprev{display:flex;gap:14px;padding:16px;border-radius:4px;background:var(--paper)}
 .spprev b{font-size:18px}.spprev p{margin:4px 0 0;font-size:14px;line-height:1.7;color:var(--text2);white-space:pre-line}
 .spbio td{vertical-align:top}
-.spbio textarea.in{min-height:64px;padding:6px 8px;line-height:1.6;resize:vertical}
+.spbio textarea.in{min-height:140px;padding:8px 10px;line-height:1.7;resize:vertical}
+.spbph{position:relative;width:80px;aspect-ratio:4/5;border-radius:4px;overflow:hidden;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.spbph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @media (max-width:820px){.sptr{grid-template-columns:1fr}}
 .cfgbar{position:sticky;bottom:0;z-index:2;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;padding:10px 0;background:var(--paper);border-top:1px solid var(--line)}
 .cfgbar .sp{flex:1}
@@ -4155,7 +4157,7 @@ function spTake(d, kinds) {
   const pick = {
     schedule: () => (d.schedule || []).map((x) => ({ id: x.id, date: x.date, time: x.time, title: x.title, place: x.place, pub: x.pub !== false })),
     trad: () => (d.traditions || []).map((x) => ({ id: x.id, title: x.title, desc: x.desc, icon: x.icon, photo: x.photo, link: x.link })),
-    bio: () => (d.bios || []).map((x) => ({ term: x.term, rosterName: x.rosterName, rosterSeat: x.rosterSeat, name: x.name, seat: x.seat, period: x.period, defPeriod: x.defPeriod, bio: x.bio }))
+    bio: () => (d.bios || []).map((x) => ({ term: x.term, rosterName: x.rosterName, rosterSeat: x.rosterSeat, photo: x.photo || '', upPhoto: x.upPhoto || '', name: x.name, seat: x.seat, period: x.period, defPeriod: x.defPeriod, bio: x.bio }))
   };
   (kinds || Object.keys(pick)).forEach((k) => { SPE.work[k] = pick[k](); SPE.orig[k] = JSON.stringify(SPE.work[k]); });
 }
@@ -4303,19 +4305,36 @@ function spFormSync() {
 /* ---------- 歷任議長簡介 ---------- */
 function spBioHtml() {
   const rows = SPE.work.bio;
-  return '<div class="spnote">議員名單裡職位是「議長」的人會自動列出，照片與選區從議員名單抓；這裡填任期（留空用預設）與簡介。議員名單沒有的舊屆議長，按「＋ 補登更早的議長」填姓名與選區。</div>' +
+  return '<div class="spnote">議員名單裡職位是「議長」的人會自動列出，選區從議員名單抓。照片可以另外上傳（直式 4:5，會取代議員名單照片）；介紹會完整顯示在「歷任議長」頁，可以寫好幾段，空一行就是新段落。議員名單沒有的舊屆議長，按「＋ 補登更早的議長」。</div>' +
     '<div class="sphead"><h2>歷任議長簡介</h2><button type="button" class="secbtn" id="spAddBio" style="font-weight:700">＋ 補登更早的議長</button></div>' +
-    '<div class="cfgwrap"><table class="cfgtbl cfged spbio" style="min-width:860px"><thead><tr><th style="width:84px">屆次</th><th style="width:130px">議長</th><th style="width:150px">選區</th><th style="width:190px">任期</th><th>簡介</th></tr></thead><tbody>' +
+    '<div class="cfgwrap"><table class="cfgtbl cfged spbio" style="min-width:980px"><thead><tr><th style="width:110px">照片</th><th style="width:84px">屆次</th><th style="width:130px">議長</th><th style="width:150px">選區</th><th style="width:180px">任期</th><th>介紹</th></tr></thead><tbody>' +
     rows.map((r, i) => {
       const nameCell = r.rosterName ? '<b>' + esc(r.rosterName) + '</b><small class="me">議員名單</small>' : '<input class="in" data-bio="' + i + '" data-f="name" value="' + esc(r.name) + '" maxlength="20" aria-label="第 ' + esc(r.term) + ' 屆議長姓名" placeholder="姓名">';
       const seatCell = r.rosterName ? esc(r.rosterSeat) : '<input class="in" data-bio="' + i + '" data-f="seat" value="' + esc(r.seat) + '" maxlength="20" aria-label="選區" placeholder="例如：法律學院">';
       const termCell = r.isNew ? '<input class="in" data-bio="' + i + '" data-f="term" value="' + esc(r.term) + '" inputmode="numeric" maxlength="3" aria-label="屆次" placeholder="屆次">' : '第 ' + esc(r.term) + ' 屆';
-      return '<tr' + (r.isNew ? ' class="new"' : '') + '><td>' + termCell + '</td><td>' + nameCell + '</td><td>' + seatCell + '</td>' +
+      const ph = r.upPhoto || r.photo;
+      const photoCell = '<div class="spbph">' + (ph ? spImg(ph) : '') + '</div><label class="secbtn" style="min-height:32px;padding:0 8px;font-size:13px;margin-top:6px;cursor:pointer">' + (r.upPhoto ? '換照片' : '上傳') + '<input type="file" accept="image/*" data-biophoto="' + i + '" hidden></label>' +
+        (r.upPhoto ? '<button type="button" class="secbtn" data-biophotodel="' + i + '" style="min-height:32px;padding:0 8px;font-size:13px;margin-top:4px">拿掉</button>' : '') + '<small class="me" id="spBioPh' + i + '">' + (r.upPhoto ? '自己上傳' : r.photo ? '議員名單' : '') + '</small>';
+      return '<tr' + (r.isNew ? ' class="new"' : '') + '><td>' + photoCell + '</td><td>' + termCell + '</td><td>' + nameCell + '</td><td>' + seatCell + '</td>' +
         '<td><input class="in" data-bio="' + i + '" data-f="period" value="' + esc(r.period) + '" maxlength="40" aria-label="任期" placeholder="' + esc(r.defPeriod || '例如：2019/7/1－2020/6/30') + '"></td>' +
-        '<td><textarea class="in" data-bio="' + i + '" data-f="bio" maxlength="600" aria-label="簡介" placeholder="兩三句話即可">' + esc(r.bio) + '</textarea></td></tr>';
+        '<td><textarea class="in" data-bio="' + i + '" data-f="bio" maxlength="' + ((SPE.data && SPE.data.bioMax) || 1500) + '" rows="6" aria-label="介紹" placeholder="任內做了什麼、主持過的重要會議、個人經歷……可以寫好幾段">' + esc(r.bio) + '</textarea><small class="me">' + [...(r.bio || '')].length + ' / ' + ((SPE.data && SPE.data.bioMax) || 1500) + ' 字</small></td></tr>';
     }).join('') + '</tbody></table></div>';
 }
 
+
+document.addEventListener('change', async (e) => {
+  const el = e.target; if (!el.dataset || el.dataset.biophoto == null || !el.files || !el.files[0]) return;
+  const i = +el.dataset.biophoto, note = $('spBioPh' + i); if (note) note.textContent = '上傳中…';
+  try {
+    const data = await spJpeg45(el.files[0]);
+    const out = await postForm({ type: 'spPhoto', dir: 'photos/speaker/history', data: data.split(',')[1] });
+    SPE.work.bio[i].upPhoto = out.photo; spRender(); $('spMsg').textContent = '照片已上傳，按「儲存」才會出現在議長頁。';
+  } catch (err) { if (note) note.textContent = err.message; else $('spMsg').textContent = err.message; }
+});
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-biophotodel]'); if (!b) return;
+  SPE.work.bio[+b.dataset.biophotodel].upPhoto = ''; spRender();
+});
 /* ---------- 事件 ---------- */
 document.addEventListener('click', async (e) => {
   if (views.spedit.hidden) return;
@@ -4335,7 +4354,7 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('input', (e) => {
   const el = e.target;
   if (el.dataset.sch != null) { const r = SPE.work.schedule[+el.dataset.sch]; if (r) r[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value; spBar(); return; }
-  if (el.dataset.bio != null) { const r = SPE.work.bio[+el.dataset.bio]; if (r) r[el.dataset.f] = el.value; spBar(); return; }
+  if (el.dataset.bio != null) { const r = SPE.work.bio[+el.dataset.bio]; if (r) r[el.dataset.f] = el.value; if (el.dataset.f === 'bio' && el.nextElementSibling) el.nextElementSibling.textContent = [...el.value].length + ' / ' + ((SPE.data && SPE.data.bioMax) || 1500) + ' 字'; spBar(); return; }
   if (el.id === 'spTD') { const n = [...el.value].length; $('spTDn').textContent = n + ' / ' + SP_DESC_HINT; $('spTDn').style.color = n > SP_DESC_HINT ? 'var(--orange)' : ''; $('spTDn').style.fontWeight = n > SP_DESC_HINT ? '700' : ''; }
 });
 document.addEventListener('change', async (e) => {
@@ -4372,7 +4391,7 @@ $('spSave').addEventListener('click', async () => {
   const done = [];
   try {
     for (const k of kinds) {
-      const items = k === 'bio' ? SPE.work.bio.map((r) => ({ term: String(r.term).trim(), name: r.rosterName ? '' : r.name, seat: r.rosterName ? '' : r.seat, period: r.period, bio: r.bio }))
+      const items = k === 'bio' ? SPE.work.bio.map((r) => ({ term: String(r.term).trim(), name: r.rosterName ? '' : r.name, seat: r.rosterName ? '' : r.seat, period: r.period, bio: r.bio, photo: r.upPhoto || '' }))
         : SPE.work[k];
       const out = await postForm({ type: 'spSave', kind: k, items: items });
       spTake(out, [k]); done.push(SP_KINDS[k]);
