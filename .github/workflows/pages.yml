@@ -1,0 +1,60 @@
+# 議會服務：部署網站，並自動產生「每案一頁」的議案靜態頁
+# 什麼時候會跑：
+#   1. 有人上傳／修改 repo 裡的檔案（包含會內系統上傳議員照片）
+#   2. 每小時自動跑一次（把試算表裡最新的議案進度更新到靜態頁）
+#   3. 在 GitHub 的 Actions 頁面手動按「Run workflow」
+#   4. 議會服務後端通知「議案有更新」（bills-updated，可選，見說明文件）
+name: 部署議會服務
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [bills-updated]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一時間只部署一次；前一次還沒跑完時，新的會排隊（只保留最新的一個）
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # 保存上一次成功讀到的議案資料：議會服務暫時連不上時，議案頁不會消失
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: bills-${{ github.run_id }}
+          restore-keys: bills-
+
+      - name: 產生議案靜態頁
+        run: node tools/build-static.mjs
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
