@@ -197,7 +197,28 @@ a.cvrow:hover{background:var(--paper)}
 .cvtbl{width:100%;min-width:520px;border-collapse:collapse;font-size:16px}
 .cvtbl th{text-align:left;padding:12px 8px;font-size:14px;color:var(--muted);border-bottom:3px double var(--ink)}
 .cvtbl td{padding:14px 8px;border-bottom:1px solid var(--line)}
-.vtag .vs{font-family:system-ui,sans-serif;font-weight:700}
+.vtag .vs,.sym{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700}
+/* 表決明細（mp.html#vote/編號） */
+.vores{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px 40px;align-items:end;padding:28px 0 24px;border-bottom:1px solid var(--line)}
+.vores .big{display:flex;flex-direction:column;gap:6px}
+.vores .big b{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:44px;line-height:1.1;color:var(--ink)}
+.vores .big span{font-size:16px;color:var(--text2)}
+.vonum{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
+.vonum div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:4px;background:var(--paper)}
+.vonum .k{font-size:14px;font-weight:700}
+.vonum .n{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:32px;font-weight:700;line-height:1.2;color:var(--ink)}
+.vonum .n small{font-family:inherit;font-size:15px;font-weight:400;color:var(--muted);margin-left:4px}
+.vobar{grid-column:1/-1;display:flex;height:14px;border-radius:3px;overflow:hidden;background:var(--grbg)}
+.vobar i{display:block;height:100%}
+.vogrp{padding:24px 0 8px;border-bottom:1px solid var(--line)}
+.vogrp h3{display:flex;align-items:baseline;gap:8px;margin:0 0 14px;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:22px}
+.vogrp h3 small{font-family:inherit;font-size:16px;font-weight:400;color:var(--muted)}
+.vonames{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 16px;margin:0;padding:0;list-style:none}
+.vonames li{display:flex;flex-direction:column;padding:8px 0}
+.vonames a,.vonames .nm{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:19px;font-weight:700;text-decoration:none;text-underline-offset:4px}
+.vonames a:hover{text-decoration:underline}
+.vonames .st{font-size:13px;color:var(--muted)}
+@media (max-width:700px){.vores{grid-template-columns:1fr}.vores .big b{font-size:36px}.vonum .n{font-size:26px}.vonames{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cvtbl .vtag{display:inline-flex;min-height:0;padding:3px 12px;font-family:inherit;font-size:14px}
 .cvnote{margin:0 0 16px;font-size:16px;line-height:1.7;color:var(--text2);max-width:44em}
 @media (max-width:700px){.cvvote{grid-template-columns:72px minmax(0,1fr)}.cvvote .r{grid-column:2}.vtag{min-height:52px;font-size:16px}}
@@ -237,6 +258,14 @@ a.cvrow:hover{background:var(--paper)}
   </div>
   <footer>
     <div>議員名單、選區、委員會與照片由學生議會秘書處維護。</div>
+    <div>資料有誤請洽學生議會秘書處：ntpuscs@gmail.com</div>
+  </footer>
+</div>
+
+<div class="wrap" id="viewVote" hidden>
+  <div id="voBody"></div>
+  <footer>
+    <div>表決結果來自學生議會表決系統。只有記名表決會公開每位議員的投票。</div>
     <div>資料有誤請洽學生議會秘書處：ntpuscs@gmail.com</div>
   </footer>
 </div>
@@ -311,7 +340,7 @@ function loadVotes() {
   D.votesLoading = true;
   getJSON('?type=votes').then((o) => { if (o && o.ok) D.votes = o; else D.votesErr = (o && o.error) || '暫時讀不到表決資料'; })
     .catch(() => { D.votesErr = '暫時讀不到表決資料'; })
-    .finally(() => { D.votesLoading = false; if (!$('viewCouncillor').hidden) renderCouncillor(); });
+    .finally(() => { D.votesLoading = false; if (!$('viewCouncillor').hidden) renderCouncillor(); if (!$('viewVote').hidden) renderVote(); });
 }
 function loadAtt() {
   if (D.att || D.attLoading || D.attErr) return;
@@ -473,9 +502,9 @@ function renderCouncillor() {
     else html += '<div class="cvlist">' + mv.map((x) => {
       const v = x.v;
       return '<div class="cvvote">' + vTag(x.c).replace('class="vtag"', 'class="vtag" aria-label="本人投票：' + esc(x.c) + '"') +
-        '<span style="display:flex;flex-direction:column;gap:6px;min-width:0">' + (v.billId ? '<a class="t" href="index.html#bills/' + encodeURIComponent(v.billId) + '">' + esc(v.title) + '</a>' : '<span class="t">' + esc(v.title) + '</span>') +
-        '<span class="m">' + esc([v.meeting, v.date].filter(Boolean).join('・')) + ' 表決' + (v.billId ? '・議案 ' + esc(v.billId.replace(/^NTPUSP-/i, '')) : '') + '</span></span>' +
-        '<span class="r" style="display:flex;flex-direction:column;gap:4px"><span>表決結果：<b>' + esc(v.result) + '</b></span><span>' + esc(tally(v)) + '</span></span></div>';
+        '<span style="display:flex;flex-direction:column;gap:6px;min-width:0">' + '<a class="t" href="#vote/' + encodeURIComponent(v.id) + '">' + esc(v.title) + '</a>' +
+        '<span class="m">' + esc([v.meeting, v.date].filter(Boolean).join('・')) + ' 表決' + (v.billId ? '・<a href="index.html#bills/' + encodeURIComponent(v.billId) + '" style="color:inherit">議案 ' + esc(v.billId.replace(/^NTPUSP-/i, '')) + '</a>' : '') + '</span></span>' +
+        '<span class="r" style="display:flex;flex-direction:column;gap:4px"><span>表決結果：<b>' + esc(v.result) + '</b></span><span>' + esc(tally(v)) + '</span><a href="#vote/' + encodeURIComponent(v.id) + '" style="font-weight:700;margin-top:2px;color:var(--accent)">看表決明細 ›</a></span></div>';
     }).join('') + '</div>';
     html += '</section>';
   } else if (tab === 'attend') {
@@ -511,13 +540,53 @@ document.addEventListener('click', (e) => {
   const tb = document.querySelector('#cvBody [role=tab][aria-selected="true"]'); if (tb) tb.focus();
 });
 
-/* ---------- 網址：mp.html → 名冊；mp.html#姓名 → 個人頁 ---------- */
+/* ---------- 表決明細：結果、票數比例，以及記名表決每個選項有哪些議員（未投票、未出席不列） ---------- */
+const VO = { from: '' };
+function renderVote() {
+  const box = $('voBody'), id = VO.id;
+  loadVotes();
+  if (!D.votes) { box.innerHTML = '<div class="empty" style="margin-top:32px">' + (D.votesErr ? esc(D.votesErr) + '，請稍後再試。' : '載入表決資料中…') + '</div>'; return; }
+  const all = D.votes.votes || [], i = all.findIndex((v) => v.id === id), v = all[i];
+  if (!v) { document.title = '找不到這次表決｜國立臺北大學三峽校區學生議會'; box.innerHTML = '<div class="empty" style="margin-top:32px">找不到這次表決，可能已經更新。<br><a href="' + (VO.from ? '#' + encodeURIComponent(VO.from) : '#') + '">' + (VO.from ? '回到' + esc(VO.from) + '的個人頁' : '看所有學生議員') + '</a></div>'; return; }
+  document.title = v.title + '｜表決明細｜國立臺北大學三峽校區學生議會';
+  const hr = v.kind === '人事案', opts = hr ? [['同意', 'yes'], ['不同意', 'no']] : [['贊成', 'yes'], ['反對', 'no'], ['棄權', 'abs']];
+  const num = (x) => { const n = parseInt(x, 10); return isNaN(n) ? 0 : n; };
+  const cnt = opts.map((o) => num(v[o[1]])), sum = cnt.reduce((a, b) => a + b, 0);
+  // 記名明細：把「每位議員投了什麼」反過來整理成「每個選項有哪些議員」
+  const by = {}; opts.forEach((o) => { by[o[0]] = []; });
+  if (v.named) Object.keys(D.votes.detail || {}).forEach((nm) => (D.votes.detail[nm] || []).forEach((x) => { if (x[0] === i && by[x[1]]) by[x[1]].push(nm); }));
+  const roster = (D.people && D.people.terms && (D.people.terms[v.term] || D.people.terms[clCurTerm()])) || [];
+  const seatOf = (nm) => { const p = roster.find((r) => pName(r.name) === pName(nm)); return p ? p.seat || '' : ''; };
+  const known = (nm) => !!(D.people && cvEntries(nm).length);
+  const col = (k) => k === 'yes' ? 'var(--vyes)' : k === 'no' ? 'var(--vno)' : 'var(--grfg)';
+  const barCol = (k) => k === 'yes' ? 'var(--vyes)' : k === 'no' ? 'var(--vno)' : 'var(--gray2)';
+  const back = VO.from && known(VO.from) ? ' › <a href="#' + encodeURIComponent(VO.from) + '">' + esc(VO.from) + '</a>' : '';
+  let html = '<section class="clband cvband"><nav class="crumb" aria-label="導覽路徑"><a href="#">學生議員</a>' + back + ' › 表決明細</nav>' +
+    '<div class="clb-l"><span class="clb-k">' + esc([v.meeting, v.date].filter(Boolean).join('・')) + ' 表決</span><h1 style="font-size:clamp(28px,4vw,40px);line-height:1.3">' + esc(v.title) + '</h1>' +
+    '<div class="tags"><span>' + (v.named ? '記名表決' : '不記名表決') + '</span>' + (v.kind ? '<span>' + esc(v.kind) + '</span>' : '') +
+    (v.billId ? '<a href="index.html#bills/' + encodeURIComponent(v.billId) + '" style="color:inherit;text-decoration:none">議案 ' + esc(v.billId.replace(/^NTPUSP-/i, '')) + ' ›</a>' : '') + '</div></div></section>';
+  html += '<section class="vores" aria-label="表決結果"><div class="big"><span>表決結果</span><b>' + esc(v.result || '—') + '</b>' +
+    (v.rule ? '<span>表決方式：' + esc(v.rule) + '</span>' : '') + '</div>' +
+    '<div class="vonum" style="--n:' + opts.length + '">' + opts.map((o, n) => '<div><span class="k" style="color:' + col(o[1]) + '">' + VOTE_LOOK[o[0]][2] + ' ' + o[0] + '</span><span class="n">' + cnt[n] + '<small>票</small></span></div>').join('') + '</div>' +
+    '<div class="vobar" role="img" aria-label="' + esc(opts.map((o, n) => o[0] + ' ' + cnt[n] + ' 票').join('、')) + '">' + (sum ? opts.map((o, n) => cnt[n] ? '<i style="width:' + (cnt[n] / sum * 100).toFixed(2) + '%;background:' + barCol(o[1]) + '"></i>' : '').join('') : '') + '</div></section>';
+  if (!v.named) html += '<div class="empty">這是不記名表決，只公開總票數與結果，不公開個人投票。</div>';
+  else html += '<section aria-label="表決明細">' + opts.map((o) => {
+    const names = by[o[0]].slice().sort((a, b) => seatOf(a).localeCompare(seatOf(b), 'zh-Hant') || a.localeCompare(b, 'zh-Hant'));
+    return '<div class="vogrp"><h3 style="color:' + col(o[1]) + '"><span class="sym" aria-hidden="true">' + VOTE_LOOK[o[0]][2] + '</span>' + o[0] + '<small>' + names.length + ' 人</small></h3>' +
+      (names.length ? '<ul class="vonames">' + names.map((nm) => '<li>' + (known(nm) ? '<a href="#' + encodeURIComponent(nm) + '" style="color:' + col(o[1]) + '">' + esc(nm) + '</a>' : '<span class="nm" style="color:' + col(o[1]) + '">' + esc(nm) + '</span>') +
+        (seatOf(nm) ? '<span class="st">' + esc(seatOf(nm)) + '</span>' : '') + '</li>').join('') + '</ul>' : '<p style="margin:0 0 16px;color:var(--muted)">沒有議員投' + o[0] + '。</p>') + '</div>';
+  }).join('') + '</section>';
+  box.innerHTML = html;
+}
+
+/* ---------- 網址：mp.html → 名冊；mp.html#姓名 → 個人頁；mp.html#vote/編號 → 表決明細 ---------- */
 function route() {
   let h = location.hash.replace(/^#\/?/, '');
   try { h = decodeURIComponent(h); } catch (e) {}
-  const prof = !!h;
-  $('viewCouncillors').hidden = prof; $('viewCouncillor').hidden = !prof;
-  if (prof) { if (CV.name !== h) CV.tab = 'overview'; CV.name = h; renderCouncillor(); }
+  const vote = /^vote\//.test(h), prof = !!h && !vote;
+  $('viewCouncillors').hidden = !!h; $('viewCouncillor').hidden = !prof; $('viewVote').hidden = !vote;
+  if (vote) { VO.id = h.slice(5); if (CV.name) VO.from = CV.name; renderVote(); }
+  else if (prof) { if (CV.name !== h) CV.tab = 'overview'; CV.name = h; renderCouncillor(); }
   else renderCouncillors();
 }
 let lastHash = location.hash;
