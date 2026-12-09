@@ -358,6 +358,7 @@ function loadAll() {
 }
 const speaker = () => (D.sp && D.sp.speaker) || null;
 const term = () => String((D.sp && D.sp.term) || '');
+const pastHist = () => ((D.sp && D.sp.history) || []).filter((h) => !h.cur && String(h.term) !== String(term()));
 const curHist = () => ((D.sp && D.sp.history) || []).find((h) => h.cur) || null;
 const since = () => { const h = curHist(); return h && h.period ? h.period : (Number(term()) ? (Number(term()) + 1999) + '/7/1 起' : ''); };
 /** 議長主持的會議（常會、臨時會）與公開行程，合成「最新消息」；next：今天以後最近的一場會議 */
@@ -419,7 +420,7 @@ function homeDesk() {
     '<section aria-labelledby="role"><h2 id="role" class="h2 serif">議長的角色與歷史</h2><div class="promos">' +
     '<a class="promo" href="#duties"><span class="top" style="background:var(--navy)"><b class="serif" style="font-weight:900;font-size:40px;letter-spacing:.2em;color:var(--gold)">壹貳參</b></span><span class="bd"><b class="serif">議長的職權</b><span>主持會議、對外代表、責成秘書處，以及議場上的六項權力。</span></span></a>' +
     '<a class="promo" href="#tradition"><span class="top" style="background:var(--goldbg)">' + icon('建築', 64) + '</span><span class="bd"><b class="serif">議長制度與傳統</b><span>議長制度的由來、在臺北大學的角色與議會的傳統。</span></span></a>' +
-    '<a class="promo" href="#history"><span class="top" style="background:var(--paper)">' + ((D.sp && D.sp.history) || []).slice(0, 3).map((h) => mini(h.photo, h.cur)).join('') + (!(D.sp && D.sp.history && D.sp.history.length) ? icon('獎盃', 64) : '') + '</span><span class="bd"><b class="serif">歷任議長</b><span>各屆議長的照片、任期與簡介。</span></span></a>' +
+    '<a class="promo" href="#history"><span class="top" style="background:var(--paper)">' + pastHist().slice(0, 3).map((h) => mini(h.photo, !!h.photo)).join('') + (!pastHist().length ? icon('獎盃', 64) : '') + '</span><span class="bd"><b class="serif">歷任議長</b><span>各屆議長的照片、任期與簡介。</span></span></a>' +
     '</div></section></main>' +
     '<aside class="side">' +
     (sp ? '<section aria-labelledby="cur"><h2 id="cur" class="serif">現任議長</h2><div class="curbox">' + mini(sp.photo, true) +
@@ -450,7 +451,7 @@ function homeMobile() {
   return head + '<div class="mbody" role="tabpanel">' + mPanel() + '</div>';
 }
 function mPanel() {
-  const nd = newsData(), hist = (D.sp && D.sp.history) || [];
+  const nd = newsData(), hist = pastHist();
   if (SP.mtab === 'news') {
     return '<h2 class="ksec serif">最新消息</h2>' + (nd.next ? featCard(nd.next) : '') +
       (nd.items.length ? '<ul class="news">' + nd.items.slice(0, SP.allNews ? 999 : 10).map(newsLi).join('') + '</ul>' : '<p class="none">' + (D.meets === null ? '載入中…' : '目前沒有消息。') + '</p>') +
@@ -516,7 +517,7 @@ function pageTradition() {
     '<a class="more" href="#history">看歷任議長 ›</a>');
 }
 function pageHistory() {
-  const hist = (D.sp && D.sp.history) || [];
+  const hist = pastHist();
   const cards = hist.filter((h) => h.photo || h.bio), table = hist.filter((h) => !(h.photo || h.bio));
   const body = !D.sp ? '<p class="p">' + (D.err ? '暫時讀不到議長資料，請稍後再試。' : '載入中…') + '</p>' :
     (cards.length ? '<section aria-labelledby="h1x"><h2 id="h1x" class="h2 serif" style="margin-bottom:6px">歷任議長</h2>' + cards.map((h) => '<article class="hrow">' +
@@ -529,7 +530,7 @@ function pageHistory() {
       '</tbody></table></div></section>' : '') +
     (!hist.length ? '<p class="p">歷任議長資料整理中。</p>' : '') +
     '<p style="margin:0;font-size:15px;color:var(--muted)">資料有缺漏或錯誤，請寄信到議會秘書處 <a href="mailto:' + SEC_MAIL + '" style="color:var(--accent)">' + SEC_MAIL + '</a>。</p>';
-  return subpage('history', '歷任議長', '學生議會歷任議長，依屆次由新到舊。照片、任期與簡介由議會秘書處維護。', body);
+  return subpage('history', '歷任議長', '學生議會歷任議長，依屆次由新到舊；現任議長請見議長首頁。照片、任期與簡介由議會秘書處維護。', body);
 }
 
 /* ---------- 切換頁面 ---------- */
