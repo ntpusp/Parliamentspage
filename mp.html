@@ -138,6 +138,7 @@ html[data-theme="dark"] .cllead .sp{background:#232A3A}
 .cllead .k{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;font-size:13px;font-weight:700;letter-spacing:.12em}
 .cllead .sp .k{color:#D9BE8C}.cllead .dp .k{color:var(--infofg)}
 .cllead .k em{font-style:normal;font-family:'Noto Serif TC',Georgia,serif;letter-spacing:.04em;color:#F7F4EC}
+.cllead .dp .k em{color:var(--ink)}
 .cllead .nm{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:24px;font-weight:700;letter-spacing:.06em}
 .cllead .st{font-size:14px;opacity:.85}
 .cllead .go{flex:0 0 auto;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:4px;font-size:14px;font-weight:700}
@@ -359,7 +360,7 @@ function renderCouncillors() {
   $('clLead').className = lead.length ? 'cllead' : '';
   $('clLead').innerHTML = lead.map((p) => p.role === '議長'
     ? '<a class="sp" href="' + (isCur ? 'speaker.html' : 'speaker.html#history') + '">' + clPhoto(p) + '<span class="tx"><span class="k">' + (isCur ? '' : '第 ' + esc(CL.term) + ' 屆') + '議長<em>The Speaker</em></span><span class="nm">' + esc(p.name) + '</span><span class="st">' + esc(p.seat || '') + '</span></span><span class="go">' + (isCur ? '議長頁' : '歷任議長') + ' ›</span></a>'
-    : '<a class="dp" href="#' + encodeURIComponent(p.name) + '">' + clPhoto(p) + '<span class="tx"><span class="k">' + (isCur ? '' : '第 ' + esc(CL.term) + ' 屆') + esc(p.role) + '</span><span class="nm">' + esc(p.name) + '</span><span class="st">' + esc(p.seat || '') + '</span></span><span class="go">個人頁 ›</span></a>').join('');
+    : '<a class="dp" href="#' + encodeURIComponent(p.name) + '">' + clPhoto(p) + '<span class="tx"><span class="k">' + (isCur ? '' : '第 ' + esc(CL.term) + ' 屆') + esc(p.role) + (p.role === '副議長' ? '<em>Deputy Speaker</em>' : '') + '</span><span class="nm">' + esc(p.name) + '</span><span class="st">' + esc(p.seat || '') + '</span></span><span class="go">個人頁 ›</span></a>').join('');
   const rest = lead.length ? list.filter((p) => lead.indexOf(p) === -1) : list;
   $('clList').innerHTML = list.length ? rest.map((p) => '<a class="clcard" href="#' + encodeURIComponent(p.name) + '">' + clPhoto(p) +
     '<span class="tx"><span class="nm">' + esc(p.name) + '</span><span class="st">' + esc(p.seat || '') + '</span>' +
