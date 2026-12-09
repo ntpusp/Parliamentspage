@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>找不到這個頁面｜國立臺北大學三峽校區學生議會</title>
+<meta name="robots" content="noindex">
+<script>
+/* 議案靜態頁（b/議案編號.html）還沒產生時（新議案剛建立，最多等一小時），直接轉到議會服務的議案頁 */
+(function () {
+  var m = location.pathname.match(/^(.*\/)b\/([^\/]+?)(?:\.html)?$/);
+  if (m) location.replace(m[1] + '#bills/' + encodeURIComponent(decodeURIComponent(m[2])));
+})();
+</script>
+<style>
+body{margin:0;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;color:#1D2230;background:#fff;line-height:1.7}
+@media (prefers-color-scheme:dark){body{color:#E6E8EE;background:#13161D}a{color:#8AB4F8}}
+main{max-width:640px;margin:0 auto;padding:80px 24px}
+h1{font-size:28px;margin:0 0 12px}
+a{color:#1F4E9A}
+</style>
+</head>
+<body>
+<main>
+<h1>找不到這個頁面</h1>
+<p>網址可能打錯了，或這個頁面已經搬家。</p>
+<p><a href="/Parliamentspage/">回到議會服務首頁</a></p>
+</main>
+</body>
+</html>

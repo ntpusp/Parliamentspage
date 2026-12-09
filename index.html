@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>國立臺北大學三峽校區學生議會</title>
+<meta name="description" content="國立臺北大學三峽校區學生議會「議會服務」：查詢議案與審查進度、學生議員、委員會、會議期程與直播，並可線上陳情、請願。">
+<link rel="canonical" href="https://ntpusp.github.io/Parliamentspage/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="國立臺北大學三峽校區學生議會">
+<meta property="og:title" content="議會服務｜國立臺北大學三峽校區學生議會">
+<meta property="og:description" content="查詢議案與審查進度、學生議員、委員會、會議期程與直播，並可線上陳情、請願。">
+<meta property="og:url" content="https://ntpusp.github.io/Parliamentspage/">
+<meta property="og:image" content="https://ntpusp.github.io/Parliamentspage/icon-512.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1D2230">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -2243,7 +2251,9 @@ document.addEventListener('click', (e) => {
 });
 
 /* ====== 分享議案：連結格式 …/#bills/NTPUSP-27-001 ====== */
-const billLink = (id) => location.origin + location.pathname + '#bills/' + encodeURIComponent(id);
+// 分享／複製連結用「每案一頁」的靜態頁（b/議案編號.html）：貼到 IG、LINE 會有預覽，Google 也搜得到。
+// 新議案的靜態頁最多晚一小時產生；在那之前點連結，404.html 會自動轉回這裡的議案頁。
+const billLink = (id) => location.origin + location.pathname.replace(/[^/]*$/, '') + 'b/' + String(id).normalize('NFKC').trim().replace(/[^A-Za-z0-9_-]+/g, '_') + '.html';
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; }
   catch (e) {
