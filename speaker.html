@@ -458,8 +458,8 @@ function mPanel() {
   }
   if (SP.mtab === 'history') {
     return '<div style="display:flex;align-items:baseline;justify-content:space-between"><h2 class="ksec serif">歷任議長</h2><span style="font-size:13px;color:var(--muted)">由新到舊</span></div>' +
-      (hist.length ? '<div style="border-top:1px solid var(--line)">' + hist.slice(0, 8).map((h) => '<div class="mrow">' + mini(h.photo, h.cur) +
-        '<span class="tx"><span class="pd">第 ' + esc(h.term) + ' 屆' + (h.period ? '・' + esc(h.period) : '') + (h.cur ? '・現任' : '') + '</span><span class="nm serif">' + esc(h.name) + '</span>' +
+      (hist.length ? '<div style="border-top:1px solid var(--line)">' + hist.slice(0, 8).map((h) => '<div class="mrow">' + mini(h.photo, !!h.photo) +
+        '<span class="tx"><span class="pd">第 ' + esc(h.term) + ' 屆' + (h.period ? '・' + esc(h.period) : '') + '</span><span class="nm serif">' + esc(h.name) + '</span>' +
         (h.seat ? '<span style="font-size:13px;color:var(--muted)">' + esc(h.seat) + '</span>' : '') + (h.bio ? '<span style="font-size:14px;line-height:1.6;color:var(--text2)">' + esc(short(h.bio, 48)) + '</span>' : '') + '</span></div>').join('') + '</div>'
         : '<p class="none">' + (D.sp ? '歷任議長資料整理中。' : '載入中…') + '</p>') +
       '<a class="more" href="#history">看歷任議長的完整介紹 ›</a>';
@@ -517,13 +517,8 @@ function pageTradition() {
 }
 function pageHistory() {
   const hist = (D.sp && D.sp.history) || [];
-  const cur = hist.find((h) => h.cur), rest = hist.filter((h) => h !== cur);
-  const cards = rest.filter((h) => h.photo || h.bio), table = rest.filter((h) => !(h.photo || h.bio));
+  const cards = hist.filter((h) => h.photo || h.bio), table = hist.filter((h) => !(h.photo || h.bio));
   const body = !D.sp ? '<p class="p">' + (D.err ? '暫時讀不到議長資料，請稍後再試。' : '載入中…') + '</p>' :
-    (cur ? '<section class="histcur" aria-labelledby="h0">' + portrait(cur) + '<div class="tx"><span class="tag" style="background:var(--gold);color:#1D2230">現任</span>' +
-      '<span class="pd" style="font-size:14px">第 ' + esc(cur.term) + ' 屆' + (cur.period ? '・' + esc(cur.period) : '') + '</span><h2 id="h0" class="serif">' + esc(cur.name) + '</h2>' +
-      (cur.seat ? '<span style="font-size:15px;color:var(--muted)">' + esc(cur.seat) + '</span>' : '') + (cur.bio ? '<div class="bio">' + esc(cur.bio) + '</div>' : '') +
-      '<a class="more" href="mp.html#' + encodeURIComponent(cur.name) + '">議員個人頁 ›</a></div></section>' : '') +
     (cards.length ? '<section aria-labelledby="h1x"><h2 id="h1x" class="h2 serif" style="margin-bottom:6px">歷任議長</h2>' + cards.map((h) => '<article class="hrow">' +
       '<div class="pp">' + PERSON_SVG + imgTag(h.photo) + '</div><div class="bd"><span class="pd">第 ' + esc(h.term) + ' 屆' + (h.period ? '・' + esc(h.period) : '') + '</span>' +
       '<h3 class="serif">' + esc(h.name) + '</h3>' + (h.seat ? '<span class="st">' + esc(h.seat) + '</span>' : '') +
