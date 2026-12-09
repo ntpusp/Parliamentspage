@@ -6,10 +6,13 @@
 <title>找不到這個頁面｜國立臺北大學三峽校區學生議會</title>
 <meta name="robots" content="noindex">
 <script>
-/* 議案靜態頁（b/議案編號.html）還沒產生時（新議案剛建立，最多等一小時），直接轉到議會服務的議案頁 */
+/* 靜態頁還沒產生時（剛新增的議案、議員、法規，最多等一小時），直接轉到議會服務裡對應的頁面 */
 (function () {
-  var m = location.pathname.match(/^(.*\/)b\/([^\/]+?)(?:\.html)?$/);
-  if (m) location.replace(m[1] + '#bills/' + encodeURIComponent(decodeURIComponent(m[2])));
+  var m = location.pathname.match(/^(.*?\/)(b|mp|committees|Law)\/([^\/]+?)(?:\.html)?$/);
+  if (!m) return;
+  var base = m[1], id = decodeURIComponent(m[3]), q = encodeURIComponent(id);
+  var to = { b: '#bills/' + q, mp: 'mp.html#' + q, committees: 'committees.html#' + q, Law: 'Law/?law=' + q }[m[2]];
+  location.replace(base + to);
 })();
 </script>
 <style>
