@@ -878,7 +878,8 @@ function setSeo(law, desc) {
   let c = head.querySelector('link[rel="canonical"]');
   if (!c) { c = document.createElement('link'); c.rel = 'canonical'; head.appendChild(c); }
   if (m) m.content = law ? desc : setSeo.def;
-  c.href = law ? lawUrl(law.id) : baseUrl();
+  // 每部法規的正式網址是部署時產生的靜態頁（Law/法規編號.html），讓 Google 收錄條文全文
+  c.href = law ? baseUrl().replace(/[^/]*$/, '') + encodeURIComponent(law.id) + '.html' : baseUrl();
 }
 function footer() {
   return `<footer class="site-footer"><div class="wrap"><span>國立臺北大學學生自治會 三峽校區法規資料庫・條文以正式公布版本為準</span>${API_URL ? `<a href="${esc(API_URL)}?action=text" target="_blank" rel="noopener" style="color:var(--muted)">純文字版全文（供 AI 與程式讀取）</a>` : ''}</div></footer>`;
