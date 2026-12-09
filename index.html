@@ -463,6 +463,9 @@ a.primary{display:inline-flex;align-items:center;text-decoration:none;margin-top
 .spicons{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .spicons button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
 .spicons button[aria-pressed="true"]{border-color:var(--ink);background:var(--paper);font-weight:700}
+.spheroimg{position:relative;width:240px;aspect-ratio:4/5;border-radius:4px;overflow:hidden;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.spheroimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.spheroimg span{position:absolute;left:8px;bottom:8px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:3px;background:rgba(29,34,48,.8);color:#F7F4EC}
 .spphoto{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .spphoto .secbtn{white-space:nowrap;min-height:40px;font-size:14px}
 .spprev{display:flex;gap:14px;padding:16px;border-radius:4px;background:var(--paper)}
@@ -878,11 +881,12 @@ html[data-theme="dark"] .atrow.dirty{background:#3a2e17}
       <div class="topbtns"><a class="secbtn" href="speaker.html" target="_blank" rel="noopener">看議長頁 ↗</a><a class="secbtn" href="#member">返回會內系統</a></div>
     </div>
     <h1>議長頁資料</h1>
-    <p class="intro">這裡的內容會顯示在公開的<a href="speaker.html" target="_blank" rel="noopener">議長頁</a>。議會秘書處和現任議長都可以編輯，按「儲存」後約 1 分鐘內更新。</p>
+    <p class="intro">這裡的內容會顯示在公開的<a href="speaker.html" target="_blank" rel="noopener">議長頁</a>。議會秘書處和現任議長都可以編輯。議長照片上傳後立即生效；其他分頁按「儲存」後約 1 分鐘內更新。</p>
   </header>
   <section class="agenda" aria-label="議長頁資料">
     <div class="sptabs" role="tablist" aria-label="議長頁資料">
-      <button type="button" role="tab" data-sptab="schedule" aria-selected="true">公開行程</button>
+      <button type="button" role="tab" data-sptab="hero" aria-selected="true">議長照片</button>
+      <button type="button" role="tab" data-sptab="schedule" aria-selected="false">公開行程</button>
       <button type="button" role="tab" data-sptab="trad" aria-selected="false">議會傳統</button>
       <button type="button" role="tab" data-sptab="bio" aria-selected="false">歷任議長簡介</button>
     </div>
@@ -4132,7 +4136,7 @@ const spIcon = (n, s) => '<svg width="' + (s || 26) + '" height="' + (s || 26) +
 const spImg = (src) => src ? '<img src="' + esc(src) + '" alt="" loading="lazy" onerror="this.remove()">' : '';
 const SP_KINDS = { schedule: '公開行程', trad: '議會傳統', bio: '歷任議長簡介' };
 const SP_DESC_HINT = 150;
-const SPE = { tab: 'schedule', data: null, work: { schedule: [], trad: [], bio: [] }, orig: {}, form: null, meets: null, pub: null, pubLoading: null, busy: false };
+const SPE = { tab: 'hero', data: null, work: { schedule: [], trad: [], bio: [] }, orig: {}, form: null, meets: null, pub: null, pubLoading: null, busy: false };
 
 /* 會內系統首頁：「議長頁資料」卡片秘書處一定看得到；身分是學生議員的，名稱和本屆議長相同才顯示 */
 async function spCardCheck() {
@@ -4176,10 +4180,58 @@ function spBar() {
 function spRender() {
   document.querySelectorAll('[data-sptab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sptab === SPE.tab)));
   if (!SPE.data) return;
-  $('spBody').innerHTML = SPE.tab === 'trad' ? spTradHtml() : SPE.tab === 'bio' ? spBioHtml() : spSchedHtml();
+  $('spBody').innerHTML = SPE.tab === 'hero' ? spHeroHtml() : SPE.tab === 'trad' ? spTradHtml() : SPE.tab === 'bio' ? spBioHtml() : spSchedHtml();
   spBar();
 }
 
+
+/* ---------- 議長照片（議長頁最上面；上傳後立即生效） ---------- */
+function spHeroHtml() {
+  const sp = SPE.data.speaker;
+  if (!sp) return '<div class="spnote">議員名單裡還沒有本屆議長。請秘書處先到「議員名單」把議長的職位設成「議長」。</div>';
+  const src = sp.hero || sp.photo;
+  return '<div class="spnote">這張照片放在議長頁最上面的大圖。沒有上傳時，用議員名單的照片。換了議長以後，會自動改回新議長在議員名單的照片。</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;margin-top:18px">' +
+    '<div class="spheroimg">' + (src ? spImg(src) : '') + '<span>' + (sp.hero ? '目前：自己上傳的照片' : sp.photo ? '目前：議員名單照片' : '目前沒有照片') + '</span></div>' +
+    '<div style="flex:1 1 280px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:22px">' + esc(sp.name) + '（第 ' + esc(sp.term) + ' 屆議長）</h2>' +
+    '<p class="hint" style="font-size:15px;line-height:1.7">建議用直式照片（4:5，例如穿議長長袍的正式照）。系統會從中間裁成 4:5，壓成 JPG 再上傳。</p>' +
+    '<div class="btnrow"><label class="primary" style="margin-top:0;display:inline-flex;align-items:center;cursor:pointer">上傳照片<input type="file" id="spHeroFile" accept="image/*" hidden></label>' +
+    (sp.hero ? '<button type="button" class="secbtn" id="spHeroDel">改回議員名單照片</button>' : '') + '</div><p class="msg" id="spHeroMsg" role="status"></p></div></div>';
+}
+/* 照片從中間裁成 4:5、最大 1000×1250，壓成 JPG */
+function spJpeg45(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      let sw = img.width, sh = img.height;
+      if (sw / sh > 0.8) sw = sh * 0.8; else sh = sw / 0.8;
+      const sx = (img.width - sw) / 2, sy = (img.height - sh) / 2, k = Math.min(1, 1000 / sw), c = document.createElement('canvas');
+      c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      let q = 0.88, out = c.toDataURL('image/jpeg', q);
+      while (out.length * 0.75 > 780 * 1024 && q > 0.4) { q -= 0.12; out = c.toDataURL('image/jpeg', q); }
+      resolve(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('讀不到這張照片，請換一張（JPG 或 PNG）。')); };
+    img.src = url;
+  });
+}
+document.addEventListener('change', async (e) => {
+  if (e.target.id !== 'spHeroFile' || !e.target.files || !e.target.files[0]) return;
+  $('spHeroMsg').textContent = '上傳中…';
+  try {
+    const data = await spJpeg45(e.target.files[0]);
+    const out = await postForm({ type: 'spHero', data: data.split(',')[1] });
+    SPE.data.speaker = out.speaker; spRender(); $('spHeroMsg').textContent = '已上傳。網站約 1 分鐘後才看得到新照片。';
+  } catch (err) { $('spHeroMsg').textContent = err.message; }
+});
+document.addEventListener('click', async (e) => {
+  if (!e.target.closest || !e.target.closest('#spHeroDel')) return;
+  $('spHeroMsg').textContent = '處理中…';
+  try { const out = await postForm({ type: 'spHeroDel' }); SPE.data.speaker = out.speaker; spRender(); $('spHeroMsg').textContent = '已改回議員名單照片。'; }
+  catch (err) { $('spHeroMsg').textContent = err.message; }
+});
 /* ---------- 公開行程 ---------- */
 function spSchedHtml() {
   const rows = SPE.work.schedule;

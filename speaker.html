@@ -156,6 +156,8 @@ html[data-theme="dark"]{--goldtx:#D9BE8C;--goldbg:#33291A;--navy:#232A3A;--photo
 .side h2{margin:0 0 10px;padding-top:10px;border-top:3px solid var(--gold);font-size:20px}
 .curbox{display:flex;gap:14px;align-items:center}
 .mini{position:relative;flex:0 0 auto;width:72px;height:90px;border-radius:3px;overflow:hidden;background:linear-gradient(160deg,var(--photo1),var(--photo2));color:var(--onnavy2);display:flex;align-items:flex-end;justify-content:center;box-shadow:0 0 0 2px var(--gold)}
+.mini svg{width:82%;height:auto}
+.mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .promo .mini{width:52px;height:65px}
 .mini.pl{background:var(--paper);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
 .softbox{padding:20px;background:var(--paper);border-radius:4px}
@@ -354,7 +356,9 @@ function newsData() {
 }
 
 /* ---------- 共用片段 ---------- */
-const portrait = (sp) => '<div class="portrait"><div class="ph" role="img" aria-label="' + esc(sp ? sp.name + '議員肖像' : '議長肖像') + '">' + PERSON_SVG + imgTag(sp && sp.photo) + '</div></div>';
+const portrait = (sp, src) => '<div class="portrait"><div class="ph" role="img" aria-label="' + esc(sp ? sp.name + '議員肖像' : '議長肖像') + '">' + PERSON_SVG + imgTag(src != null ? src : sp && sp.photo) + '</div></div>';
+/** 議長頁最上面的議長照片：會內系統上傳的優先，沒有就用議員名單照片 */
+const heroSrc = () => (D.sp && D.sp.hero) || (speaker() && speaker().photo) || '';
 const mini = (photo, cur) => '<span class="mini' + (cur ? '' : ' pl') + '" aria-hidden="true">' + PERSON_SVG + imgTag(photo) + '</span>';
 const eyebrow = () => '<div class="eyebrow">' + (term() ? '第 ' + esc(term()) + ' 屆議長' : '議長') + '<span class="en">The Speaker</span></div>';
 function band(title, lead, crumbs) {
@@ -392,7 +396,7 @@ function homeDesk() {
   return band('學生議會議長') + '<div class="spwrap">' +
     '<section class="sphero" aria-label="議長介紹"><div class="pn">' + eyebrow() +
     '<p class="q serif">「現在開會」</p><p>議長由議員互選產生，主持學生議會的會議，維持議場秩序並點名議員發言；對外代表學生議會，並責成議會秘書處處理行政庶務。</p>' +
-    '<a class="btn-cream" href="#duties">認識議長的角色 ›</a></div><div class="pt">' + portrait(sp) + '</div></section>' +
+    '<a class="btn-cream" href="#duties">認識議長的角色 ›</a></div><div class="pt">' + portrait(sp, heroSrc()) + '</div></section>' +
     '<div class="splay"><main>' +
     '<section aria-labelledby="news"><h2 id="news" class="h2 serif">議長最新消息</h2>' + featCard(nd.next) +
     (nd.items.length ? '<ul class="news">' + list.map(newsLi).join('') + '</ul>' : (nd.next ? '' : '<p class="none">' + (D.meets === null ? '載入中…' : '目前沒有消息。') + '</p>')) +
@@ -426,7 +430,7 @@ function homeMobile() {
   const head = '<div class="back"><a href="mp.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>學生議員</a></div>' +
     '<section class="mhead"><div class="tx">' + eyebrow() + '<h1 class="serif">' + esc(sp ? sp.name : '議長') + '</h1>' +
     (sp ? '<p>' + esc(sp.seat) + '議員，' + esc(since().replace(' 起', '')) + ' 起擔任議長。</p><a class="btn-cream" href="mp.html#' + encodeURIComponent(sp.name) + '">議員個人頁 ›</a>' : '<p>' + (D.err ? '暫時讀不到議長資料。' : '載入中…') + '</p>') +
-    '</div>' + portrait(sp) + '</section>' +
+    '</div>' + portrait(sp, heroSrc()) + '</section>' +
     '<div class="mtabs" role="tablist" aria-label="議長">' + MTABS.map((t) => '<button type="button" role="tab" data-mtab="' + t[0] + '" aria-selected="' + (SP.mtab === t[0]) + '">' + t[1] + '</button>').join('') + '</div>';
   return head + '<div class="mbody" role="tabpanel">' + mPanel() + '</div>';
 }
