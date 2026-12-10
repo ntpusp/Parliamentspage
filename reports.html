@@ -430,7 +430,7 @@ const slashD = (iso) => String(iso || '').replace(/-/g, '/');
 const NUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十'];
 const cnNum = (n) => { n = +n; const d = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']; if (!(n > 0 && n < 100)) return String(n); return (n >= 20 ? d[Math.floor(n / 10)] + '十' : n >= 10 ? '十' : '') + d[n % 10]; };
 const LOOK = { '採納': ['color-mix(in srgb,var(--ok) 16%,var(--bg))', 'var(--ok)'], '部分採納': ['var(--infobg)', 'var(--infofg)'], '不採納': ['var(--warnbg)', 'var(--warn)'], '研議中': ['var(--grbg)', 'var(--grfg)'],
-  '已回覆': ['color-mix(in srgb,var(--ok) 16%,var(--bg))', 'var(--ok)'], '待補回覆': ['var(--infobg)', 'var(--infofg)'], '待回覆': ['var(--infobg)', 'var(--infofg)'],
+  '已回覆': ['color-mix(in srgb,var(--ok) 16%,var(--bg))', 'var(--ok)'], '已回覆（整體回應）': ['color-mix(in srgb,var(--ok) 16%,var(--bg))', 'var(--ok)'], '待補回覆': ['var(--infobg)', 'var(--infofg)'], '待回覆': ['var(--infobg)', 'var(--infofg)'],
   '逾期未回覆': ['var(--warnbg)', 'var(--warn)'], '無回覆義務': ['var(--grbg)', 'var(--grfg)'] };
 const badge = (st, txt) => { const c = LOOK[st] || LOOK['待回覆']; return '<span class="rpbadge" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(txt || st) + '</span>'; };
 const boxStyle = (st) => { const c = LOOK[st] || LOOK['待回覆']; return 'background:' + c[0] + ';color:' + c[1]; };
@@ -465,6 +465,7 @@ const pointsOf = (ch) => [].concat(...ch.items.map((it) => it.points));
 function chState(r, ch) {
   const ps = pointsOf(ch), done = ps.filter((p) => p.r).length;
   if (ps.length && done >= ps.length) return '已回覆';
+  if (r.overall && r.overall[ch.dept]) return '已回覆（整體回應）';   // 只寫了整體回應也算已回覆
   if (done) return '待補回覆';
   if (ch.noDuty) return '無回覆義務';
   return r.due && r.due < todayKey() ? '逾期未回覆' : '待回覆';
@@ -559,7 +560,7 @@ function renderRep(r) {
           h += '<div class="rppt"><div class="rprec"><span class="l">' + esc(multi ? it.label + '・第 ' + (pi + 1) + ' 點' : it.label) + '</span><p>' + esc(p.text) + '</p></div>';
           if (p.r) h += '<div class="rpans"><div class="h"><b>' + esc(deptLabel(ch)) + '</b>' + badge(p.r.adopt) + (p.r.progress ? badge(p.r.progress === '已完成' ? '已回覆' : '研議中', '辦理情形：' + p.r.progress) : '') +
             '<span class="d">' + esc(slashD(p.r.date)) + '</span></div><p>' + esc(p.r.text) + '</p>' + (p.r.when ? '<span class="pl">預計完成：' + esc(p.r.when.replace('-', ' 年 ').replace(/ 0?(\d+)$/, ' $1')) + ' 月</span>' : '') + '</div>';
-          else h += '<div class="rpwait"><b>' + esc(deptLabel(ch)) + '</b>　' + (ch.noDuty ? '無回覆義務，目前沒有回覆' : (r.due < todayKey() ? '已超過回覆期限（' + esc(slashD(r.due)) + '），尚未回覆' : '尚未回覆・期限 ' + esc(slashD(r.due)))) + '</div>';
+          else h += '<div class="rpwait"><b>' + esc(deptLabel(ch)) + '</b>　' + (ov ? '未逐點回覆，見上方的整體回應' : ch.noDuty ? '無回覆義務，目前沒有回覆' : (r.due < todayKey() ? '已超過回覆期限（' + esc(slashD(r.due)) + '），尚未回覆' : '尚未回覆・期限 ' + esc(slashD(r.due)))) + '</div>';
           h += '</div>';
         });
         h += '</article>';

@@ -476,13 +476,14 @@ function loadSg() {
     .finally(() => { D.sgLoading = false; if (!$('viewCom').hidden) renderCom(); });
 }
 /* 每份報告每一章（受建議部門）的回覆狀態；報告的完整內容在 reports.html */
-const SG_LOOK = { '已回覆': ['color-mix(in srgb,var(--ok) 16%,var(--bg))', 'var(--ok)'], '待補回覆': ['var(--infobg)', 'var(--infofg)'],
+const SG_LOOK = { '已回覆': ['color-mix(in srgb,var(--ok) 16%,var(--bg))', 'var(--ok)'], '已回覆（整體回應）': ['color-mix(in srgb,var(--ok) 16%,var(--bg))', 'var(--ok)'], '待補回覆': ['var(--infobg)', 'var(--infofg)'],
   '待回覆': ['var(--infobg)', 'var(--infofg)'], '逾期未回覆': ['var(--warnbg)', 'var(--warn)'], '無回覆義務': ['var(--grbg)', 'var(--grfg)'] };
-const SG_ORDER = ['已回覆', '待補回覆', '待回覆', '逾期未回覆', '無回覆義務'];
+const SG_ORDER = ['已回覆', '已回覆（整體回應）', '待補回覆', '待回覆', '逾期未回覆', '無回覆義務'];
 const sgPts = (ch) => [].concat(...(ch.items || []).map((it) => it.points || []));
 function sgState(r, ch) {
   const ps = sgPts(ch), done = ps.filter((p) => p.r).length;
   if (ps.length && done >= ps.length) return '已回覆';
+  if (r.overall && r.overall[ch.dept]) return '已回覆（整體回應）';
   if (done) return '待補回覆';
   if (ch.noDuty) return '無回覆義務';
   return r.due && r.due < todayKey() ? '逾期未回覆' : '待回覆';
@@ -707,7 +708,7 @@ function renderCom() {
       '<button type="button" class="cvtile" data-ct="meetings"><span class="k">下次開會</span><span class="v">' + (nx ? esc(mdw(nx.date)) : D.mts ? '尚未排定' : D.mtsErr ? '暫時讀不到' : '載入中…') + '</span>' +
         '<span class="d">' + (nx ? esc(mtWhen(nx)) + (nx.place ? '・' + esc(nx.place) : '') + '。' : '') + (D.mts ? '會議期程裡共有 ' + mts.length + ' 場。' : '') + '</span><span class="g">看所有會議 ›</span></button>' +
       (hasSg ? '<button type="button" class="cvtile" data-ct="reports"><span class="k">建議報告</span><span class="v">' + (reps ? reps.length + ' 份' : D.sgErr ? '暫時讀不到' : '載入中…') + '</span>' +
-        '<span class="d">' + (reps ? (reps.length ? '待回覆 ' + sgAll.filter((x) => x.st === '待回覆' || x.st === '待補回覆').length + ' 個部門、逾期 ' + sgAll.filter((x) => x.st === '逾期未回覆').length + ' 個；已回覆 ' + sgAll.filter((x) => x.st === '已回覆').length + ' 個。' : '還沒有建議報告。') : '') + '</span><span class="g">看建議報告 ›</span></button>' : '') +
+        '<span class="d">' + (reps ? (reps.length ? '待回覆 ' + sgAll.filter((x) => x.st === '待回覆' || x.st === '待補回覆').length + ' 個部門、逾期 ' + sgAll.filter((x) => x.st === '逾期未回覆').length + ' 個；已回覆 ' + sgAll.filter((x) => /^已回覆/.test(x.st)).length + ' 個。' : '還沒有建議報告。') : '') + '</span><span class="g">看建議報告 ›</span></button>' : '') +
       '</section>') +
       (c.reform ? '' : '<div class="cmcols"><section aria-labelledby="cmDutyT"><h2 id="cmDutyT">職權</h2>' +
         ((c.duties || []).length ? '<ol class="cmduty">' + c.duties.map((d) => '<li>' + esc(d) + '</li>').join('') + '</ol>' : c.reform ? '<div class="empty">改制前的職權已不適用，不在這裡列出。</div>' : '<div class="empty">這個委員會的職權還沒有寫進議會服務。</div>') +

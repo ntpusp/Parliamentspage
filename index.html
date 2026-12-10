@@ -3376,14 +3376,15 @@ $('mtList').addEventListener('click', async (e) => {
 const SG_NUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十'];
 const SG_ADOPTS = ['採納', '部分採納', '不採納', '研議中'];
 const SG_LOOK = { '採納': ['color-mix(in srgb,var(--ok) 16%,var(--bg))', 'var(--ok)'], '部分採納': ['var(--infobg)', 'var(--infofg)'], '不採納': ['var(--warnbg)', 'var(--warn)'], '研議中': ['var(--grbg)', 'var(--grfg)'],
-  '已回覆': ['color-mix(in srgb,var(--ok) 16%,var(--bg))', 'var(--ok)'], '待補回覆': ['var(--infobg)', 'var(--infofg)'],
+  '已回覆': ['color-mix(in srgb,var(--ok) 16%,var(--bg))', 'var(--ok)'], '已回覆（整體回應）': ['color-mix(in srgb,var(--ok) 16%,var(--bg))', 'var(--ok)'], '待補回覆': ['var(--infobg)', 'var(--infofg)'],
   '待回覆': ['var(--infobg)', 'var(--infofg)'], '逾期未回覆': ['var(--warnbg)', 'var(--warn)'], '無回覆義務': ['var(--grbg)', 'var(--grfg)'] };
 const sgToday = () => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
 const sgBadge = (st) => { const c = SG_LOOK[st] || SG_LOOK['待回覆']; return '<span class="sgbadge" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(st) + '</span>'; };
 const sgDeptName = (d) => d || '';   // 部門名稱照原樣顯示（不加「學生會」）
-/* 部門的回覆狀態：done／total 點 */
-function sgDeptState(done, total, noDuty, due) {
+/* 部門的回覆狀態：done／total 點；只寫了整體回應也算已回覆 */
+function sgDeptState(done, total, noDuty, due, overall) {
   if (total && done >= total) return '已回覆';
+  if (overall) return '已回覆（整體回應）';
   if (done) return '待補回覆';
   if (noDuty) return '無回覆義務';
   return due && due < sgToday() ? '逾期未回覆' : '待回覆';
@@ -3560,7 +3561,7 @@ function sgRender() {
   const d = SGA.data; if (!d) return;
   const coms = Object.keys(d.committees || {});
   if (coms.indexOf(SGA.com) === -1) SGA.com = coms[0] || '';
-  const waiting = (c) => (d.reports || []).filter((r) => r.com === c).reduce((n, r) => n + r.depts.filter((x) => { const st = sgDeptState(x.done, x.total, x.noDuty, r.due); return st === '待回覆' || st === '逾期未回覆'; }).length, 0);
+  const waiting = (c) => (d.reports || []).filter((r) => r.com === c).reduce((n, r) => n + r.depts.filter((x) => { const st = sgDeptState(x.done, x.total, x.noDuty, r.due, x.overall); return st === '待回覆' || st === '逾期未回覆'; }).length, 0);
   $('sgComs').innerHTML = coms.map((c) => { const n = waiting(c); return '<button type="button" class="chip pill" data-sgc="' + esc(c) + '" aria-pressed="' + (c === SGA.com) + '"' + (SGA.editId ? ' disabled' : '') + '>' + esc(c) + (n ? '（待回覆 ' + n + '）' : '') + '</button>'; }).join('');
   if (!SGA.editId) { $('sgFormT').textContent = '發布' + SGA.com + '建議報告'; $('sgTitle').placeholder = '留空就用「' + SGA.com + '建議報告」'; }
   sgMeetFill();
@@ -3571,7 +3572,7 @@ function sgRender() {
     return '<div class="sgrep"><div class="h"><b>' + esc(r.title) + '</b><span class="hint">' + esc(r.id) + '</span></div>' +
       '<div class="hint" style="font-size:15px">' + esc(slash(r.date)) + '・' + esc(r.meeting) + '・回覆期限 ' + esc(slash(r.due)) + '</div>' +
       '<ul class="sglist">' + r.depts.map((x) => '<li><div><div class="t">' + esc(x.deptName) + '</div><div class="m">' + x.total + ' 點建議' + (x.done ? '・已回覆 ' + x.done + ' 點' + (x.last ? '（' + esc(x.last.slice(0, 10)) + '）' : '') : '') + '</div></div>' +
-        '<div class="acts">' + sgBadge(sgDeptState(x.done, x.total, x.noDuty, r.due)) + '<button type="button" class="secbtn" data-sgbf="' + esc(r.id + '|' + x.dept) + '" aria-expanded="' + (SGB.key === r.id + '|' + x.dept) + '">' + (SGB.key === r.id + '|' + x.dept ? '收合' : '補登回覆') + '</button></div></li>' +
+        '<div class="acts">' + sgBadge(sgDeptState(x.done, x.total, x.noDuty, r.due, x.overall)) + '<button type="button" class="secbtn" data-sgbf="' + esc(r.id + '|' + x.dept) + '" aria-expanded="' + (SGB.key === r.id + '|' + x.dept) + '">' + (SGB.key === r.id + '|' + x.dept ? '收合' : '補登回覆') + '</button></div></li>' +
         (SGB.key === r.id + '|' + x.dept ? '<li class="sgbf">' + sgBfForm(r, x.dept) + '</li>' : '')).join('') + '</ul>' +
       '<div class="btnrow"><a class="secbtn" href="reports.html#' + esc(r.id) + '" target="_blank" rel="noopener" style="min-height:36px;padding:0 12px;font-size:14px">公開頁 ↗</a>' +
       '<button type="button" class="secbtn" data-sgedit="' + esc(r.id) + '" style="min-height:36px;padding:0 12px;font-size:14px">修改</button>' +
@@ -3862,7 +3863,8 @@ const SR = { items: [], filter: '待回覆', open: null, editing: null, form: {}
 const srKey = (x) => x.report + '|' + x.dept;
 const srPts = (x) => [].concat(...x.items.map((it) => it.points));
 const srDone = (x) => srPts(x).filter((p) => p.adopt).length;
-const srState = (x) => sgDeptState(srDone(x), srPts(x).length, x.noDuty, x.due);
+const srState = (x) => sgDeptState(srDone(x), srPts(x).length, x.noDuty, x.due, !!x.overall);
+const srIsDone = (x) => srDone(x) >= srPts(x).length || !!x.overall;
 async function loadSReplies() {
   $('srList').innerHTML = '<div class="empty">載入建議報告中…</div>'; $('srChips').innerHTML = ''; $('srCount').textContent = '';
   try { const out = await postForm({ type: 'sgReplyList' }); SR.items = (out.items || []).filter((x) => Array.isArray(x.items)); renderSReplies(); }
@@ -3873,7 +3875,7 @@ function srStartEdit(x) {
   srPts(x).forEach((p) => { SR.form[p.k] = { adopt: p.adopt, text: p.reply, when: p.when, progress: p.progress }; });
 }
 function renderSReplies() {
-  const groups = [['待回覆', SR.items.filter((x) => srDone(x) < srPts(x).length)], ['已回覆', SR.items.filter((x) => srDone(x) >= srPts(x).length)], ['全部', SR.items]];
+  const groups = [['待回覆', SR.items.filter((x) => !srIsDone(x))], ['已回覆', SR.items.filter(srIsDone)], ['全部', SR.items]];
   $('srChips').innerHTML = groups.map((g) => '<button type="button" class="chip pill" data-srf="' + g[0] + '" aria-pressed="' + (SR.filter === g[0]) + '">' + g[0] + '（' + g[1].length + '）</button>').join('');
   const list = groups.find((g) => g[0] === SR.filter)[1];
   $('srCount').textContent = '共 ' + list.length + ' 份';
@@ -3884,7 +3886,7 @@ function renderSReplies() {
       '<h2><button type="button" data-sropen="' + esc(k) + '" aria-expanded="' + open + '">' + esc(x.title) + '</button></h2>' +
       '<div class="meta"><span>' + esc(x.com) + '・' + esc(slash(x.date)) + '</span><span>' + esc(x.meeting) + '</span><span>寫給貴單位：' + esc(x.chName) + '，' + n + ' 點</span>' +
       (x.noDuty ? '<span>無回覆義務</span>' : '<span style="' + (od ? 'color:var(--warn);font-weight:700' : '') + '">' + (od ? '已逾期（期限 ' + esc(slash(x.due)) + '）' : '回覆期限 ' + esc(slash(x.due))) + '</span>') + '</div>' +
-      '<div><button type="button" class="more" data-sropen="' + esc(k) + '" aria-expanded="' + open + '">' + (open ? '收合' : srDone(x) ? '看回覆、更新辦理情形' : '閱讀並逐點回覆') + '</button></div>' +
+      '<div><button type="button" class="more" data-sropen="' + esc(k) + '" aria-expanded="' + open + '">' + (open ? '收合' : srIsDone(x) || srDone(x) ? '看回覆、更新辦理情形' : '閱讀並回覆') + '</button></div>' +
       (open ? '<div class="detail">' + (SR.editing === k ? srForm(x) : srView(x)) + '</div>' : '') + '</article>';
   }).join('') : '<div class="empty">' + (SR.filter === '待回覆' ? '目前沒有待回覆的建議報告。' : '沒有符合的建議報告。') + '</div>';
 }
@@ -3896,13 +3898,13 @@ function srView(x) {
     x.items.map((it, j) => '<section style="display:flex;flex-direction:column;gap:12px"><h3 style="margin:0;font-size:19px">（' + SG_NUM[j] + '）' + esc(it.title) + '</h3>' + srWhy(it) +
       it.points.map((p, i) => srRec(it, p, i) + (p.adopt ? '<div class="notice" style="margin-left:20px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' + sgBadge(p.adopt) +
         (p.progress ? '<span class="hint">辦理情形：' + esc(p.progress) + '</span>' : '') + (p.when ? '<span class="hint">預計完成：' + esc(p.when.replace('-', ' 年 ')) + ' 月</span>' : '') + '</div>' +
-        '<p style="margin:6px 0 0">' + esc(p.reply) + '</p></div>' : '<p class="hint" style="margin-left:20px">尚未回覆</p>')).join('') + '</section>').join('') +
-    '<div><button type="button" class="primary" style="margin-top:0" data-srreply="' + esc(srKey(x)) + '">' + (srDone(x) ? '修改回覆、更新辦理情形' : '以' + esc(x.deptName) + '名義逐點回覆') + '</button></div>';
+        '<p style="margin:6px 0 0">' + esc(p.reply) + '</p></div>' : '<p class="hint" style="margin-left:20px">' + (x.overall ? '未逐點回覆，見整體回應' : '尚未回覆') + '</p>')).join('') + '</section>').join('') +
+    '<div><button type="button" class="primary" style="margin-top:0" data-srreply="' + esc(srKey(x)) + '">' + (srIsDone(x) || srDone(x) ? '修改回覆、更新辦理情形' : '以' + esc(x.deptName) + '名義回覆') + '</button></div>';
 }
 function srForm(x) {
   let n = 0;
-  return '<div class="hint">報告全文：<a href="reports.html#' + esc(x.report) + '" target="_blank" rel="noopener">公開頁 ↗</a>。每一點都要選採納情形並寫回覆說明；送出後會公開在建議報告頁，並通知議會秘書處。</div>' +
-    '<div class="fld"><label for="srOverall">整體回應（選填）</label><textarea class="in" id="srOverall" rows="3" maxlength="3000">' + esc(SR.overall) + '</textarea></div>' +
+  return '<div class="hint">報告全文：<a href="reports.html#' + esc(x.report) + '" target="_blank" rel="noopener">公開頁 ↗</a>。可以逐點回覆，也可以只寫整體回應（寫了整體回應，逐點就可以不填）；送出後會公開在建議報告頁，並通知議會秘書處。</div>' +
+    '<div class="fld"><label for="srOverall">整體回應</label><textarea class="in" id="srOverall" rows="3" maxlength="3000">' + esc(SR.overall) + '</textarea></div>' +
     x.items.map((it, j) => '<section style="display:flex;flex-direction:column;gap:12px;border-top:3px double var(--ink);padding-top:16px"><h3 style="margin:0;font-size:19px">（' + SG_NUM[j] + '）' + esc(it.title) + '</h3>' + srWhy(it) +
       it.points.map((p, i) => {
         const f = SR.form[p.k] || {}, keep = f.adopt === '採納' || f.adopt === '部分採納'; n++;
@@ -3937,22 +3939,26 @@ $('srList').addEventListener('click', async (e) => {
   }
   if (d.srsend) {
     const x = find(d.srsend); if (!x) return;
-    const pts = srPts(x);
-    const bad = pts.findIndex((p) => { const f = SR.form[p.k] || {}; return !f.adopt || !String(f.text || '').trim(); });
+    const pts = srPts(x), ov = SR.overall.trim();
+    // 寫了整體回應：逐點可以不填，但填了一半的點要填完整；沒寫整體回應：每一點都要回覆
+    const empty = (f) => !f.adopt && !String(f.text || '').trim();
+    const bad = pts.findIndex((p) => { const f = SR.form[p.k] || {}; return (ov && empty(f)) ? false : (!f.adopt || !String(f.text || '').trim()); });
     if (bad !== -1) {
       const f = SR.form[pts[bad].k] || {};
-      $('srErr').textContent = '第 ' + (bad + 1) + ' 點還沒' + (!f.adopt ? '選採納情形' : '寫回覆說明') + '。';
+      $('srErr').textContent = '第 ' + (bad + 1) + ' 點還沒' + (!f.adopt ? '選採納情形' : '寫回覆說明') + '。' + (ov ? '' : '（只寫整體回應的話，逐點可以不填。）');
       const box = document.querySelectorAll('#srList .sgans')[bad]; if (box) box.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return;
     }
-    const count = {}; pts.forEach((p) => { const a = SR.form[p.k].adopt; count[a] = (count[a] || 0) + 1; });
-    const ok = await confirmBox('確認回覆內容', [['建議報告', x.report + '　' + x.title], ['回覆部門', x.deptName], ['採納情形', SG_ADOPTS.filter((a) => count[a]).map((a) => a + ' ' + count[a] + ' 點').join('、')],
+    const filled = pts.filter((p) => !empty(SR.form[p.k] || {}));
+    const count = {}; filled.forEach((p) => { const a = SR.form[p.k].adopt; count[a] = (count[a] || 0) + 1; });
+    const ok = await confirmBox('確認回覆內容', [['建議報告', x.report + '　' + x.title], ['回覆部門', x.deptName], ['整體回應', ov ? (ov.length > 80 ? ov.slice(0, 80) + '…' : ov) : '（沒有寫）'],
+      ['逐點回覆', filled.length ? SG_ADOPTS.filter((a) => count[a]).map((a) => a + ' ' + count[a] + ' 點').join('、') + (filled.length < pts.length ? '；其餘 ' + (pts.length - filled.length) + ' 點未逐點回覆' : '') : '沒有逐點回覆'],
       ['公開', '回覆會公開在建議報告頁，並通知議會秘書處。']]);
     if (!ok) return;
     const btn = $('srSend'); btn.disabled = true; btn.textContent = '送出中…';
     try {
       const out = await postForm({ type: 'sgReply', report: x.report, dept: x.dept, overall: SR.overall,
-        answers: pts.map((p) => { const f = SR.form[p.k]; return { k: p.k, adopt: f.adopt, text: String(f.text || '').trim(), when: f.when || '', progress: f.progress || '' }; }) });
+        answers: filled.map((p) => { const f = SR.form[p.k]; return { k: p.k, adopt: f.adopt, text: String(f.text || '').trim(), when: f.when || '', progress: f.progress || '' }; }) });
       $('srMsg').textContent = out.changed ? '已以' + x.deptName + '名義回覆「' + x.title + '」。回覆已公開在建議報告頁，並通知議會秘書處。' : '內容沒有變更。'; $('srMsg').hidden = false;
       SR.editing = null; SR.form = {}; SR.overall = ''; SR.open = null;
       await loadSReplies(); window.scrollTo(0, 0);
