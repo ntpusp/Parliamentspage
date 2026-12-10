@@ -436,6 +436,16 @@ a.primary{display:inline-flex;align-items:center;text-decoration:none;margin-top
 .sgwhy .sgdoc{margin-top:6px;font-size:15px;line-height:1.8;color:var(--text2)}
 .sgans{display:flex;flex-direction:column;gap:12px;padding:8px 0 20px;border-bottom:1px solid var(--line)}
 .sgans-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px 20px}
+.sglist li.sgbf{display:block;padding:0 4px 16px}
+.sgbf-in{display:flex;flex-direction:column;gap:14px;padding:16px;border:2px solid var(--ink);border-radius:6px;background:var(--bg)}
+.sgrep .sglist li .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+@media (max-width:640px){
+  .sgch-h{padding:12px}.sgch-b{padding:4px 12px 12px}
+  .sgit-h{flex-wrap:wrap}.sgit-h .in{flex:1 1 calc(100% - 60px);min-width:0}
+  .sgpt{grid-template-columns:28px minmax(0,1fr) 40px;gap:6px}
+  .sgrep .sglist li{grid-template-columns:1fr}.sgrep .sglist li .acts{justify-content:flex-start}
+  .sgbf-in{padding:12px}
+}
 .sgdepts input{width:20px;height:20px;margin:0}
 .sgdepts small{color:var(--muted);font-size:13px}
 @media (max-width:640px){.sglist li{grid-template-columns:auto minmax(0,1fr)}.sglist .acts{grid-column:2;justify-content:flex-start}}
@@ -3370,7 +3380,7 @@ const SG_LOOK = { '採納': ['color-mix(in srgb,var(--ok) 16%,var(--bg))', 'var(
   '待回覆': ['var(--infobg)', 'var(--infofg)'], '逾期未回覆': ['var(--warnbg)', 'var(--warn)'], '無回覆義務': ['var(--grbg)', 'var(--grfg)'] };
 const sgToday = () => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
 const sgBadge = (st) => { const c = SG_LOOK[st] || SG_LOOK['待回覆']; return '<span class="sgbadge" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(st) + '</span>'; };
-const sgDeptName = (d) => (['選舉委員會', '學生法院'].indexOf(d) === -1 && d ? '學生會' + d : d);
+const sgDeptName = (d) => d || '';   // 部門名稱照原樣顯示（不加「學生會」）
 /* 部門的回覆狀態：done／total 點 */
 function sgDeptState(done, total, noDuty, due) {
   if (total && done >= total) return '已回覆';
@@ -3499,6 +3509,32 @@ function sgSplit(blocks, com) {
 
 /* ---------- 秘書處：發布、修改、撤下建議報告 ---------- */
 const SGA = { data: null, com: '', loading: false, editId: '', chs: [] };
+/* 秘書處補登受建議部門的舊回覆（書面或舊系統的回覆）：可以只登部分的點，回覆日期自己填，不寄通知信 */
+const SGB = { key: '', date: '', overall: '', form: {} };
+function sgBfOpen(r, dept) {
+  const old = (r.answers || {})[dept] || {};
+  SGB.key = r.id + '|' + dept; SGB.form = {}; SGB.overall = old['總'] ? old['總'].text : '';
+  SGB.date = Object.keys(old).map((k) => old[k].date).filter(Boolean).sort().pop() || '';
+  Object.keys(old).forEach((k) => { if (k !== '總') SGB.form[k] = { adopt: old[k].adopt, text: old[k].text, when: old[k].when, progress: old[k].progress }; });
+}
+function sgBfForm(r, dept) {
+  const ch = r.content.chapters.find((c) => c.dept === dept); if (!ch) return '';
+  let n = 0;
+  return '<div class="sgbf-in"><div class="hint">替' + esc(dept) + '補登已經回覆過的內容（書面回覆或舊系統的回覆）。沒有回覆的點留空就好；公開頁會顯示你填的回覆日期，不會寄通知信。</div>' +
+    '<div class="sgans-g"><div class="fld"><label for="sgbfD">回覆日期 <span class="req">*</span></label><input class="in" id="sgbfD" type="date" value="' + esc(SGB.date) + '"></div></div>' +
+    '<div class="fld"><label for="sgbfO">整體回應（選填）</label><textarea class="in" id="sgbfO" rows="2" maxlength="3000">' + esc(SGB.overall) + '</textarea></div>' +
+    ch.items.map((it, j) => '<section style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px"><b style="font-size:17px">（' + SG_NUM[j] + '）' + esc(it.title) + '</b>' +
+      it.points.map((p, i) => {
+        const f = SGB.form[p.k] || {}, keep = f.adopt === '採納' || f.adopt === '部分採納'; n++;
+        return '<div class="sgans" data-bk="' + esc(p.k) + '" style="padding-bottom:12px">' + srRec(it, p, i) +
+          '<div class="sgadopt" role="group" aria-label="第 ' + n + ' 點採納情形">' + SG_ADOPTS.map((a) => '<button type="button" class="chip pill" data-bfa="' + a + '" aria-pressed="' + (f.adopt === a) + '">' + a + '</button>').join('') +
+            (f.adopt ? '<button type="button" class="more" data-bfa="" style="min-height:44px">清除</button>' : '') + '</div>' +
+          '<textarea class="in" rows="2" maxlength="3000" data-bff="text" aria-label="第 ' + n + ' 點回覆說明" placeholder="回覆說明（沒有回覆就留空）">' + esc(f.text || '') + '</textarea>' +
+          (keep ? '<div class="sgans-g"><div class="fld"><label>預計完成（選填）</label><input class="in" type="month" data-bff="when" value="' + esc(f.when || '') + '"></div>' +
+            '<div class="fld"><label>辦理情形</label><select class="in" data-bff="progress">' + ['', '尚未開始', '執行中', '已完成'].map((o) => '<option value="' + o + '"' + ((f.progress || '') === o ? ' selected' : '') + '>' + (o || '（不填）') + '</option>').join('') + '</select></div></div>' : '') + '</div>';
+      }).join('') + '</section>').join('') +
+    '<p class="err" id="sgbfErr" role="alert"></p><div class="btnrow"><button type="button" class="secbtn" data-sgbf="' + esc(r.id + '|' + dept) + '">取消</button><button type="button" class="primary" style="margin-top:0" data-bfsave="' + esc(r.id + '|' + dept) + '">儲存補登</button></div></div>';
+}
 function sgFail(er) { $('sgMsg').textContent = er.message; }
 function sgMeetFill() {   // 表決通過的會議：會議期程裡名稱有這個委員會的會議（新的在前）
   $('sgMeetList').innerHTML = (MT.items || []).filter((m) => String(m.name || '').indexOf(SGA.com) !== -1).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))
@@ -3534,8 +3570,9 @@ function sgRender() {
     const any = (r.replied || []).length > 0;
     return '<div class="sgrep"><div class="h"><b>' + esc(r.title) + '</b><span class="hint">' + esc(r.id) + '</span></div>' +
       '<div class="hint" style="font-size:15px">' + esc(slash(r.date)) + '・' + esc(r.meeting) + '・回覆期限 ' + esc(slash(r.due)) + '</div>' +
-      '<ul class="sglist">' + r.depts.map((x) => '<li><div><div class="t">' + esc(x.deptName) + '</div><div class="m">' + x.total + ' 點建議' + (x.done ? '・已回覆 ' + x.done + ' 點' + (x.last ? '（' + esc(x.last) + '）' : '') : '') + '</div></div>' +
-        sgBadge(sgDeptState(x.done, x.total, x.noDuty, r.due)) + '</li>').join('') + '</ul>' +
+      '<ul class="sglist">' + r.depts.map((x) => '<li><div><div class="t">' + esc(x.deptName) + '</div><div class="m">' + x.total + ' 點建議' + (x.done ? '・已回覆 ' + x.done + ' 點' + (x.last ? '（' + esc(x.last.slice(0, 10)) + '）' : '') : '') + '</div></div>' +
+        '<div class="acts">' + sgBadge(sgDeptState(x.done, x.total, x.noDuty, r.due)) + '<button type="button" class="secbtn" data-sgbf="' + esc(r.id + '|' + x.dept) + '" aria-expanded="' + (SGB.key === r.id + '|' + x.dept) + '">' + (SGB.key === r.id + '|' + x.dept ? '收合' : '補登回覆') + '</button></div></li>' +
+        (SGB.key === r.id + '|' + x.dept ? '<li class="sgbf">' + sgBfForm(r, x.dept) + '</li>' : '')).join('') + '</ul>' +
       '<div class="btnrow"><a class="secbtn" href="reports.html#' + esc(r.id) + '" target="_blank" rel="noopener" style="min-height:36px;padding:0 12px;font-size:14px">公開頁 ↗</a>' +
       '<button type="button" class="secbtn" data-sgedit="' + esc(r.id) + '" style="min-height:36px;padding:0 12px;font-size:14px">修改</button>' +
       (any ? '' : '<button type="button" class="secbtn" data-sgdel="' + esc(r.id) + '" style="min-height:36px;padding:0 12px;font-size:14px">撤下</button>') + '</div></div>';
@@ -3725,7 +3762,47 @@ $('sgComs').addEventListener('click', async (e) => {
   SGA.com = b.dataset.sgc; SGA.chs = []; $('sgMsg').textContent = ''; sgRender();
 });
 $('sgCancel').addEventListener('click', () => { sgExitEdit(); $('sgMsg').textContent = '已取消修改。'; });
+$('sgReps').addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.id === 'sgbfD') { SGB.date = t.value; return; }
+  if (t.id === 'sgbfO') { SGB.overall = t.value; return; }
+  const box = t.closest('[data-bk]'); if (box && t.dataset.bff) (SGB.form[box.dataset.bk] = SGB.form[box.dataset.bk] || {})[t.dataset.bff] = t.value;
+});
+$('sgReps').addEventListener('change', (e) => {
+  const t = e.target; if (t.id === 'sgbfD') { SGB.date = t.value; return; }
+  const box = t.closest('[data-bk]'); if (box && t.dataset.bff) (SGB.form[box.dataset.bk] = SGB.form[box.dataset.bk] || {})[t.dataset.bff] = t.value;
+});
 $('sgReps').addEventListener('click', async (e) => {
+  const bf = e.target.closest('[data-sgbf]');
+  if (bf) {
+    const [id, dept] = bf.dataset.sgbf.split('|');
+    if (SGB.key === bf.dataset.sgbf) SGB.key = ''; else { const r = SGA.data.reports.find((x) => x.id === id); if (r) sgBfOpen(r, dept); }
+    sgRender(); return;
+  }
+  const ba = e.target.closest('[data-bfa]');
+  if (ba) { const k = ba.closest('[data-bk]').dataset.bk; (SGB.form[k] = SGB.form[k] || {}).adopt = ba.dataset.bfa; const y = window.scrollY; sgRender(); window.scrollTo(0, y); return; }
+  const bs = e.target.closest('[data-bfsave]');
+  if (bs) {
+    const [id, dept] = bs.dataset.bfsave.split('|'), r = SGA.data.reports.find((x) => x.id === id); if (!r) return;
+    const ch = r.content.chapters.find((c) => c.dept === dept), pts = [].concat(...ch.items.map((it) => it.points));
+    const err = (m) => { $('sgbfErr').textContent = m; };
+    if (!SGB.date) { err('請填寫回覆日期。'); return; }
+    const answers = [], bad = [];
+    pts.forEach((p, i) => { const f = SGB.form[p.k] || {}, txt = String(f.text || '').trim();
+      if (!f.adopt && !txt) return;
+      if (!f.adopt || !txt) { bad.push(i + 1); return; }
+      answers.push({ k: p.k, adopt: f.adopt, text: txt, when: f.when || '', progress: f.progress || '' }); });
+    if (bad.length) { err('第 ' + bad.join('、') + ' 點要同時選採納情形並寫回覆說明（沒有回覆就兩個都留空）。'); return; }
+    if (!answers.length && !SGB.overall.trim()) { err('至少要補登一點的回覆或整體回應。'); return; }
+    if (!(await confirmBox('補登' + dept + '的回覆', [['建議報告', r.id + '　' + r.title], ['回覆日期', slash(SGB.date)], ['補登', answers.length + ' / ' + pts.length + ' 點' + (SGB.overall.trim() ? '，含整體回應' : '')], ['說明', '會公開在建議報告頁，不寄通知信。']]))) return;
+    bs.disabled = true; bs.textContent = '儲存中…';
+    try {
+      await postForm({ type: 'sgBackfill', report: id, dept: dept, date: SGB.date, overall: SGB.overall.trim(), answers: answers });
+      SGB.key = ''; $('sgMsg').textContent = '已補登 ' + r.id + ' ' + dept + '的回覆。公開頁約 1 分鐘內更新。';
+      await sgOpen();
+    } catch (er) { err(er.message); bs.disabled = false; bs.textContent = '儲存補登'; }
+    return;
+  }
   const ed = e.target.closest('[data-sgedit]');
   if (ed) {
     const r = SGA.data.reports.find((x) => x.id === ed.dataset.sgedit); if (!r) return;
