@@ -115,6 +115,13 @@ html[data-theme="dark"]{--mk1:#7F8DAD;--mk2:#A9B8D6;--mk3:#C9D3E6}
 .clhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;padding-bottom:12px;border-bottom:3px double var(--ink)}
 .clhead h2{margin:0;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:28px}
 .clhead span{font-size:15px;color:var(--muted)}
+.clsecard{display:flex;align-items:center;gap:16px 20px;margin-top:44px;padding:20px 24px;border:2px solid var(--ink);border-radius:4px;color:var(--ink);text-decoration:none}
+.clsecard:hover{background:var(--paper)}
+.clsecard .tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+.clsecard b{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:23px}
+.clsecard .tx span{font-size:15px;line-height:1.6;color:var(--text2)}
+.clsecard .go{flex:0 0 auto;font-size:16px;font-weight:700;color:var(--accent)}
+@media (max-width:640px){.clsecard{padding:16px}.clsecard .go{font-size:0}.clsecard .go::after{content:'›';font-size:26px}}
 .clgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:0 24px}
 .clcard{display:flex;align-items:flex-start;gap:16px;padding:16px 8px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
 .clcard:hover{background:var(--paper)}
@@ -254,6 +261,7 @@ a.cvrow:hover{background:var(--paper)}
       <div id="clLead"></div>
       <div class="clhead"><h2 id="clCount" aria-live="polite">載入中…</h2><span>依選區排列</span></div>
       <div class="clgrid" id="clList"></div>
+      <a class="clsecard" href="secretariat.html"><span class="tx"><b>議會秘書處</b><span>負責議事作業、會議紀錄、公文與議員資料的幕僚單位。看秘書處做什麼、成員與聯絡方式。</span></span><span class="go">認識秘書處 ›</span></a>
     </main>
   </div>
   <footer>

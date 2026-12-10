@@ -918,7 +918,9 @@ html[data-theme="dark"] .atrow.dirty{background:#3a2e17}
     <p class="intro">直接在表格裡修改，改完按「儲存變更」。改過的列標黃色、新增的標綠色、要刪除的標紅色。點照片可以上傳或更換。陳情頁的議員選單只列「在任」議員。</p>
   </header>
   <section class="agenda" aria-label="議員名單">
+    <div class="sptabs" role="tablist" aria-label="名單" style="margin-bottom:16px"><button type="button" role="tab" data-rstab="cl" aria-selected="true">議員</button><button type="button" role="tab" data-rstab="sm" aria-selected="false">秘書處成員</button></div>
     <div class="rsterms" role="group" aria-label="選擇屆次" id="rsTerms"></div>
+    <div id="rsClPane">
     <div class="notice"><strong>公開範圍：</strong>照片、選區、姓名、委員會、職位、Instagram 會顯示在「學生議員」頁。信箱勾了「公開」才會顯示；不論公開與否，陳情通知都寄到這個信箱。換屆時，議案編號用的屆次請到「系統設定」修改。</div>
     <div class="pgtools">
       <div class="fld" style="flex:1;min-width:220px"><label for="rsQ">搜尋</label><input class="in" id="rsQ" type="search" placeholder="姓名或選區" autocomplete="off"></div>
@@ -929,6 +931,16 @@ html[data-theme="dark"] .atrow.dirty{background:#3a2e17}
       <tbody id="rsList"><tr><td colspan="11" style="color:var(--muted)">載入中…</td></tr></tbody>
     </table></div>
     <div class="cfgbar"><span id="rsDirty" style="font-weight:700;color:var(--orange)"></span><span class="sp"></span><button type="button" class="secbtn" id="rsReset" disabled>放棄變更</button><button type="button" class="primary" id="rsSave" disabled>儲存變更</button><p class="msg" id="rsMsg" role="status"></p></div>
+    </div>
+    <div id="rsSmPane" hidden>
+    <div class="notice"><strong>公開範圍：</strong>職稱、姓名、照片會顯示在網站的「議會秘書處」頁（學生議員名冊最下面點進去）。照片自選，沒上傳就顯示灰色人形。秘書處成員不在議員名單裡，表決、陳情、請願都不會用到。</div>
+    <div class="pgtools"><span class="hint" style="flex:1;min-width:220px;font-size:15px">職稱可以自己打，新增時預設「秘書」。用 ↑ ↓ 調整網站上的排列順序。</span><button type="button" class="secbtn" id="smNew" style="min-height:52px">＋ 新增成員</button></div>
+    <div class="cfgwrap"><table class="cfgtbl cfged" style="min-width:640px">
+      <thead><tr><th style="width:60px">照片</th><th>職稱</th><th>姓名</th><th style="width:104px">順序</th><th style="width:44px"><span class="hp">刪除</span></th></tr></thead>
+      <tbody id="smList"><tr><td colspan="5" style="color:var(--muted)">載入中…</td></tr></tbody>
+    </table></div>
+    <div class="cfgbar"><span id="smDirty" style="font-weight:700;color:var(--orange)"></span><span class="sp"></span><button type="button" class="secbtn" id="smReset" disabled>放棄變更</button><button type="button" class="primary" id="smSave" disabled>儲存變更</button><p class="msg" id="smMsg" role="status"></p></div>
+    </div>
   </section>
 </div>
 
@@ -3959,7 +3971,7 @@ function ptApplyPre() {
 }
 
 /* ====== 會內系統「議員名單」（#roster・秘書處）：讀寫「議員名單」工作表，照片上傳到網站 repo ====== */
-const RS = { data: null, term: '', rows: [], orig: {}, q: '', n: 0, loading: false, extraTerms: [], preview: {} };
+const RS = { data: null, term: '', rows: [], orig: {}, q: '', n: 0, loading: false, extraTerms: [], preview: {}, tab: 'cl' };
 const RS_FIELDS = ['term', 'seat', 'name', 'mail', 'on', 'com1', 'com2', 'pos', 'pubMail', 'ig'];
 const rsSnap = (r) => JSON.stringify(RS_FIELDS.map((f) => r[f]));
 async function rsOpen(force) {
@@ -3992,10 +4004,10 @@ function rsSel(k, f, opts, v, label) {
 }
 function rsRender() {
   const d = RS.data; if (!d) return;
-  const terms = [...new Set((d.terms || []).concat(RS.extraTerms))].sort((a, b) => b - a);
+  const terms = [...new Set((d.terms || []).concat(RS.extraTerms, SM.data ? SM.data.members.map((m) => m.term) : []))].sort((a, b) => b - a);
   const next = String(Math.max(0, ...terms.map(Number)) + 1);
   $('rsTerms').innerHTML = '<span style="font-size:14px;font-weight:700;margin-right:4px">屆次</span>' + terms.map((t) => {
-    const n = RS.rows.filter((r) => r.term === t && !r.del).length;
+    const n = RS.tab === 'sm' ? smRows(t).length : RS.rows.filter((r) => r.term === t && !r.del).length;
     return '<button type="button" class="chip sq" data-rst="' + t + '" aria-pressed="' + (t === RS.term) + '">第 ' + t + ' 屆' + (t === d.term ? '（本屆）' : '') + '・' + n + ' 位</button>';
   }).join('') + '<button type="button" class="chip sq add" data-rst="+' + next + '">＋ 開始第 ' + next + ' 屆</button>';
   const q = RS.q.replace(/\s+/g, '');
@@ -4037,7 +4049,7 @@ $('rsTerms').addEventListener('click', (e) => {
   const b = e.target.closest('[data-rst]'); if (!b) return;
   let t = b.dataset.rst;
   if (t.charAt(0) === '+') { t = t.slice(1); if (RS.extraTerms.indexOf(t) === -1) RS.extraTerms.push(t); }
-  RS.term = t; rsRender();
+  RS.term = t; rsRender(); if (RS.tab === 'sm') smRender();
 });
 $('rsQ').addEventListener('input', (e) => { RS.q = e.target.value.trim(); rsRender(); });
 $('rsNew').addEventListener('click', () => {
@@ -4063,15 +4075,108 @@ $('rsSave').addEventListener('click', async () => {
   finally { b.textContent = '儲存變更'; rsBar(); }
 });
 
+/* ====== 「議員名單」→「秘書處成員」分頁：讀寫「秘書處成員」工作表（Apps Script「秘書處成員.gs」，type 以 sm 開頭）
+   一屆一起存：照表格上的順序寫回；照片自選（和議員照片同一個裁切框） ====== */
+const SM = { data: null, edit: {}, n: 0, loading: false, preview: {} };
+const smSrv = (t) => (SM.data ? SM.data.members : []).filter((m) => m.term === t);
+const smRows = (t) => SM.edit[t] || smSrv(t);
+const smSnap = (list) => JSON.stringify(list.map((m) => [m.id || '', m.pos, m.name]));
+const smDirty = () => !!SM.edit[RS.term] && smSnap(SM.edit[RS.term]) !== smSnap(smSrv(RS.term));
+function smSetPhoto(id, photo, data) {
+  [SM.data ? SM.data.members : []].concat(Object.values(SM.edit)).forEach((list) => list.forEach((m) => { if (m.id === id) m.photo = photo; }));
+  if (data) SM.preview[id] = data; else delete SM.preview[id];
+}
+async function smOpen(force) {
+  if (SM.loading) return;
+  if (SM.data && !force) { smRender(); return; }
+  SM.loading = true; $('smMsg').textContent = '';
+  try {
+    const out = await secPost({ type: 'smGet' });
+    SM.data = out; SM.edit = {};
+    rsRender(); smRender();
+  } catch (err) {
+    $('smMsg').textContent = /未知的操作/.test(err.message) ? '系統還沒更新完成：請先在 Apps Script 加入「秘書處成員.gs」並部署新版本。' : err.message;
+    if (/重新登入/.test(err.message)) { setAuthed(''); setTimeout(() => go('roster'), 1200); }
+  } finally { SM.loading = false; }
+}
+function smEdit() { if (!SM.edit[RS.term]) SM.edit[RS.term] = smSrv(RS.term).map((m) => Object.assign({ key: m.id }, m)); return SM.edit[RS.term]; }
+function smRender() {
+  if (!SM.data) { $('smList').innerHTML = '<tr><td colspan="5" style="color:var(--muted)">' + (SM.loading ? '載入中…' : '讀取失敗，請重新整理。') + '</td></tr>'; return; }
+  const list = smRows(RS.term), srv = {}; smSrv(RS.term).forEach((m) => { srv[m.id] = m; });
+  $('smList').innerHTML = list.length ? list.map((m, i) => {
+    const k = m.key || m.id, o = srv[m.id], cls = !m.id ? 'new' : (!o || o.pos !== m.pos || o.name !== m.name) ? 'dirty' : '';
+    const ph = SM.preview[m.id] || m.photo;
+    const phCell = !m.id ? '<small class="me">儲存後<br>可上傳</small>'
+      : '<button type="button" class="phbtn' + (ph ? '' : ' none') + '" data-smph="' + esc(k) + '" aria-label="' + (ph ? '更換' : '上傳') + ' ' + esc(m.name) + ' 的照片">' + (ph ? avatar({ photo: ph }, 44) : '上傳') + '</button>';
+    return '<tr class="' + cls + '"><td>' + phCell + '</td>' +
+      '<td><input class="in" data-smk="' + esc(k) + '" data-smf="pos" value="' + esc(m.pos) + '" maxlength="20" aria-label="職稱" style="min-width:120px"></td>' +
+      '<td><input class="in" data-smk="' + esc(k) + '" data-smf="name" value="' + esc(m.name) + '" maxlength="20" aria-label="姓名" style="min-width:100px"></td>' +
+      '<td style="white-space:nowrap"><button type="button" class="secbtn" data-smmv="' + i + '" data-d="-1" aria-label="把 ' + esc(m.name || '這一列') + ' 往前移"' + (i ? '' : ' disabled') + ' style="min-height:40px;padding:0 10px">↑</button> ' +
+      '<button type="button" class="secbtn" data-smmv="' + i + '" data-d="1" aria-label="把 ' + esc(m.name || '這一列') + ' 往後移"' + (i < list.length - 1 ? '' : ' disabled') + ' style="min-height:40px;padding:0 10px">↓</button></td>' +
+      '<td class="act"><button type="button" class="secbtn" data-smdel="' + i + '" aria-label="刪除 ' + esc(m.name || '這一列') + '">刪除</button></td></tr>';
+  }).join('') : '<tr><td colspan="5" style="color:var(--muted)">第 ' + esc(RS.term) + ' 屆還沒有秘書處成員，按「＋ 新增成員」加入。</td></tr>';
+  const d = smDirty();
+  $('smDirty').textContent = d ? '第 ' + RS.term + ' 屆有未儲存的變更' : '';
+  $('smSave').disabled = !d; $('smReset').disabled = !d;
+}
+$('smList').addEventListener('input', (e) => {
+  const t = e.target; if (!t.dataset || !t.dataset.smk) return;
+  const m = smEdit().find((x) => (x.key || x.id) === t.dataset.smk); if (!m) return;
+  m[t.dataset.smf] = t.value;
+  const o = smSrv(RS.term).find((x) => x.id === m.id);
+  t.closest('tr').classList.toggle('dirty', !!m.id && (!o || o.pos !== m.pos || o.name !== m.name));
+  const d = smDirty(); $('smDirty').textContent = d ? '第 ' + RS.term + ' 屆有未儲存的變更' : ''; $('smSave').disabled = !d; $('smReset').disabled = !d;
+});
+$('smList').addEventListener('click', async (e) => {
+  const mv = e.target.closest('[data-smmv]');
+  if (mv) { const l = smEdit(), i = +mv.dataset.smmv, j = i + +mv.dataset.d; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; smRender();
+    const b = document.querySelector('#smList [data-smmv="' + j + '"][data-d="' + mv.dataset.d + '"]') || document.querySelector('#smList [data-smmv="' + j + '"]'); if (b) b.focus(); return; }
+  const del = e.target.closest('[data-smdel]');
+  if (del) { const l = smEdit(), m = l[+del.dataset.smdel]; if (!m) return;
+    if (m.id && !(await confirmBox('要把「' + (m.name || '這一列') + '」從第 ' + RS.term + ' 屆秘書處移除嗎？', [['說明', '按「儲存變更」後才會真的刪除。']]))) return;
+    l.splice(+del.dataset.smdel, 1); smRender(); return; }
+  const ph = e.target.closest('[data-smph]');
+  if (ph) { if (smDirty()) { $('smMsg').textContent = '請先儲存或放棄表格裡的變更，再上傳照片。'; return; }
+    const m = smRows(RS.term).find((x) => (x.key || x.id) === ph.dataset.smph); if (m) phOpen(Object.assign(m, { term: m.term || RS.term }), 'sm'); }
+});
+$('smNew').addEventListener('click', () => {
+  const k = 'sn' + (++SM.n);
+  smEdit().push({ key: k, id: '', term: RS.term, pos: (SM.data && SM.data.defPos) || '秘書', name: '', photo: '' });
+  smRender(); rsRender();
+  const inp = document.querySelector('#smList [data-smk="' + k + '"][data-smf="name"]'); if (inp) inp.focus();
+});
+$('smReset').addEventListener('click', () => { delete SM.edit[RS.term]; smRender(); rsRender(); $('smMsg').textContent = ''; });
+$('smSave').addEventListener('click', async () => {
+  const list = smEdit();
+  const miss = list.findIndex((m) => !String(m.name || '').trim());
+  if (miss !== -1) { $('smMsg').textContent = '第 ' + (miss + 1) + ' 位還沒填姓名。'; return; }
+  const b = $('smSave'); b.disabled = true; b.textContent = '儲存中…'; $('smMsg').textContent = '';
+  try {
+    const out = await secPost({ type: 'smSave', term: RS.term, members: list.map((m) => ({ id: m.id, pos: String(m.pos || '').trim(), name: String(m.name).trim() })) });
+    SM.data = out; delete SM.edit[RS.term];
+    rsRender(); smRender();
+    $('smMsg').textContent = '已儲存第 ' + RS.term + ' 屆秘書處 ' + out.saved + ' 位' + (out.deleted ? '，刪除 ' + out.deleted + ' 位' : '') + '。網站約 10 分鐘內更新。';
+  } catch (err) {
+    $('smMsg').textContent = err.message;
+    if (/重新登入/.test(err.message)) { setAuthed(''); setTimeout(() => go('roster'), 1200); }
+  } finally { b.textContent = '儲存變更'; smRender(); }
+});
+document.querySelectorAll('[data-rstab]').forEach((b) => b.addEventListener('click', () => {
+  RS.tab = b.dataset.rstab;
+  document.querySelectorAll('[data-rstab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+  $('rsClPane').hidden = RS.tab !== 'cl'; $('rsSmPane').hidden = RS.tab !== 'sm';
+  rsRender(); if (RS.tab === 'sm') smOpen();
+}));
+
 /* 照片裁切：拖曳移動、滑桿縮放，輸出 512×512 JPG */
 const PH2 = { row: null, img: null, z: 1, x: 0, y: 0, drag: null };
-function phOpen(r) {
+function phOpen(r, kind) {
   if (!r) return;
-  PH2.row = r; PH2.img = null;
+  PH2.row = r; PH2.img = null; PH2.kind = kind || 'cl';
   $('rsPhT').textContent = r.name + ' 的照片';
-  $('rsPhSub').textContent = '第 ' + r.term + ' 屆' + (r.seat ? '・' + r.seat : '');
+  $('rsPhSub').textContent = '第 ' + r.term + ' 屆' + (r.seat ? '・' + r.seat : r.pos ? '・' + r.pos : '');
   $('rsPhErr').textContent = ''; $('rsPhFile').value = ''; $('rsPhZoom').value = 100; $('rsPhZoom').disabled = true;
-  $('rsPhOk').disabled = true; $('rsPhDel').hidden = !(r.photo || RS.preview[r.id]); $('rsPh0').hidden = false;
+  $('rsPhOk').disabled = true; $('rsPhDel').hidden = !(r.photo || RS.preview[r.id] || SM.preview[r.id]); $('rsPh0').hidden = false;
   const cv = $('rsPhCv'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
   $('rsPhBox').showModal();
 }
@@ -4116,6 +4221,12 @@ $('rsPhOk').addEventListener('click', async () => {
   const data = out.toDataURL('image/jpeg', 0.86);
   const b = $('rsPhOk'); b.disabled = true; b.textContent = '上傳中…'; $('rsPhErr').textContent = '';
   try {
+    if (PH2.kind === 'sm') {
+      const res = await secPost({ type: 'smPhoto', id: r.id, data: data.split(',')[1] });
+      smSetPhoto(r.id, res.photo, data); $('rsPhBox').close(); smRender();
+      $('smMsg').textContent = r.name + ' 的照片已上傳，約 1 分鐘後網站會顯示新照片。';
+      return;
+    }
     const res = await secPost({ type: 'clPhoto', id: r.id, data: data.split(',')[1] });
     r.photo = res.photo; RS.preview[r.id] = data; RS.orig[r.key] = rsSnap(r); PPL.data = null;
     $('rsPhBox').close(); rsRender();
@@ -4127,6 +4238,11 @@ $('rsPhDel').addEventListener('click', async () => {
   const r = PH2.row; if (!r) return;
   const b = $('rsPhDel'); b.disabled = true; $('rsPhErr').textContent = '';
   try {
+    if (PH2.kind === 'sm') {
+      await secPost({ type: 'smPhotoDel', id: r.id });
+      smSetPhoto(r.id, '', ''); $('rsPhBox').close(); smRender(); $('smMsg').textContent = '已刪除 ' + r.name + ' 的照片。';
+      return;
+    }
     await secPost({ type: 'clPhotoDel', id: r.id });
     r.photo = ''; delete RS.preview[r.id]; RS.orig[r.key] = rsSnap(r); PPL.data = null;
     $('rsPhBox').close(); rsRender(); $('rsMsg').textContent = '已刪除 ' + r.name + ' 的照片。';
