@@ -370,8 +370,8 @@ a.rprow:hover .t{text-decoration-thickness:2px}
 .rpdoc ol,.rpdoc ul{margin:0 0 14px;padding-left:1.6em}
 .rpdoc table{border-collapse:collapse;margin:4px 0 16px;font-size:15px;width:100%}.rpdoc th{text-align:left;padding:8px;border-bottom:3px double var(--ink);font-size:14px;color:var(--muted)}.rpdoc td{padding:10px 8px;border-bottom:1px solid var(--line)}
 .rpbody{flex:999 1 560px;min-width:0;max-width:46em;font-size:17px;line-height:1.95}
-.rpbody .ttl{margin:0;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:24px;text-align:center;line-height:1.6}
-.rpbody .ttl+.ttl{margin-bottom:24px}
+.rpbody .ttl{margin:0;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:clamp(20px,5.4vw,24px);font-weight:700;text-align:center;line-height:1.6;text-indent:0!important}
+.rpbody .ttl+.ttl+.ttl{margin-bottom:24px}
 .rpbody>p,.rpbody .rpdoc p{text-indent:2em}
 .rpbody h3{margin:32px 0 12px;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:22px;scroll-margin-top:80px}
 .rpbody h4{margin:22px 0 10px;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:19px;scroll-margin-top:80px}
@@ -569,7 +569,7 @@ function renderRep(r) {
   } else {
     h += '<div class="rpfull"><nav class="rptoc" aria-label="報告目錄"><span class="k">目錄</span>' + r.chapters.map((ch, ci) => '<b>' + NUM[ci] + '、' + esc(ch.name) + '</b>' +
       ch.items.map((it, ii) => '<a href="#' + esc(r.id) + '/full/' + ci + '-' + ii + '" data-go="s' + ci + '-' + ii + '">（' + NUM[ii] + '）' + esc(it.title) + '</a>').join('')).join('') + '</nav>' +
-      '<article class="rpbody rpdoc"><p class="ttl">第' + esc(cnNum(r.term || '')) + '屆三峽校區學生議會' + esc(r.com) + '</p><p class="ttl">建議報告</p>' +
+      '<article class="rpbody rpdoc"><p class="ttl">國立臺北大學三峽校區學生議會</p><p class="ttl">第' + esc(cnNum(r.term || '')) + '屆' + esc(r.com) + '</p><p class="ttl">建議報告</p>' +
       (r.intro ? r.intro.split(/\n+/).map((x) => '<p>' + esc(x) + '</p>').join('') : '') +
       r.chapters.map((ch, ci) => '<h3 id="s' + ci + '">' + NUM[ci] + '、' + esc(ch.name) + '</h3>' + ch.items.map((it, ii) => {
         const multi = it.points.length > 1;
