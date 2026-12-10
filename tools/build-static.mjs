@@ -4,7 +4,12 @@
 //   b/<議案編號>.html、b/index.html          每件議案（含第 23～25 屆歷史議案）
 //   Law/<法規編號>.html                       每部法規全文
 //   mp/<議員姓名>.html                        每位學生議員（同一人跨屆合併）
-//   committees/<委員會名稱>.html              每個委員會
+//   committees/<委員會名稱>.html              每個委員會（committees/ 是清單）
+//   mp/index.html                            學生議員清單
+//   meetings/<會議>.html、meetings/index.html 每場會議（出缺席、表決）
+//   votes/<表決編號>.html                     每次表決（記名明細）
+//   reports/<報告編號>.html、reports/index.html 委員會建議報告與學生會回覆
+//   about/speaker.html、about/secretariat.html 議長、秘書處
 //   sitemap.xml、Law/sitemap.xml             自動補上以上網址
 // 資料來源：議會服務與法規資料庫公開的 Apps Script（和網頁上看到的是同一份，不含信箱等個資）。
 // 委員會的職權、監督部門直接讀 committees.html 裡的 COMMITTEES，只要改那裡就好。
@@ -12,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import crypto from 'node:crypto';
 
 const SITE = 'https://ntpusp.github.io/Parliamentspage/';
 const API = 'https://script.google.com/macros/s/AKfycbwZE63WWksqAi3wLooESVdFFwMyEpqEZIn5ez6EA-OaHtRznH0bFEANbFFrJDreazoR/exec';
@@ -157,7 +163,10 @@ ul.plain{margin:0;padding-left:20px;font-size:16px}ul.plain li{margin:4px 0}
 .law p{margin:0 0 6px;font-size:17px;line-height:1.9}.law .l2{padding-left:2em}.law .l3{padding-left:3em}.law .l4{padding-left:4em}
 .law h2{font-size:21px;margin:28px 0 8px}.law h3{font-size:17px;margin:18px 0 4px}
 .fei{background:var(--warnbg);color:var(--warn)}
-footer{margin-top:56px;padding:24px 0 48px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}footer a{margin-left:14px}`;
+.rec{margin:12px 0 6px;padding:10px 14px;border-left:4px solid var(--accent);background:var(--paper);font-size:17px;line-height:1.8}
+.ans{margin:0 0 14px 18px;padding:10px 14px;border-left:4px solid var(--line);font-size:16px}.ans.wait{color:var(--muted)}
+.doc{font-size:17px;line-height:1.9}.doc img{max-width:100%;height:auto}.doc table{border-collapse:collapse;margin:10px 0}.doc td,.doc th{border:1px solid var(--line);padding:6px 10px}
+.list .id{display:inline}footer{margin-top:56px;padding:24px 0 48px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}footer a{margin-left:14px}`;
 
 function page({ title, desc, url, body, jsonld, type = 'article', image }) {
   return `<!DOCTYPE html>
@@ -183,7 +192,7 @@ ${jsonld ? '<script type="application/ld+json">' + JSON.stringify(jsonld).replac
 </head>
 <body>
 ${body}
-<footer><div class="in">${ORG}・議會服務<a href="../">議會服務首頁</a><a href="../b/">全部議案</a><a href="../mp.html">學生議員</a><a href="../committees.html">委員會</a><a href="../Law/">法規資料庫</a></div></footer>
+<footer><div class="in">${ORG}・議會服務<a href="../">議會服務首頁</a><a href="../b/">全部議案</a><a href="../mp/">學生議員</a><a href="../committees/">委員會</a><a href="../meetings/">會議與表決</a><a href="../reports/">建議報告</a><a href="../Law/">法規資料庫</a><a href="../about/speaker.html">議長</a><a href="../about/secretariat.html">秘書處</a></div></footer>
 </body>
 </html>
 `;
@@ -235,6 +244,7 @@ function billPage(b) {
 ${b.summary ? '<h2>說明</h2><p class="text">' + esc(b.summary) + '</p>' : ''}
 <h2>提案人</h2><p style="font-size:17px;margin:0">${whoFull || '—'}</p>
 ${files}
+${(() => { const vs = VOTES.filter((v) => v.billId && fileId(v.billId) === fileId(b.id)); return vs.length ? '<h2>表決紀錄（' + vs.length + ' 次）</h2><ul class="list">' + vs.map((v) => voteRow(v)).join('') + '</ul>' : ''; })()}
 </div><aside>${side}</aside></div>${note}
 </main>`;
   const jsonld = { '@context': 'https://schema.org', '@type': 'Legislation', name: b.title, legislationIdentifier: b.id,
@@ -334,7 +344,18 @@ function mpPage(person, bills, curTerm) {
 <div class="grid"><div>
 <h2>提案紀錄（${mine.length} 件）</h2>
 ${mine.length ? '<ul class="list">' + mine.map((b) => billRow(b)).join('') + '</ul>' : '<p>目前沒有提案紀錄。</p>'}
+${(() => { const vs = VOTES.filter((v) => v.named && Object.keys(v.names).some((o) => v.names[o].some((n) => pName(n) === person.name)))
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  if (!vs.length) return '';
+  const pick = (v) => Object.keys(v.names).find((o) => v.names[o].some((n) => pName(n) === person.name));
+  return '<h2>記名表決（' + vs.length + ' 次）</h2><ul class="list">' + vs.slice(0, 60).map((v) => voteRow(v, '・<b>投' + esc(pick(v)) + '</b>')).join('') + '</ul>' +
+    (vs.length > 60 ? '<p>只列出最近 60 次，完整紀錄請到議會服務。</p>' : ''); })()}
 </div><aside>
+${(() => { const ms = MEETINGS.map((m) => { const r = m.att.find((x) => pName(x[0]) === person.name); return r ? [m, r[1]] : null; }).filter(Boolean);
+  if (!ms.length) return '';
+  const c = {}; ms.forEach((x) => { c[x[1]] = (c[x[1]] || 0) + 1; });
+  return '<h2>會議出缺席</h2><p style="font-size:16px;margin:0 0 10px">' + Object.keys(c).map((k) => esc(k) + ' ' + c[k] + ' 次').join('・') + '</p><ul class="plain">' +
+    ms.slice(0, 15).map((x) => '<li><a href="../' + meetFile(x[0]) + '">' + esc(x[0].name) + '</a>（' + esc(slashD(x[0].date)) + '）・' + esc(x[1]) + '</li>').join('') + '</ul>'; })()}
 <h2>委員會與經歷</h2>
 <dl>${es.map((x) => '<dt>第 ' + esc(x.term) + ' 屆</dt><dd>' + esc([x.seat, x.role, (x.committees || []).filter(Boolean).map((c) => c).join('、')].filter(Boolean).join('・') || '學生議員') + '</dd>').join('')}</dl>
 ${coms.length ? '<h3>所屬委員會</h3><ul class="plain">' + coms.map((c) => '<li><a href="../committees/' + urlName(c) + '.html">' + esc(c) + '</a></li>').join('') + '</ul>' : ''}
@@ -377,6 +398,8 @@ ${c.note ? '<div class="note">' + esc(c.note) + '</div>' : ''}
 ${(c.depts || []).length ? '<h2>監督部門</h2><p style="font-size:17px;margin:0">' + c.depts.map(esc).join('、') + '</p>' : ''}
 ${mine.length ? '<h2>審查中的議案（' + open.length + ' 件）</h2>' + (open.length ? '<ul class="list">' + open.map((b) => billRow(b)).join('') + '</ul>' : '<p>目前沒有審查中的議案。</p>') +
   (done.length ? '<h2>曾審查的議案（' + done.length + ' 件）</h2><ul class="list">' + done.map((b) => billRow(b)).join('') + '</ul>' : '') : ''}
+${(() => { const rs = REPORTS.filter((r) => r.com === c.name); return rs.length ? '<h2>建議報告（' + rs.length + ' 份）</h2><ul class="list">' + rs.map(reportRow).join('') + '</ul>' : ''; })()}
+${(() => { const ms = MEETINGS.filter((m) => (m.type === '委員會' || m.type === '其他') && String(m.name || '').includes(c.name)); return ms.length ? '<h2>委員會會議（' + ms.length + ' 場）</h2><ul class="list">' + ms.slice(0, 30).map(meetRow).join('') + '</ul>' : ''; })()}
 </div><aside>
 ${c.former ? '' : c.exOfficio ? '<h2>組成</h2><p style="font-size:16px;margin:0">依職位組成：議長為主席，副議長與各常設委員會主席為委員。</p>'
   : '<h2>第 ' + esc(curTerm) + ' 屆委員（' + members.length + ' 位）</h2>' + (members.length ? '<ul class="plain">' + members.map((p) => '<li>' + link(p) + (p === chair ? '（主席）' : '') + (p.seat ? '<span style="color:var(--muted)">・' + esc(p.seat) + '</span>' : '') + '</li>').join('') + '</ul>' : '<p>尚未公布。</p>')}
@@ -385,6 +408,295 @@ ${c.former ? '' : c.exOfficio ? '<h2>組成</h2><p style="font-size:16px;margin:
   const jsonld = { '@context': 'https://schema.org', '@type': 'GovernmentOrganization', name: c.name, alternateName: c.en || undefined, url,
     parentOrganization: { '@type': 'GovernmentOrganization', name: ORG } };
   return page({ title, desc, url, body, jsonld, type: 'website' });
+}
+
+/* ================= 會議、表決、出缺席 ================= */
+let BILL_INDEX = new Map();   // fileId(議案編號) → 議案
+let VOTES = [];               // 每次表決（names：選項 → 投這個選項的議員）
+let MEETINGS = [];            // 每場會議（att：[姓名, 出缺席]、votes：這場的表決）
+let REPORTS = [];             // 建議報告
+const TODAY = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);   // 臺灣時間
+const slashD = (iso) => String(iso || '').replace(/-/g, '/');
+const WD = ['日', '一', '二', '三', '四', '五', '六'];
+const dateW = (iso) => { const p = String(iso || '').split('-').map(Number); if (p.length < 3 || !p[0]) return slashD(iso); const d = new Date(p[0], p[1] - 1, p[2]); return p[0] + '/' + p[1] + '/' + p[2] + '（' + WD[d.getDay()] + '）'; };
+const cnNum = (n) => { n = +n; const d = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']; if (!(n > 0 && n < 100)) return String(n); return (n >= 20 ? d[Math.floor(n / 10)] + '十' : n >= 10 ? '十' : '') + d[n % 10]; };
+const num = (x) => { const n = parseInt(x, 10); return isNaN(n) ? 0 : n; };
+const VOTE_OPTS = (v) => v.kind === '人事案' ? [['同意', 'yes'], ['不同意', 'no']] : [['贊成', 'yes'], ['反對', 'no'], ['棄權', 'abs']];
+const tally = (v) => VOTE_OPTS(v).map((o) => o[0] + ' ' + num(v[o[1]])).join('・');
+const resCls = (v) => /不通過|否決|未通過|不同意/.test(v.result || '') ? 'back' : v.result ? 'ok' : 'gray';
+const voteFile = (v) => 'votes/' + fileId(v.id) + '.html';
+const meetFile = (m) => 'meetings/' + m.key + '.html';
+const reportFile = (r) => 'reports/' + fileId(r.id) + '.html';
+const mpLink = (nm) => PEOPLE_INDEX && PEOPLE_INDEX.has(pName(nm)) ? '<a href="../mp/' + urlName(pName(nm)) + '.html">' + esc(nm) + '</a>' : esc(nm);
+const comLink = (c) => COM_INDEX && COM_INDEX.has(c) ? '<a href="../committees/' + urlName(c) + '.html">' + esc(c) + '</a>' : esc(c);
+const voteRow = (v, extra = '') => '<li><a href="../' + voteFile(v) + '">' + esc(v.title) + '</a>　<span class="badge ' + resCls(v) + '">' + esc(v.result || '—') + '</span>' +
+  '<br><span class="id">' + esc([v.date && slashD(v.date), v.meeting, tally(v)].filter(Boolean).join('・')) + extra + '</span></li>';
+const meetRow = (m) => '<li><span class="id">' + esc(dateW(m.date)) + '</span><a href="../' + meetFile(m) + '">' + esc(m.name) + '</a>' +
+  (m.votes.length ? '<span class="id" style="margin-left:10px">表決 ' + m.votes.length + ' 次</span>' : '') + '</li>';
+
+function buildVotes(vd) {
+  const list = (vd.votes || []).map((v, idx) => { const x = Object.assign({}, v, { idx, names: {} }); VOTE_OPTS(x).forEach((o) => { x.names[o[0]] = []; }); return x; });
+  Object.keys(vd.detail || {}).forEach((nm) => (vd.detail[nm] || []).forEach((r) => { const v = list[r[0]]; if (v && v.named && v.names[r[1]]) v.names[r[1]].push(nm); }));
+  return list.filter((v) => v.id && v.title);
+}
+function buildMeetings(items, att, votes) {
+  const out = [], byKey = new Map();
+  // 會議檔名：有編號用編號，沒有就用「日期-名稱雜湊」，網址只含英數字
+  const keyOf = (m) => m.id ? fileId(m.id) : fileId(m.date || 'x') + '-' + crypto.createHash('sha1').update(String(m.name || '')).digest('hex').slice(0, 6);
+  const add = (m) => { const k = keyOf(m); if (byKey.has(k)) return byKey.get(k); const x = Object.assign({}, m, { key: k, att: [], votes: [] }); byKey.set(k, x); out.push(x); return x; };
+  (items || []).filter((m) => m && m.date && m.name).forEach(add);
+  const find = (m) => (m.id && byKey.get(fileId(m.id))) || out.find((x) => x.date === m.date && x.name === m.name);
+  if (att) {
+    const am = (att.meetings || []).map((m) => (m && m.date && m.name ? find(m) || add(m) : null));
+    Object.keys(att.records || {}).forEach((nm) => (att.records[nm] || []).forEach((r) => { const m = am[r[0]]; if (m) m.att.push([nm, r[1]]); }));
+  }
+  for (const v of votes) {
+    const same = out.filter((m) => m.date === v.date);
+    const m = same.find((x) => x.name === v.meeting) || same.find((x) => v.meeting && (x.name.includes(v.meeting) || v.meeting.includes(x.name))) || (same.length === 1 ? same[0] : null);
+    if (m) { m.votes.push(v); v.mtg = m; }
+  }
+  out.sort((a, b) => ((b.date || '') + (b.start || '')).localeCompare((a.date || '') + (a.start || '')));
+  return out;
+}
+
+function votePage(v) {
+  const url = SITE + voteFile(v);
+  const opts = VOTE_OPTS(v), cnt = opts.map((o) => num(v[o[1]]));
+  const bill = v.billId && BILL_INDEX.get(fileId(v.billId));
+  const title = v.title + '｜表決結果｜' + ORG;
+  const desc = shortDesc(ORG + (v.meeting || '') + (v.date ? '（' + slashD(v.date) + '）' : '') + '表決「' + v.title + '」：' + (v.result || '') + '，' + tally(v) + '。' +
+    (v.named ? '記名表決，公開每位議員的投票。' : '不記名表決。'), 140);
+  const groups = v.named
+    ? opts.map((o) => { const ns = v.names[o[0]].slice().sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+      return '<h3>' + o[0] + '（' + ns.length + ' 人）</h3>' + (ns.length ? '<p style="font-size:17px;margin:0">' + ns.map(mpLink).join('、') + '</p>' : '<p style="margin:0;color:var(--muted)">沒有議員投' + o[0] + '。</p>'); }).join('')
+    : '<p style="font-size:17px">這是不記名表決，只公開總票數與結果，不公開個人投票。</p>';
+  const crumbs = [['議會服務', '../'], ['會議', '../meetings/']].concat(v.mtg ? [[v.mtg.name, '../' + meetFile(v.mtg)]] : []).concat([['表決']]);
+  const body = header(crumbs, v.title, [v.meeting, v.date && dateW(v.date), v.named ? '記名表決' : '不記名表決', v.kind]) + `
+<main class="in">
+<div class="bar"><span class="meta"><span class="badge ${resCls(v)}">${esc(v.result || '—')}</span>${opts.map((o, n) => '<span>' + o[0] + ' <b>' + cnt[n] + '</b> 票</span>').join('')}${v.rule ? '<span>表決方式：' + esc(v.rule) + '</span>' : ''}</span>
+<a class="btn" href="../mp.html#vote/${esc(encodeURIComponent(v.id))}">在議會服務查看</a></div>
+<div class="grid"><div>
+<h2>${v.named ? '記名明細' : '投票方式'}</h2>${groups}
+</div><aside>
+${bill ? '<h2>相關議案</h2><ul class="list">' + billRow(bill) + '</ul>' : v.billId ? '<h2>相關議案</h2><p>' + esc(v.billId) + '</p>' : ''}
+${v.mtg ? '<h2>會議</h2><p style="font-size:16px;margin:0"><a href="../' + meetFile(v.mtg) + '">' + esc(v.mtg.name) + '</a><br>' + esc(dateW(v.mtg.date)) + '</p>' : ''}
+</aside></div>${note}
+</main>`;
+  return page({ title, desc, url, body });
+}
+
+const ATT_ORDER = ['出席', '請假', '缺席'];
+function meetPage(m) {
+  const url = SITE + meetFile(m);
+  const when = dateW(m.date) + (m.start ? ' ' + m.start + (m.end ? '–' + m.end : '') : '');
+  const g = {}; m.att.forEach(([n, s]) => { (g[s] = g[s] || []).push(n); });
+  const sts = ATT_ORDER.filter((s) => g[s]).concat(Object.keys(g).filter((s) => !ATT_ORDER.includes(s)));
+  const mbills = [...new Set(m.votes.map((v) => v.billId).filter(Boolean))].map((id) => BILL_INDEX.get(fileId(id))).filter(Boolean);
+  const past = (m.date || '') < TODAY;
+  const title = m.name + '（' + slashD(m.date) + '）｜會議｜' + ORG;
+  const desc = shortDesc(ORG + m.name + '，' + when + (m.place ? '，地點：' + m.place : '') + '。' + (g['出席'] ? '出席 ' + g['出席'].length + ' 人。' : '') +
+    (m.votes.length ? '共 ' + m.votes.length + ' 次表決：' + m.votes.map((v) => v.title + '（' + (v.result || '') + '）').join('、') : ''), 140);
+  const body = header([['議會服務', '../'], ['會議', './'], [m.name]], m.name, [m.type, when, m.place]) + `
+<main class="in">
+<div class="bar"><span class="meta"><span class="badge ${past ? 'gray' : ''}">${past ? '已召開' : '即將召開'}</span>${m.link ? '<a href="' + esc(m.link) + '" rel="noopener">會議直播／錄影</a>' : ''}</span>
+<a class="btn" href="../">在議會服務查看會議期程</a></div>
+<div class="grid"><div>
+${m.note ? '<div class="note" style="margin-top:20px">' + esc(m.note) + '</div>' : ''}
+<h2>表決（${m.votes.length} 次）</h2>
+${m.votes.length ? '<ul class="list">' + m.votes.map((v) => voteRow(v)).join('') + '</ul>' : '<p>' + (past ? '這場會議沒有表決紀錄。' : '會議還沒召開。') + '</p>'}
+${mbills.length ? '<h2>表決的議案</h2><ul class="list">' + mbills.map((b) => billRow(b)).join('') + '</ul>' : ''}
+</div><aside>
+<h2>出缺席</h2>
+${sts.length ? sts.map((s) => '<h3>' + esc(s) + '（' + g[s].length + ' 人）</h3><p style="font-size:16px;margin:0">' + g[s].slice().sort((a, b) => a.localeCompare(b, 'zh-Hant')).map(mpLink).join('、') + '</p>').join('') : '<p>' + (past ? '秘書處還沒有登記這場會議的出缺席。' : '會議還沒召開。') + '</p>'}
+</aside></div>${note}
+</main>`;
+  const jsonld = { '@context': 'https://schema.org', '@type': 'Event', name: m.name, startDate: m.date + (m.start ? 'T' + m.start + ':00+08:00' : ''),
+    location: m.place ? { '@type': 'Place', name: m.place } : undefined, organizer: { '@type': 'GovernmentOrganization', name: ORG }, url };
+  return page({ title, desc, url, body, jsonld });
+}
+function meetIndex() {
+  const years = new Map();
+  for (const m of MEETINGS) { const y = String(m.date || '').slice(0, 4) || '其他'; if (!years.has(y)) years.set(y, []); years.get(y).push(m); }
+  const body = header([['議會服務', '../'], ['會議']], '會議', ['共 ' + MEETINGS.length + ' 場', '常會、臨時會與委員會會議']) + `
+<main class="in">
+<p style="margin:24px 0 0;font-size:16px">每場會議的時間地點、出缺席與表決結果。會議月曆與直播請到 <a href="../">議會服務首頁</a>。</p>
+${[...years.keys()].map((y) => '<h2>' + esc(y) + ' 年（' + years.get(y).length + ' 場）</h2><ul class="list">' + years.get(y).map(meetRow).join('') + '</ul>').join('\n')}
+</main>`;
+  return page({ title: '會議與表決紀錄｜' + ORG, desc: ORG + '歷次會議清單：常會、臨時會與委員會會議的時間、地點、出缺席與表決結果。', url: SITE + 'meetings/', body, type: 'website' });
+}
+
+/* ================= 建議報告 ================= */
+// 委員會說明欄是秘書處貼上的 HTML：只留段落、粗體、斜體、清單、表格、圖片，其他標籤和屬性全部拿掉
+function cleanHtml(html) {
+  const OK = new Set(['p', 'br', 'b', 'strong', 'i', 'em', 'ol', 'ul', 'li', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'img']);
+  let s = String(html || '').replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|iframe|object|embed|svg|math|template)\b[\s\S]*?<\/\1\s*>/gi, '');
+  return s.replace(/<\/?([a-zA-Z0-9]+)([^>]*)>/g, (all, tag, attrs) => {
+    const t = tag.toLowerCase(), close = all[1] === '/';
+    if (!OK.has(t)) return '';
+    if (t === 'b' || t === 'strong') return close ? '</strong>' : '<strong>';
+    if (close) return t === 'img' || t === 'br' ? '' : '</' + t + '>';
+    if (t === 'img') {
+      const m = attrs.match(/\ssrc\s*=\s*("([^"]*)"|'([^']*)')/i), src = m ? (m[2] || m[3] || '') : '';
+      if (/^photos\/reports\/[\w.-]+$/.test(src)) return '<img src="../' + esc(src) + '" alt="" loading="lazy">';
+      if (/^https:\/\/[^\s"'<>]+$/.test(src)) return '<img src="' + esc(src) + '" alt="" loading="lazy">';
+      return '';
+    }
+    if (t === 'td' || t === 'th') {
+      const keep = ['colspan', 'rowspan'].map((a) => { const m = attrs.match(new RegExp('\\s' + a + '\\s*=\\s*["\']?(\\d{1,2})', 'i')); return m ? ' ' + a + '="' + m[1] + '"' : ''; }).join('');
+      return '<' + t + keep + '>';
+    }
+    return '<' + t + '>';
+  });
+}
+const htmlText = (html) => cleanHtml(html).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+const ptsOf = (ch) => [].concat(...(ch.items || []).map((it) => it.points || []));
+const deptOf = (ch) => ch.deptName || ch.dept || '';
+function chState(r, ch) {
+  const ps = ptsOf(ch), done = ps.filter((p) => p.r).length;
+  if (ps.length && done >= ps.length) return '已回覆';
+  if (done) return '待補回覆';
+  if (ch.noDuty) return '無回覆義務';
+  return r.due && r.due < TODAY ? '逾期未回覆' : '待回覆';
+}
+const stCls = (st) => st === '已回覆' || st === '採納' ? 'ok' : st === '逾期未回覆' || st === '不採納' ? 'back' : st === '無回覆義務' || st === '研議中' ? 'gray' : '';
+const reportRow = (r) => { const sts = r.chapters.map((ch) => chState(r, ch)), all = sts.every((s) => s === '已回覆' || s === '無回覆義務'), late = sts.includes('逾期未回覆');
+  return '<li><span class="id">' + esc(r.id) + '</span><a href="../' + reportFile(r) + '">' + esc(r.title) + '</a>　<span class="badge ' + (late ? 'back' : all ? 'ok' : '') + '">' + (late ? '有部門逾期' : all ? '已全部回覆' : '待回覆') + '</span>' +
+    '<br><span class="id">' + esc([r.com, r.date && slashD(r.date)].filter(Boolean).join('・')) + '</span></li>'; };
+function reportPage(r) {
+  const url = SITE + reportFile(r);
+  const npts = r.chapters.reduce((n, ch) => n + ptsOf(ch).length, 0);
+  const NUM = (i) => cnNum(i + 1);
+  const title = r.title + '｜' + r.com + '建議報告｜' + ORG;
+  const desc = shortDesc(r.com + '建議報告（' + r.id + '）：' + (r.intro ? r.intro + ' ' : '') + '受建議部門：' + r.chapters.map(deptOf).join('、') + '，共 ' + npts + ' 點建議與學生會回覆。', 140);
+  const chs = r.chapters.map((ch, ci) => {
+    const st = chState(r, ch), ov = r.overall && r.overall[ch.dept];
+    return '<h2 id="s' + ci + '">' + NUM(ci) + '、' + esc(ch.name) + '</h2><p class="id" style="margin:-4px 0 12px">由 ' + esc(deptOf(ch)) + ' 回覆　<span class="badge ' + stCls(st) + '">' + esc(st) + '</span></p>' +
+      (ov ? '<div class="note"><strong>' + esc(deptOf(ch)) + '整體回應（' + esc(slashD(ov.date)) + '）：</strong>' + esc(ov.text) + '</div>' : '') +
+      (ch.items || []).map((it, ii) => {
+        const multi = (it.points || []).length > 1;
+        return '<h3>（' + NUM(ii) + '）' + esc(it.title) + '</h3>' + (htmlText(it.why) || /<img/i.test(it.why || '') ? '<div class="doc">' + cleanHtml(it.why) + '</div>' : '') +
+          (it.points || []).map((p, pi) => '<div class="rec"><strong>' + esc(multi ? (it.label || '建議') + '・第 ' + (pi + 1) + ' 點' : it.label || '建議') + '：</strong>' + esc(p.text) + '</div>' +
+            (p.r ? '<div class="ans"><strong>' + esc(deptOf(ch)) + ' 回覆</strong>　<span class="badge ' + stCls(p.r.adopt) + '">' + esc(p.r.adopt || '已回覆') + '</span>' +
+              (p.r.progress ? '　<span class="badge gray">辦理情形：' + esc(p.r.progress) + '</span>' : '') + '<span class="id" style="margin-left:10px">' + esc(slashD(p.r.date)) + '</span>' +
+              '<p class="text" style="margin-top:6px">' + esc(p.r.text) + '</p>' + (p.r.when ? '<p class="id" style="margin:4px 0 0">預計完成：' + esc(String(p.r.when).replace('-', ' 年 ').replace(/ 0?(\d+)$/, ' $1')) + ' 月</p>' : '') + '</div>'
+              : '<div class="ans wait">' + esc(deptOf(ch)) + (ch.noDuty ? '　無回覆義務，目前沒有回覆' : r.due && r.due < TODAY ? '　已超過回覆期限（' + esc(slashD(r.due)) + '），尚未回覆' : '　尚未回覆・期限 ' + esc(slashD(r.due))) + '</div>')).join('');
+      }).join('');
+  }).join('');
+  const body = header([['議會服務', '../'], ['建議報告', './'], [r.id]], r.title, ['第' + cnNum(r.term || '') + '屆', r.com, r.date && slashD(r.date) + ' ' + (r.meeting || '') + '通過']) + `
+<main class="in">
+<div class="bar"><span class="meta"><span>報告 ${esc(r.id)}</span>${r.due ? '<span>回覆期限 ' + esc(slashD(r.due)) + '</span>' : ''}<span>建議 ${npts} 點</span></span>
+<a class="btn" href="../reports.html#${esc(encodeURIComponent(r.id))}">在議會服務查看</a></div>
+<div class="grid"><div class="report">
+${r.intro ? String(r.intro).split(/\n+/).map((x) => '<p class="text" style="margin:20px 0 0">' + esc(x) + '</p>').join('') : ''}
+${chs}
+</div><aside>
+<h2>受建議部門</h2><ul class="plain">${r.chapters.map((ch, i) => '<li><a href="#s' + i + '">' + NUM(i) + '、' + esc(ch.name) + '</a>　<span class="badge ' + stCls(chState(r, ch)) + '">' + esc(chState(r, ch)) + '</span></li>').join('')}</ul>
+<h2>提出的委員會</h2><p style="font-size:16px;margin:0">${comLink(r.com)}</p>
+</aside></div>${note}
+</main>`;
+  const jsonld = { '@context': 'https://schema.org', '@type': 'Report', name: r.title, identifier: r.id, datePublished: r.date || undefined, url, inLanguage: 'zh-Hant-TW',
+    author: { '@type': 'GovernmentOrganization', name: ORG + r.com } };
+  return page({ title, desc, url, body, jsonld });
+}
+function reportIndex() {
+  const terms = new Map();
+  for (const r of REPORTS) { const t = String(r.term || '其他'); if (!terms.has(t)) terms.set(t, []); terms.get(t).push(r); }
+  const body = header([['議會服務', '../'], ['建議報告']], '委員會建議報告', ['共 ' + REPORTS.length + ' 份', '附學生會各部門回覆']) + `
+<main class="in">
+<p style="margin:24px 0 0;font-size:16px">學生議會各委員會對學生會提出的建議報告，以及各部門的回覆。想依委員會、部門或回覆狀態篩選，請到 <a href="../reports.html">議會服務・建議報告</a>。</p>
+${[...terms.keys()].sort((a, b) => (+b || 0) - (+a || 0)).map((t) => '<h2>' + (t === '其他' ? '其他' : '第 ' + esc(t) + ' 屆') + '（' + terms.get(t).length + ' 份）</h2><ul class="list">' + terms.get(t).map(reportRow).join('') + '</ul>').join('\n')}
+</main>`;
+  return page({ title: '委員會建議報告｜' + ORG, desc: ORG + '各委員會對學生會的建議報告，以及學生會各部門逐點的回覆與辦理情形。', url: SITE + 'reports/', body, type: 'website' });
+}
+
+/* ================= 清單頁：學生議員、委員會 ================= */
+function mpIndex(curTerm) {
+  const people = [...PEOPLE_INDEX.values()];
+  const now = people.filter((p) => p.entries[0].term === curTerm && p.entries[0].on !== false);
+  const past = people.filter((p) => !now.includes(p)).sort((a, b) => b.entries[0].term - a.entries[0].term || a.name.localeCompare(b.name, 'zh-Hant'));
+  const seats = new Map();
+  for (const p of now) { const s = p.entries[0].seat || '其他'; if (!seats.has(s)) seats.set(s, []); seats.get(s).push(p); }
+  const rank = (s) => { const i = SEAT_ORDER.indexOf(String(s).replace(/選舉?區$/, '')); return i === -1 ? 99 : i; };
+  const row = (p) => '<li><a href="' + urlName(p.name) + '.html">' + esc(p.name) + '</a>' + (p.entries[0].role ? '<span class="id" style="margin-left:10px">' + esc(p.entries[0].role) + '</span>' : '') + '</li>';
+  const body = header([['議會服務', '../'], ['學生議員']], '學生議員', ['第 ' + curTerm + ' 屆在任 ' + now.length + ' 位', '歷屆共 ' + people.length + ' 位']) + `
+<main class="in">
+<p style="margin:24px 0 0;font-size:16px">學生議會議員依學院選區選出。照片、表決與出席紀錄請到 <a href="../mp.html">議會服務・學生議員</a>。</p>
+${[...seats.keys()].sort((a, b) => rank(a) - rank(b)).map((s) => '<h2>' + esc(s) + '</h2><ul class="list">' + seats.get(s).map(row).join('') + '</ul>').join('\n')}
+${past.length ? '<h2>歷屆學生議員</h2><ul class="list">' + past.map((p) => '<li><a href="' + urlName(p.name) + '.html">' + esc(p.name) + '</a><span class="id" style="margin-left:10px">第 ' + esc(p.entries.map((e) => e.term).reverse().join('、')) + ' 屆</span></li>').join('') + '</ul>' : ''}
+</main>`;
+  return page({ title: '學生議員名單｜' + ORG, desc: ORG + '第 ' + curTerm + ' 屆學生議員名單（依學院選區），以及歷屆學生議員；點選可看每位議員的提案、表決與出席紀錄。', url: SITE + 'mp/', body, type: 'website' });
+}
+function comIndex(committees) {
+  const kinds = new Map();
+  for (const c of committees) { const k = c.former ? '已解散的委員會' : c.kind || '委員會'; if (!kinds.has(k)) kinds.set(k, []); kinds.get(k).push(c); }
+  const body = header([['議會服務', '../'], ['委員會']], '委員會', ['共 ' + committees.length + ' 個']) + `
+<main class="in">
+<p style="margin:24px 0 0;font-size:16px">常設委員會審查議案並監督學生會各部門；特種委員會處理議會內部事務。</p>
+${[...kinds.keys()].map((k) => '<h2>' + esc(k) + '</h2><ul class="list">' + kinds.get(k).map((c) => '<li><a href="' + urlName(c.name) + '.html">' + esc(c.name) + '</a>' + (c.en ? '<span class="id" style="margin-left:10px">' + esc(c.en) + '</span>' : '') +
+  ((c.duties || [])[0] ? '<br><span class="id">' + esc(shortDesc(c.duties[0], 70)) + '</span>' : '') + '</li>').join('') + '</ul>').join('\n')}
+</main>`;
+  return page({ title: '委員會｜' + ORG, desc: ORG + '各委員會的職權、監督部門、委員名單、審查議案與建議報告。', url: SITE + 'committees/', body, type: 'website' });
+}
+
+/* ================= 議長、秘書處 ================= */
+function speakerPage(sp, meets) {
+  const url = SITE + 'about/speaker.html';
+  const hist = (sp.history || []).slice().sort((a, b) => (+b.term || 0) - (+a.term || 0));
+  const cur = hist.find((h) => h.cur) || hist.find((h) => String(h.term) === String(sp.term)) || null;
+  const s = sp.speaker || {};
+  const name = (cur && cur.name) || s.name || '';
+  const photo = (cur && cur.photo) || s.photo || '';
+  const past = hist.filter((h) => h !== cur);
+  const up = (meets || []).filter((m) => ['常會', '臨時會'].includes(m.type) && (m.date || '') >= TODAY).sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''))).slice(0, 5);
+  const sched = (sp.schedule || []).filter((x) => (x.date || '') >= TODAY).slice(0, 8);
+  const title = (name ? name + '｜' : '') + '學生議會議長｜' + ORG;
+  const desc = shortDesc(ORG + '議長' + (name ? '：第 ' + (sp.term || '') + ' 屆議長' + name + '。' : '。') + (cur && cur.bio ? cur.bio : '議長主持常會與臨時會，對外代表學生議會。') + (past.length ? '歷任議長：' + past.map((h) => h.name).join('、') : ''), 140);
+  const body = header([['議會服務', '../'], ['議長']], '學生議會議長', [sp.term && '第 ' + sp.term + ' 屆', name], 'The Speaker') + `
+<main class="in">
+<div class="bar"><div class="person">${photo ? '<img src="' + esc(photoUrl(photo)) + '" alt="' + esc(name) + '的照片" loading="lazy">' : ''}<p style="margin:0;font-size:17px">${name ? '第 ' + esc(sp.term || '') + ' 屆議長 <b>' + mpLink(name) + '</b>' + (cur && cur.seat ? '（' + esc(cur.seat) + '）' : '') + (cur && cur.period ? '<br>任期：' + esc(cur.period) : '') : '議長資料尚未公布。'}</p></div>
+<a class="btn" href="../speaker.html">在議會服務查看</a></div>
+<div class="grid"><div>
+${cur && cur.bio ? '<h2>議長簡介</h2><p class="text">' + esc(cur.bio) + '</p>' : ''}
+${(sp.traditions || []).length ? '<h2>議會傳統</h2>' + sp.traditions.map((t) => '<h3>' + esc(t.title) + '</h3><p class="text">' + esc(t.desc) + '</p>').join('') : ''}
+<h2>歷任議長</h2>
+${past.length ? '<ul class="list">' + past.map((h) => '<li><span class="id">第 ' + esc(h.term) + ' 屆' + (h.period ? '・' + esc(h.period) : '') + '</span>' + mpLink(h.name) + (h.seat ? '<span class="id" style="margin-left:10px">' + esc(h.seat) + '</span>' : '') +
+  (h.bio ? '<br><span class="id">' + esc(shortDesc(h.bio, 120)) + '</span>' : '') + '</li>').join('') + '</ul>' : '<p>尚未登錄。</p>'}
+</div><aside>
+<h2>議長主持的會議</h2>
+${up.length ? '<ul class="plain">' + up.map((m) => { const mm = MEETINGS.find((x) => x.date === m.date && x.name === m.name); return '<li>' + esc(dateW(m.date)) + (m.start ? ' ' + esc(m.start) : '') + '<br>' + (mm ? '<a href="../' + meetFile(mm) + '">' + esc(m.name) + '</a>' : esc(m.name)) + '</li>'; }).join('') + '</ul>' : '<p>目前沒有排定的常會或臨時會。</p>'}
+${sched.length ? '<h2>公開行程</h2><ul class="plain">' + sched.map((x) => '<li>' + esc(dateW(x.date)) + (x.time ? ' ' + esc(x.time) : '') + '<br>' + esc(x.title) + (x.place ? '・' + esc(x.place) : '') + '</li>').join('') + '</ul>' : ''}
+</aside></div>${note}
+</main>`;
+  const jsonld = name ? { '@context': 'https://schema.org', '@type': 'Person', name, jobTitle: '學生議會議長', url, memberOf: { '@type': 'GovernmentOrganization', name: ORG } } : null;
+  return page({ title, desc, url, body, jsonld, type: 'profile', image: photo ? new URL(photoUrl(photo), url).href : undefined });
+}
+function secretariatDuties() {
+  try {
+    const src = fs.readFileSync(path.join(ROOT, 'secretariat.html'), 'utf8');
+    const m = src.match(/<ul id="dutList"[^>]*>([\s\S]*?)<\/ul>/);
+    if (!m) return [];
+    return [...m[1].matchAll(/<li>\s*<b>([\s\S]*?)<\/b>\s*<span>([\s\S]*?)<\/span>\s*<\/li>/g)].map((x) => [x[1].replace(/<[^>]+>/g, '').trim(), x[2].replace(/<[^>]+>/g, '').trim()]);
+  } catch (e) { return []; }
+}
+function secretariatPage(sd) {
+  const url = SITE + 'about/secretariat.html';
+  const terms = Object.keys(sd.terms || {}).sort((a, b) => b - a);
+  const cur = String(sd.term || terms[0] || '');
+  const duties = secretariatDuties();
+  const now = (sd.terms || {})[cur] || [];
+  const title = '學生議會秘書處｜' + ORG;
+  const desc = shortDesc(ORG + '秘書處：' + duties.map((d) => d[0]).join('、') + '。' + (now.length ? '第 ' + cur + ' 屆成員：' + now.map((m) => m.name + (m.pos ? '（' + m.pos + '）' : '')).join('、') : ''), 140);
+  const body = header([['議會服務', '../'], ['秘書處']], '學生議會秘書處', [cur && '第 ' + cur + ' 屆', now.length && now.length + ' 位成員']) + `
+<main class="in">
+<div class="bar"><span class="meta"><span>聯絡信箱：<a href="mailto:ntpuscs@gmail.com">ntpuscs@gmail.com</a></span></span>
+<a class="btn" href="../secretariat.html">在議會服務查看</a></div>
+<div class="grid"><div>
+${duties.length ? '<h2>秘書處的工作</h2><dl>' + duties.map((d) => '<dt>' + esc(d[0]) + '</dt><dd>' + esc(d[1]) + '</dd>').join('') + '</dl>' : ''}
+</div><aside>
+${terms.map((t) => '<h2>第 ' + esc(t) + ' 屆' + (t === cur ? '（本屆）' : '') + '</h2>' + ((sd.terms[t] || []).length ? '<ul class="plain">' + sd.terms[t].map((m) => '<li>' + esc(m.name) + (m.pos ? '<span style="color:var(--muted)">・' + esc(m.pos) + '</span>' : '') + '</li>').join('') + '</ul>' : '<p>尚未登錄。</p>')).join('')}
+</aside></div>${note}
+</main>`;
+  return page({ title, desc, url, body, type: 'website' });
 }
 
 /* ================= 主程式 ================= */
@@ -405,6 +717,14 @@ const [billData, histData, peopleData, lawData] = await Promise.all([
   source('people', '議員名單', API + '?type=people', (o) => o.terms),
   source('laws', '法規資料', LAW_API + '?action=data', (o) => o.laws)
 ]);
+const [voteData, attData, meetData, sugData, spkData, secData] = await Promise.all([
+  source('votes', '表決紀錄', API + '?type=votes', (o) => o.votes),
+  source('attendance', '出缺席', API + '?type=attendance', (o) => o.records || o.meetings),
+  source('meetings', '會議期程', API + '?type=meetings', (o) => o.items),
+  source('suggestions', '建議報告', API + '?type=suggestions', (o) => o.reports),
+  source('speaker', '議長資料', API + '?type=speaker', (o) => o.history || o.speaker),
+  source('secretariat', '秘書處成員', API + '?type=secretariat', (o) => o.terms)
+]);
 
 // 議案
 let bills = [];
@@ -415,6 +735,13 @@ if (billData) {
   bills = cur.concat(hist).filter((b) => { const k = fileId(b.id); if (seen.has(k)) return false; seen.add(k); return true; });
   bills.sort((a, b) => (+termOf(b) || 0) - (+termOf(a) || 0) || String(b.id).localeCompare(String(a.id), 'en', { numeric: true }));
 }
+// 某一類資料格式不對時只略過那一類，不影響其他頁面部署
+const safe = (label, fn) => { try { return fn(); } catch (e) { console.log('::warning::' + label + '產生失敗，這次略過（' + e.message + '）'); } };
+BILL_INDEX = new Map(bills.map((b) => [fileId(b.id), b]));
+if (voteData) VOTES = safe('表決紀錄', () => buildVotes(voteData)) || [];
+MEETINGS = safe('會議', () => buildMeetings(meetData && meetData.items, attData, VOTES)) || [];
+if (sugData) REPORTS = safe('建議報告', () => (sugData.reports || []).filter((r) => r.id && r.title && Array.isArray(r.chapters))
+  .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))) || [];
 // 議員、委員會（先建索引，議案頁才能連過去）
 const curTerm = String((peopleData && peopleData.term) || Object.keys((peopleData && peopleData.terms) || {}).sort((a, b) => b - a)[0] || '');
 if (peopleData) PEOPLE_INDEX = buildPeople(peopleData);
@@ -440,7 +767,24 @@ for (const c of committees) {
   write('committees/' + fileName(c.name) + '.html', comPage(c, peopleData, bills, curTerm));
   sitemapUrls.push({ loc: SITE + 'committees/' + urlName(c.name) + '.html' });
 }
+write('committees/index.html', comIndex(committees));
+sitemapUrls.push({ loc: SITE + 'committees/' });
 console.log('委員會頁：' + committees.length + ' 個');
+if (PEOPLE_INDEX) safe('議員清單', () => { write('mp/index.html', mpIndex(curTerm)); sitemapUrls.push({ loc: SITE + 'mp/' }); });
+for (const v of VOTES) safe('表決頁 ' + v.id, () => { write(voteFile(v), votePage(v)); sitemapUrls.push({ loc: SITE + voteFile(v) }); });
+console.log('表決頁：' + VOTES.length + ' 次');
+if (MEETINGS.length) {
+  for (const m of MEETINGS) safe('會議頁 ' + m.name, () => { write(meetFile(m), meetPage(m)); sitemapUrls.push({ loc: SITE + meetFile(m) }); });
+  safe('會議清單', () => { write('meetings/index.html', meetIndex()); sitemapUrls.push({ loc: SITE + 'meetings/' }); });
+}
+console.log('會議頁：' + MEETINGS.length + ' 場');
+if (sugData) {
+  for (const r of REPORTS) safe('建議報告 ' + r.id, () => { write(reportFile(r), reportPage(r)); sitemapUrls.push({ loc: SITE + reportFile(r) }); });
+  safe('建議報告清單', () => { write('reports/index.html', reportIndex()); sitemapUrls.push({ loc: SITE + 'reports/' }); });
+  console.log('建議報告頁：' + REPORTS.length + ' 份');
+}
+if (spkData) safe('議長頁', () => { write('about/speaker.html', speakerPage(spkData, meetData && meetData.items)); sitemapUrls.push({ loc: SITE + 'about/speaker.html' }); });
+if (secData) safe('秘書處頁', () => { write('about/secretariat.html', secretariatPage(secData)); sitemapUrls.push({ loc: SITE + 'about/secretariat.html' }); });
 const lawUrls = [];
 if (lawData) {
   const hist = lawData.history || [];
