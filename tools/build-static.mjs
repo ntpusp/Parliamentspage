@@ -435,8 +435,10 @@ const voteRow = (v, extra = '') => '<li><a href="../' + voteFile(v) + '">' + esc
 const meetRow = (m) => '<li><span class="id">' + esc(dateW(m.date)) + '</span><a href="../' + meetFile(m) + '">' + esc(m.name) + '</a>' +
   (m.votes.length ? '<span class="id" style="margin-left:10px">表決 ' + m.votes.length + ' 次</span>' : '') + '</li>';
 
+// 表決系統的日期可能是 2026/11/26 或 2026/11/26 19:30，統一成 2026-11-26，才能和會議期程對上
+const normDate = (d) => { const m = String(d || '').match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/); return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : String(d || ''); };
 function buildVotes(vd) {
-  const list = (vd.votes || []).map((v, idx) => { const x = Object.assign({}, v, { idx, names: {} }); VOTE_OPTS(x).forEach((o) => { x.names[o[0]] = []; }); return x; });
+  const list = (vd.votes || []).map((v, idx) => { const x = Object.assign({}, v, { idx, names: {}, date: normDate(v.date || v.start) }); VOTE_OPTS(x).forEach((o) => { x.names[o[0]] = []; }); return x; });
   Object.keys(vd.detail || {}).forEach((nm) => (vd.detail[nm] || []).forEach((r) => { const v = list[r[0]]; if (v && v.named && v.names[r[1]]) v.names[r[1]].push(nm); }));
   return list.filter((v) => v.id && v.title);
 }
@@ -445,10 +447,10 @@ function buildMeetings(items, att, votes) {
   // 會議檔名：有編號用編號，沒有就用「日期-名稱雜湊」，網址只含英數字
   const keyOf = (m) => m.id ? fileId(m.id) : fileId(m.date || 'x') + '-' + crypto.createHash('sha1').update(String(m.name || '')).digest('hex').slice(0, 6);
   const add = (m) => { const k = keyOf(m); if (byKey.has(k)) return byKey.get(k); const x = Object.assign({}, m, { key: k, att: [], votes: [] }); byKey.set(k, x); out.push(x); return x; };
-  (items || []).filter((m) => m && m.date && m.name).forEach(add);
+  (items || []).filter((m) => m && m.date && m.name).map((m) => Object.assign({}, m, { date: normDate(m.date) })).forEach(add);
   const find = (m) => (m.id && byKey.get(fileId(m.id))) || out.find((x) => x.date === m.date && x.name === m.name);
   if (att) {
-    const am = (att.meetings || []).map((m) => (m && m.date && m.name ? find(m) || add(m) : null));
+    const am = (att.meetings || []).map((m) => (m && m.date && m.name ? (m = Object.assign({}, m, { date: normDate(m.date) }), find(m) || add(m)) : null));
     Object.keys(att.records || {}).forEach((nm) => (att.records[nm] || []).forEach((r) => { const m = am[r[0]]; if (m) m.att.push([nm, r[1]]); }));
   }
   for (const v of votes) {
