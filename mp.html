@@ -230,9 +230,9 @@ a.cvrow:hover{background:var(--paper)}
 .cvnote{margin:0 0 16px;font-size:16px;line-height:1.7;color:var(--text2);max-width:44em}
 @media (max-width:700px){.cvvote{grid-template-columns:72px minmax(0,1fr)}.cvvote .r{grid-column:2}.vtag{min-height:52px;font-size:16px}}
 
-/* 沒有照片時的示意圖（noface.png／夜間 noface-dark.png，去背；底色同照片框的米黃色） */
-.nf{position:absolute;inset:0;background:var(--paper) url(noface.png) 50% 100%/86% auto no-repeat;pointer-events:none}
-html[data-theme="dark"] .nf{background-image:url(noface-dark.png)}
+/* 沒有照片時的示意圖（flork.png／夜間 flork-dark.png，去背；底色同照片框的米黃色） */
+.nf{position:absolute;inset:0;background:var(--paper) url(flork.png) 50% 100%/86% auto no-repeat;pointer-events:none}
+html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
 .av .nf{background-size:72% auto;background-position:50% 100%}
 </style>
 </head>
@@ -335,7 +335,7 @@ function currentLabel(b) {
   return STAGES[b.stage];
 }
 const statusText = (s, cat) => (s === '已通過' && cat === '報告案' ? '已洽悉' : s === '已通過' && cat === '備查案' ? '准予備查' : s);
-const PERSON_SVG = '<span class="nf" aria-hidden="true"></span>';   // 沒有照片時的示意圖（noface.png）
+const PERSON_SVG = '<span class="nf" aria-hidden="true"></span>';   // 沒有照片時的示意圖（flork.png）
 const imgTag = (src) => src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
 
 /* ---------- 資料 ---------- */

@@ -308,9 +308,9 @@ a.cmlead:hover .nm{text-decoration:underline;text-underline-offset:5px}
 @media (max-width:820px){.cmcols{grid-template-columns:1fr}}
 @media (max-width:700px){.cmrow{grid-template-columns:1fr}.cmmt{grid-template-columns:72px minmax(0,1fr)}.cmmt .r{grid-column:2}.cmmt details{grid-column:1/-1}.cmday b{font-size:24px}.cmday{min-height:64px}.cmlead{gap:16px;padding:16px}.cmlead .clph{width:84px;height:104px}.cmlead .nm{font-size:24px}.cmchair{flex-direction:row;text-align:left}.cmchair .av{--s:72px!important}}
 
-/* 沒有照片時的示意圖（noface.png／夜間 noface-dark.png，去背；底色同照片框的米黃色） */
-.nf{position:absolute;inset:0;background:var(--paper) url(noface.png) 50% 100%/86% auto no-repeat;pointer-events:none}
-html[data-theme="dark"] .nf{background-image:url(noface-dark.png)}
+/* 沒有照片時的示意圖（flork.png／夜間 flork-dark.png，去背；底色同照片框的米黃色） */
+.nf{position:absolute;inset:0;background:var(--paper) url(flork.png) 50% 100%/86% auto no-repeat;pointer-events:none}
+html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
 .av .nf{background-size:72% auto;background-position:50% 100%}
 </style>
 </head>
@@ -438,7 +438,7 @@ function currentLabel(b) {
   return STAGES[b.stage];
 }
 const statusText = (s, cat) => (s === '已通過' && cat === '報告案' ? '已洽悉' : s === '已通過' && cat === '備查案' ? '准予備查' : s);
-const PERSON_SVG = '<span class="nf" aria-hidden="true"></span>';   // 沒有照片時的示意圖（noface.png）
+const PERSON_SVG = '<span class="nf" aria-hidden="true"></span>';   // 沒有照片時的示意圖（flork.png）
 const imgTag = (src) => src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
 const SEAT_ORDER = ['法律學院', '商學院', '公共事務學院', '社會科學學院', '人文學院', '電機資訊學院', '永續創新國際學院', '國際學生'];
 const seatKey = (s) => String(s || '').replace(/選舉?區$/, '').trim();

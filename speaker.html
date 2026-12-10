@@ -305,9 +305,9 @@ html[data-theme="dark"]{--goldtx:#D9BE8C;--goldbg:#33291A;--navy:#232A3A;--photo
 .mbtns a{flex:1;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:4px;border:2px solid var(--ink);font-size:15px;font-weight:700;color:var(--ink);text-decoration:none}
 .mbtns a.solid{background:var(--ink);color:var(--bg)}
 
-/* 沒有照片時的示意圖（noface.png／夜間 noface-dark.png，去背；底色同照片框的米黃色） */
-.nf{position:absolute;inset:0;background:var(--paper) url(noface.png) 50% 100%/86% auto no-repeat;pointer-events:none}
-html[data-theme="dark"] .nf{background-image:url(noface-dark.png)}
+/* 沒有照片時的示意圖（flork.png／夜間 flork-dark.png，去背；底色同照片框的米黃色） */
+.nf{position:absolute;inset:0;background:var(--paper) url(flork.png) 50% 100%/86% auto no-repeat;pointer-events:none}
+html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
 .av .nf{background-size:72% auto;background-position:50% 100%}
 </style>
 </head>
@@ -327,7 +327,7 @@ const BDAY_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfPGpCZWXpMoKTOwXy3c
 const CHAIR_TYPES = ['常會', '臨時會'];             // 議長主持的會議
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const PERSON_SVG = '<span class="nf" aria-hidden="true"></span>';   // 沒有照片時的示意圖（noface.png）
+const PERSON_SVG = '<span class="nf" aria-hidden="true"></span>';   // 沒有照片時的示意圖（flork.png）
 const imgTag = (src) => src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
 const ICON_PATHS = {
   '長袍': '<path d="M9 3h6l1.5 3L19 21H5L7.5 6z"/><path d="M9 3c.5 2 1.5 3 3 3s2.5-1 3-3"/><path d="M12 6v15"/><path d="M7.5 6 4 12M16.5 6 20 12"/>',
