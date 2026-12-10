@@ -713,6 +713,11 @@ html[data-theme="dark"] .atrow.dirty{background:#3a2e17}
 .atseg button[aria-pressed="true"][data-v="出席"]{background:var(--infobg);color:var(--infofg)}
 .atseg button[aria-pressed="true"][data-v="請假"]{background:var(--grbg);color:var(--grfg)}
 .atseg button[aria-pressed="true"][data-v="缺席"]{background:var(--warnbg);color:var(--warn)}
+
+/* 沒有照片時的示意圖（noface.png／夜間 noface-dark.png，去背；底色同照片框的米黃色） */
+.nf{position:absolute;inset:0;background:var(--paper) url(noface.png) 50% 100%/contain no-repeat;pointer-events:none}
+html[data-theme="dark"] .nf{background-image:url(noface-dark.png)}
+.av .nf{background-size:84%}
 </style>
 </head>
 <body>
@@ -1930,7 +1935,7 @@ function avatar(p, size) {
   if (lg === 'sec') return '<img class="lg sec lt" style="--s:' + size + 'px" src="council-logo.png" alt="' + LOGOS.sec.alt + '"><img class="lg sec dk" style="--s:' + size + 'px" src="council-logo-dark.png" alt="' + LOGOS.sec.alt + '">';
   if (lg) return '<img class="lg ' + lg + '" style="--s:' + size + 'px" src="' + LOGOS[lg].src + '" alt="' + LOGOS[lg].alt + '">';
   // 議員：有官網照片就顯示；沒有照片（或載入失敗）顯示統一的人像示意圖
-  return '<span class="av person" style="--s:' + size + 'px" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.6" r="3.9"/><path d="M4.6 20.6c1-4 4-6.2 7.4-6.2s6.4 2.2 7.4 6.2"/></svg>' +
+  return '<span class="av person" style="--s:' + size + 'px" aria-hidden="true"><span class="nf"></span>' +
     (p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span>';
 }
 const ICON_LIST = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>';
