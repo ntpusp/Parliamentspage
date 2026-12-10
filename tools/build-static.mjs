@@ -1,4 +1,5 @@
 // 議會服務：部署前產生靜態頁，給 Google 收錄與連結預覽用。
+// 注意：mp/、committees/、reports/ 和 mp.html 等同名，GitHub Pages 會把「mp/」當成 mp.html，所以清單頁一律寫成 mp/index.html。
 // 由 .github/workflows/pages.yml 在 GitHub 上自動執行，平常不用手動跑。
 // 產生結果（都在 _site/ 裡，網站其他檔案照原樣複製）：
 //   b/<議案編號>.html、b/index.html          每件議案（含第 23～25 屆歷史議案）
@@ -192,7 +193,7 @@ ${jsonld ? '<script type="application/ld+json">' + JSON.stringify(jsonld).replac
 </head>
 <body>
 ${body}
-<footer><div class="in">${ORG}・議會服務<a href="../">議會服務首頁</a><a href="../b/">全部議案</a><a href="../mp/">學生議員</a><a href="../committees/">委員會</a><a href="../meetings/">會議與表決</a><a href="../reports/">建議報告</a><a href="../Law/">法規資料庫</a><a href="../about/speaker.html">議長</a><a href="../about/secretariat.html">秘書處</a></div></footer>
+<footer><div class="in">${ORG}・議會服務<a href="../">議會服務首頁</a><a href="../b/">全部議案</a><a href="../mp/index.html">學生議員</a><a href="../committees/index.html">委員會</a><a href="../meetings/">會議與表決</a><a href="../reports/index.html">建議報告</a><a href="../Law/">法規資料庫</a><a href="../about/speaker.html">議長</a><a href="../about/secretariat.html">秘書處</a></div></footer>
 </body>
 </html>
 `;
@@ -582,7 +583,7 @@ function reportPage(r) {
               : '<div class="ans wait">' + esc(deptOf(ch)) + (ch.noDuty ? '　無回覆義務，目前沒有回覆' : r.due && r.due < TODAY ? '　已超過回覆期限（' + esc(slashD(r.due)) + '），尚未回覆' : '　尚未回覆・期限 ' + esc(slashD(r.due))) + '</div>')).join('');
       }).join('');
   }).join('');
-  const body = header([['議會服務', '../'], ['建議報告', './'], [r.id]], r.title, ['第' + cnNum(r.term || '') + '屆', r.com, r.date && slashD(r.date) + ' ' + (r.meeting || '') + '通過']) + `
+  const body = header([['議會服務', '../'], ['建議報告', 'index.html'], [r.id]], r.title, ['第' + cnNum(r.term || '') + '屆', r.com, r.date && slashD(r.date) + ' ' + (r.meeting || '') + '通過']) + `
 <main class="in">
 <div class="bar"><span class="meta"><span>報告 ${esc(r.id)}</span>${r.due ? '<span>回覆期限 ' + esc(slashD(r.due)) + '</span>' : ''}<span>建議 ${npts} 點</span></span>
 <a class="btn" href="../reports.html#${esc(encodeURIComponent(r.id))}">在議會服務查看</a></div>
@@ -606,7 +607,7 @@ function reportIndex() {
 <p style="margin:24px 0 0;font-size:16px">學生議會各委員會對學生會提出的建議報告，以及各部門的回覆。想依委員會、部門或回覆狀態篩選，請到 <a href="../reports.html">議會服務・建議報告</a>。</p>
 ${[...terms.keys()].sort((a, b) => (+b || 0) - (+a || 0)).map((t) => '<h2>' + (t === '其他' ? '其他' : '第 ' + esc(t) + ' 屆') + '（' + terms.get(t).length + ' 份）</h2><ul class="list">' + terms.get(t).map(reportRow).join('') + '</ul>').join('\n')}
 </main>`;
-  return page({ title: '委員會建議報告｜' + ORG, desc: ORG + '各委員會對學生會的建議報告，以及學生會各部門逐點的回覆與辦理情形。', url: SITE + 'reports/', body, type: 'website' });
+  return page({ title: '委員會建議報告｜' + ORG, desc: ORG + '各委員會對學生會的建議報告，以及學生會各部門逐點的回覆與辦理情形。', url: SITE + 'reports/index.html', body, type: 'website' });
 }
 
 /* ================= 清單頁：學生議員、委員會 ================= */
@@ -624,7 +625,7 @@ function mpIndex(curTerm) {
 ${[...seats.keys()].sort((a, b) => rank(a) - rank(b)).map((s) => '<h2>' + esc(s) + '</h2><ul class="list">' + seats.get(s).map(row).join('') + '</ul>').join('\n')}
 ${past.length ? '<h2>歷屆學生議員</h2><ul class="list">' + past.map((p) => '<li><a href="' + urlName(p.name) + '.html">' + esc(p.name) + '</a><span class="id" style="margin-left:10px">第 ' + esc(p.entries.map((e) => e.term).reverse().join('、')) + ' 屆</span></li>').join('') + '</ul>' : ''}
 </main>`;
-  return page({ title: '學生議員名單｜' + ORG, desc: ORG + '第 ' + curTerm + ' 屆學生議員名單（依學院選區），以及歷屆學生議員；點選可看每位議員的提案、表決與出席紀錄。', url: SITE + 'mp/', body, type: 'website' });
+  return page({ title: '學生議員名單｜' + ORG, desc: ORG + '第 ' + curTerm + ' 屆學生議員名單（依學院選區），以及歷屆學生議員；點選可看每位議員的提案、表決與出席紀錄。', url: SITE + 'mp/index.html', body, type: 'website' });
 }
 function comIndex(committees) {
   const kinds = new Map();
@@ -635,7 +636,7 @@ function comIndex(committees) {
 ${[...kinds.keys()].map((k) => '<h2>' + esc(k) + '</h2><ul class="list">' + kinds.get(k).map((c) => '<li><a href="' + urlName(c.name) + '.html">' + esc(c.name) + '</a>' + (c.en ? '<span class="id" style="margin-left:10px">' + esc(c.en) + '</span>' : '') +
   ((c.duties || [])[0] ? '<br><span class="id">' + esc(shortDesc(c.duties[0], 70)) + '</span>' : '') + '</li>').join('') + '</ul>').join('\n')}
 </main>`;
-  return page({ title: '委員會｜' + ORG, desc: ORG + '各委員會的職權、監督部門、委員名單、審查議案與建議報告。', url: SITE + 'committees/', body, type: 'website' });
+  return page({ title: '委員會｜' + ORG, desc: ORG + '各委員會的職權、監督部門、委員名單、審查議案與建議報告。', url: SITE + 'committees/index.html', body, type: 'website' });
 }
 
 /* ================= 議長、秘書處 ================= */
@@ -768,9 +769,9 @@ for (const c of committees) {
   sitemapUrls.push({ loc: SITE + 'committees/' + urlName(c.name) + '.html' });
 }
 write('committees/index.html', comIndex(committees));
-sitemapUrls.push({ loc: SITE + 'committees/' });
+sitemapUrls.push({ loc: SITE + 'committees/index.html' });
 console.log('委員會頁：' + committees.length + ' 個');
-if (PEOPLE_INDEX) safe('議員清單', () => { write('mp/index.html', mpIndex(curTerm)); sitemapUrls.push({ loc: SITE + 'mp/' }); });
+if (PEOPLE_INDEX) safe('議員清單', () => { write('mp/index.html', mpIndex(curTerm)); sitemapUrls.push({ loc: SITE + 'mp/index.html' }); });
 for (const v of VOTES) safe('表決頁 ' + v.id, () => { write(voteFile(v), votePage(v)); sitemapUrls.push({ loc: SITE + voteFile(v) }); });
 console.log('表決頁：' + VOTES.length + ' 次');
 if (MEETINGS.length) {
@@ -780,7 +781,7 @@ if (MEETINGS.length) {
 console.log('會議頁：' + MEETINGS.length + ' 場');
 if (sugData) {
   for (const r of REPORTS) safe('建議報告 ' + r.id, () => { write(reportFile(r), reportPage(r)); sitemapUrls.push({ loc: SITE + reportFile(r) }); });
-  safe('建議報告清單', () => { write('reports/index.html', reportIndex()); sitemapUrls.push({ loc: SITE + 'reports/' }); });
+  safe('建議報告清單', () => { write('reports/index.html', reportIndex()); sitemapUrls.push({ loc: SITE + 'reports/index.html' }); });
   console.log('建議報告頁：' + REPORTS.length + ' 份');
 }
 if (spkData) safe('議長頁', () => { write('about/speaker.html', speakerPage(spkData, meetData && meetData.items)); sitemapUrls.push({ loc: SITE + 'about/speaker.html' }); });
