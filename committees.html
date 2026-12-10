@@ -399,6 +399,7 @@ const KIND_NOTE = { '常設委員會': '審查議案，並監督學生會各部�
 const STATUS = {
   '審查中': { bg: 'var(--infobg)', fg: 'var(--infofg)' },
   '已通過': { bg: 'var(--ink)', fg: 'var(--paper)' },
+  '已否決': { bg: 'var(--warnbg)', fg: 'var(--warn)' },
   '已退回': { bg: 'var(--warnbg)', fg: 'var(--warn)' },
   '已撤案': { bg: 'var(--grbg)', fg: 'var(--grfg)' }
 };
@@ -426,6 +427,7 @@ function currentLabel(b) {
     if (b.cat === '備查案') return '准予備查';
     return NA_CATS.indexOf(b.cat) !== -1 ? '已通過' : '已通過，並已公告';
   }
+  if (b.status === '已否決') return '在「' + STAGES[b.stage] + '」被否決';
   if (b.status === '已退回') return '在「' + STAGES[b.stage] + '」被退回';
   if (b.status === '已撤案') return '在「' + STAGES[b.stage] + '」撤案';
   return STAGES[b.stage];
@@ -546,12 +548,12 @@ function comBills(c) {
   /* 委員會這一關的狀態：目前關卡就在這個委員會（委員會審查；程序委員會是形式審查）才算「審查中」，已往下走（例如二讀）算「審查完畢」 */
   const at = c.name === '程序委員會' ? 1 : 3;
   list.forEach((b) => {
-    b.g = b.why === '委員會提案' ? '委員會提案' : (b.status === '已退回' || b.status === '已撤案') ? '退回撤案'
+    b.g = b.why === '委員會提案' ? '委員會提案' : (b.status === '已退回' || b.status === '已否決' || b.status === '已撤案') ? '未通過・撤案'
       : b.status === '已通過' || b.stage > at ? '審查完畢' : b.stage === at ? '審查中' : '尚未交付';
   });
   return list.sort((a, b) => BILL_GROUPS.indexOf(a.g) - BILL_GROUPS.indexOf(b.g) || (+termOf(b) || 0) - (+termOf(a) || 0) || String(b.id).localeCompare(String(a.id), 'en', { numeric: true }));
 }
-const BILL_GROUPS = ['審查中', '尚未交付', '審查完畢', '委員會提案', '退回撤案'];
+const BILL_GROUPS = ['審查中', '尚未交付', '審查完畢', '委員會提案', '未通過・撤案'];
 const pending = (c) => { const bs = comBills(c); return bs ? bs.filter((b) => b.g === '審查中') : null; };
 /* 出缺席：依會議彙整 */
 function attByMeeting() {

@@ -171,9 +171,11 @@ html[data-theme="dark"] img.lg.sec.dk{display:inline-block}
 .pv-list{border-top:1px solid var(--line)}
 /* 議案清單：每件一列，點進議案頁 */
 .brow{display:grid;grid-template-columns:minmax(0,1fr) 220px 22px;gap:10px 24px;align-items:center;padding:22px 8px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
-.brow:hover{background:var(--paper)}
-.brow:hover .bt{color:var(--accent)}
-.brow.last{box-shadow:inset 4px 0 0 var(--accent)}
+@media (hover:hover){.brow:hover{background:var(--paper)}.brow:hover .bt{color:var(--accent)}}
+/* 從議案頁返回時，剛看過的那件淡淡亮一下再消失（手機點按後不會留下色條） */
+.brow.last{animation:browlast 2.4s ease-out 1}
+@keyframes browlast{0%,35%{background:var(--paper)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.brow.last{animation:none}}
 .brow .bl{display:flex;flex-direction:column;gap:8px;min-width:0}
 .brow .bt{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC','PMingLiU','MingLiU',serif;font-size:24px;font-weight:600;line-height:1.4;text-wrap:pretty}
 .brow .meta{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:16px;color:var(--text2)}
@@ -1024,7 +1026,7 @@ html[data-theme="dark"] .atrow.dirty{background:#3a2e17}
     <form class="pgedit" id="pgForm" hidden novalidate>
       <div class="full"><div style="font-size:13px;color:var(--muted)" id="pgId"></div><div style="font-size:20px;font-weight:700;line-height:1.4" id="pgTitle"></div></div>
       <div class="fld"><label for="pgStage">目前關卡</label><select class="in" id="pgStage"></select></div>
-      <div class="fld"><label for="pgStatus">狀態</label><select class="in" id="pgStatus"><option>審查中</option><option>已通過</option><option>已退回</option><option>已撤案</option></select></div>
+      <div class="fld"><label for="pgStatus">狀態</label><select class="in" id="pgStatus"><option>審查中</option><option>已通過</option><option>已否決</option><option>已退回</option><option>已撤案</option></select></div>
       <div class="fld"><label for="pgCom">審查單位</label><input class="in" id="pgCom" list="pgComList" maxlength="40" autocomplete="off" placeholder="例如：法制委員會"><datalist id="pgComList"><option>程序委員會</option><option>法制委員會</option><option>財務委員會</option><option>文務委員會</option></datalist></div>
       <div class="fld full"><label for="pgNote">最新說明</label><input class="in" id="pgNote" maxlength="300" autocomplete="off" placeholder="例如：12/10 第 5 次常會一讀通過，交付法制委員會審查"></div>
       <div class="full pgquick" id="pgQuick"></div>
@@ -1658,6 +1660,7 @@ const STAGES = ['提案送出','形式審查','一讀','委員會審查','二讀
 const STATUS = {
   '審查中':{bg:'var(--infobg)',fg:'var(--infofg)'},
   '已通過':{bg:'var(--ink)',fg:'var(--paper)'},
+  '已否決':{bg:'var(--warnbg)',fg:'var(--warn)'},
   '已退回':{bg:'var(--warnbg)',fg:'var(--warn)'},
   '已撤案':{bg:'var(--grbg)',fg:'var(--grfg)'}
 };
@@ -1742,7 +1745,7 @@ function steps(b) {
     if (isNA(b, label)) return { label: label, bar: 'transparent', tag: '不適用', tc: 'var(--muted)', lc: 'var(--muted)', na: true, st: 'na', reached: false };
     let st;
     if (b.status === '已通過' || i < b.stage) st = 'done';
-    else if (i === b.stage) st = b.status === '審查中' ? 'current' : (b.status === '已退回' ? 'returned' : 'withdrawn');
+    else if (i === b.stage) st = b.status === '審查中' ? 'current' : (b.status === '已退回' || b.status === '已否決' ? 'returned' : 'withdrawn');
     else st = 'pending';
     const m = {
       done:{bar:INK,tag:'已完成',tc:'var(--text2)',lc:INK},
@@ -1754,6 +1757,7 @@ function steps(b) {
     const out = Object.assign({ label: label, st: st, reached: b.status === '已通過' || i <= b.stage }, m);
     // 財務案一讀通過後，逕送財務委員會審查
     if (st === 'done' && b.cat === '財務案' && label === '一讀') out.tag = '逕送財委會';
+    if (st === 'returned' && b.status === '已否決') out.tag = '於此否決';
     return out;
   });
 }
@@ -1785,6 +1789,7 @@ function currentLabel(b) {
     if (b.cat === '備查案') return '准予備查';
     return isNA(b, '公告') ? '已通過' : '已通過，並已公告';
   }
+  if (b.status === '已否決') return '在「' + STAGES[b.stage] + '」被否決';
   if (b.status === '已退回') return '在「' + STAGES[b.stage] + '」被退回';
   if (b.status === '已撤案') return '在「' + STAGES[b.stage] + '」撤案';
   return STAGES[b.stage];
@@ -1943,7 +1948,7 @@ function renderProposer() {
   // 連任：頭銜寫出歷屆，例如「第 26、27 屆學生議員・議長」（職稱取最近一屆）
   const terms = tAll.slice().reverse();
   if (!isOrg && terms.length > 1 && /學生議員/.test(p.kind)) p = Object.assign({}, p, { kind: '第 ' + terms.join('、') + ' 屆學生議員' + (p.kind.split('・')[1] ? '・' + p.kind.split('・')[1] : '') });
-  const grp = (b) => (b.status === '已退回' || b.status === '已撤案') ? 'out' : b.status === '審查中' ? 'review' : 'passed';
+  const grp = (b) => (b.status === '已退回' || b.status === '已否決' || b.status === '已撤案') ? 'out' : b.status === '審查中' ? 'review' : 'passed';
   // 機關頁：可依部會篩選
   const depts = isOrg ? all.map(deptOf).filter((d, i, a) => d && a.indexOf(d) === i) : [];
   const dsel = depts.indexOf(S.whoD) !== -1 ? S.whoD : '';
@@ -1953,7 +1958,7 @@ function renderProposer() {
   box.innerHTML = '<header class="pv-prof">' + avatar(p, 128) + '<div class="tx"><div class="kd">' + esc(p.kind) + '</div><h1>' + esc(p.name) + '</h1>' +
       (p.sub ? '<div class="sb">' + esc(p.sub) + '</div>' : '') +
       (p.link ? (/會長/.test(p.kind) ? '<a href="' + esc(p.link) + '" target="_blank" rel="noopener noreferrer">官網學生會長介紹' + ICON_EXT + '</a>' : '<a href="' + esc(p.link) + '">議員公開資料</a>') : '') + '</div></header>' +
-    '<section class="pv-stats" aria-label="提案統計">' + stat('all', '提出議案') + stat('review', '審查中') + stat('passed', '已通過') + stat('out', '已退回・撤案') + '</section>' +
+    '<section class="pv-stats" aria-label="提案統計">' + stat('all', '提出議案') + stat('review', '審查中') + stat('passed', '已通過') + stat('out', '未通過・撤案') + '</section>' +
     (tAll.length > 1 ? '<div class="row" role="group" aria-label="依屆次篩選" style="margin-top:16px"><span class="tag">屆次</span><span class="row">' +
       [''].concat(tAll).map((t) => '<button type="button" class="chip sq" data-pvt="' + t + '" aria-pressed="' + (t === tsel) + '">' + (t ? '第 ' + t + ' 屆' : '全部屆次') + '（' + (t ? allT.filter((b) => termOf(b) === t).length : allT.length) + '）</button>').join('') +
       '</span></div>' : '') +
@@ -3513,7 +3518,7 @@ function pgOpen(b) {
   // 快速按鈕：推進到下一關（略過此類議案不適用的關卡）、通過、退回、撤案
   const next = STAGES.slice(b.stage + 1).find((x) => !isNA(b, x));
   $('pgQuick').innerHTML = (next ? '<button type="button" class="secbtn" data-pgq="next" data-v="' + esc(next) + '">推進到「' + esc(next) + '」</button>' : '') +
-    '<button type="button" class="secbtn" data-pgq="pass">標為已通過</button><button type="button" class="secbtn" data-pgq="back">標為已退回</button><button type="button" class="secbtn" data-pgq="drop">標為已撤案</button>';
+    '<button type="button" class="secbtn" data-pgq="pass">標為已通過</button><button type="button" class="secbtn" data-pgq="veto">標為已否決</button><button type="button" class="secbtn" data-pgq="back">標為已退回</button><button type="button" class="secbtn" data-pgq="drop">標為已撤案</button>';
   $('pgForm').hidden = false; $('pgMsg').textContent = '';
   pgRender(); $('pgForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); $('pgStage').focus();
 }
@@ -3557,7 +3562,7 @@ $('pgQuick').addEventListener('click', (e) => {
   const b = e.target.closest('[data-pgq]'); if (!b) return;
   const k = b.dataset.pgq;
   if (k === 'next') { $('pgStage').value = b.dataset.v; $('pgStatus').value = '審查中'; }
-  else $('pgStatus').value = { pass: '已通過', back: '已退回', drop: '已撤案' }[k];
+  else $('pgStatus').value = { pass: '已通過', veto: '已否決', back: '已退回', drop: '已撤案' }[k];
 });
 $('pgCancel').addEventListener('click', () => { $('pgForm').hidden = true; PG.id = null; pgRender(); });
 $('pgForm').addEventListener('submit', async (e) => {

@@ -54,7 +54,7 @@ const ALIASES = {
 };
 const CATS = ['一般提案', '法律案', '財務案', '人事案', '報告案', '備查案'];
 const STAGES = ['提案送出', '形式審查', '一讀', '委員會審查', '二讀', '送出本會', '公告'];
-const STATUSES = ['審查中', '已通過', '已退回', '已撤案'];
+const STATUSES = ['審查中', '已通過', '已否決', '已退回', '已撤案'];
 const NA_STAGES = ['委員會審查', '二讀', '送出本會', '公告'];
 const NA_CATS = ['報告案', '備查案', '一般提案', '人事案'];
 const isNA = (b, label) => NA_CATS.includes(b.cat) && NA_STAGES.includes(label);
@@ -94,12 +94,13 @@ function statusText(b) {
 }
 function currentLabel(b) {
   if (b.status === '已通過') return b.cat === '報告案' ? '已洽悉' : b.cat === '備查案' ? '准予備查' : isNA(b, '公告') ? '已通過' : '已通過，並已公告';
+  if (b.status === '已否決') return '在「' + STAGES[b.stage] + '」被否決';
   if (b.status === '已退回') return '在「' + STAGES[b.stage] + '」被退回';
   if (b.status === '已撤案') return '在「' + STAGES[b.stage] + '」撤案';
   return STAGES[b.stage];
 }
 const histField = (b, k) => { const m = String(b.note || '').match(new RegExp('^' + k + '：(.*)$', 'm')); return m ? m[1].trim() : ''; };
-const badgeCls = (b) => b.hist ? 'gray' : b.status === '已通過' ? 'ok' : b.status === '已退回' ? 'back' : b.status === '已撤案' ? 'gray' : '';
+const badgeCls = (b) => b.hist ? 'gray' : b.status === '已通過' ? 'ok' : b.status === '已退回' || b.status === '已否決' ? 'back' : b.status === '已撤案' ? 'gray' : '';
 const billHref = (b, up = '../') => up + 'b/' + fileId(b.id) + '.html';
 
 /* ================= 抓資料：每個來源各自快取，連不上時用上一次成功的資料 ================= */
@@ -219,7 +220,7 @@ function billPage(b) {
     const li = STAGES.map((label, i) => {
       if (isNA(b, label)) return '<li class="na">' + esc(label) + '<span>不適用</span></li>';
       if (b.status === '已通過' || i < b.stage) return '<li class="done">' + esc(label) + '<span>已完成</span></li>';
-      if (i === b.stage) return '<li class="cur">' + esc(label) + '<span>' + (b.status === '審查中' ? '進行中' : b.status === '已退回' ? '退回' : '撤案') + '</span></li>';
+      if (i === b.stage) return '<li class="cur">' + esc(label) + '<span>' + (b.status === '審查中' ? '進行中' : b.status === '已否決' ? '否決' : b.status === '已退回' ? '退回' : '撤案') + '</span></li>';
       return '<li>' + esc(label) + '<span>尚未進行</span></li>';
     }).join('');
     side = '<h2>審查歷程</h2><p style="margin:0 0 10px;font-size:16px">目前進度：<b>' + esc(currentLabel(b)) + '</b>' +

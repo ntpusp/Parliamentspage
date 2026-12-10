@@ -287,6 +287,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const STATUS = {
   '審查中': { bg: 'var(--infobg)', fg: 'var(--infofg)' },
   '已通過': { bg: 'var(--ink)', fg: 'var(--paper)' },
+  '已否決': { bg: 'var(--warnbg)', fg: 'var(--warn)' },
   '已退回': { bg: 'var(--warnbg)', fg: 'var(--warn)' },
   '已撤案': { bg: 'var(--grbg)', fg: 'var(--grfg)' }
 };
@@ -315,6 +316,7 @@ function currentLabel(b) {
     if (b.cat === '備查案') return '准予備查';
     return NA_CATS.indexOf(b.cat) !== -1 ? '已通過' : '已通過，並已公告';
   }
+  if (b.status === '已否決') return '在「' + STAGES[b.stage] + '」被否決';
   if (b.status === '已退回') return '在「' + STAGES[b.stage] + '」被退回';
   if (b.status === '已撤案') return '在「' + STAGES[b.stage] + '」撤案';
   return STAGES[b.stage];
@@ -462,7 +464,7 @@ function renderCouncillor() {
   const cnt = (s) => (ma || []).filter((x) => x.st === s).length;
   const mv = mvAll ? mvAll.filter((x) => x.c !== '未投票' && x.c !== '未出席') : null;
   const voteWait = D.votesErr ? esc(D.votesErr) + '，請稍後再試。' : '載入表決資料中…';
-  const grp = (b) => (b.status === '已退回' || b.status === '已撤案') ? 'out' : b.status === '審查中' ? 'review' : 'passed';
+  const grp = (b) => (b.status === '已退回' || b.status === '已否決' || b.status === '已撤案') ? 'out' : b.status === '審查中' ? 'review' : 'passed';
   const ptUrl = isNow && p.id ? 'index.html#petition/' + encodeURIComponent(p.id) : '';
   let html = '<section class="clband cvband"><nav class="crumb" aria-label="導覽路徑"><a href="#">學生議員</a> › ' + esc(p.name) + '</nav>' +
     '<div class="clb-l"><h1>' + esc(p.name) + '</h1><p>' + esc(sum) + '</p><div class="tags">' +
