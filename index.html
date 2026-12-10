@@ -405,6 +405,37 @@ a.primary{display:inline-flex;align-items:center;text-decoration:none;margin-top
 .sgadopt{display:flex;flex-wrap:wrap;gap:8px}
 .sgdepts{display:flex;flex-wrap:wrap;gap:4px 20px}
 .sgdepts label{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:16px;cursor:pointer}
+.sgpaste{min-height:120px;max-height:280px;overflow:auto;padding:12px 16px;border:2px dashed var(--ink);border-radius:4px;background:var(--bg);font-size:15px;line-height:1.7;outline:none}
+.sgpaste:empty::before{content:attr(data-ph);color:var(--muted)}
+.sgpaste:focus{border-style:solid}
+.sgch{border:2px solid var(--ink);border-radius:6px;overflow:hidden}
+.sgch-h{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;padding:14px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+.sgch-h .no{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:22px;font-weight:700;padding-bottom:12px}
+.sgch-b{padding:4px 16px 16px;display:flex;flex-direction:column}
+.sgit{display:flex;flex-direction:column;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.sgit-h{display:flex;align-items:center;gap:8px}
+.sgit-h .no{flex:0 0 auto;font-weight:700;font-size:17px}
+.sgmini{min-height:40px;min-width:40px;padding:0 10px;font-size:14px;justify-content:center;white-space:nowrap}
+.sgmini:disabled{opacity:.35;cursor:default}
+.sgrich-w{border:2px solid var(--line);border-radius:4px;background:var(--bg)}
+.sgrich-w:focus-within{border-color:var(--ink)}
+.sgtb{display:flex;flex-wrap:wrap;gap:2px;padding:4px;border-bottom:1px solid var(--line);background:var(--outbg)}
+.sgtb button{min-width:40px;min-height:36px;padding:0 10px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.sgtb button:hover{background:var(--grbg)}
+.sgrich{min-height:88px;padding:10px 14px;font-size:15px;line-height:1.8;outline:none}
+.sgdoc p{margin:0 0 8px;white-space:normal}.sgdoc img{max-width:100%;max-height:320px;border-radius:4px}
+.sgdoc ol,.sgdoc ul{margin:0 0 8px;padding-left:1.6em}
+.sgdoc table{border-collapse:collapse;margin:6px 0 10px}.sgdoc td,.sgdoc th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.sgpt{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:start}
+.sgpt>b{padding-top:14px;text-align:right}
+.sgadd{min-height:44px;padding:0 16px;border:2px dashed var(--ink);border-radius:4px;background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;align-self:flex-start}
+.sgrec{padding:14px 18px;border:2px solid var(--ink);border-radius:4px}
+.sgrec .l{font-size:13px;font-weight:700;color:var(--muted)}
+.sgrec p{margin:4px 0 0;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:17px;line-height:1.75}
+.sgwhy summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:15px;min-height:40px;display:inline-flex;align-items:center}
+.sgwhy .sgdoc{margin-top:6px;font-size:15px;line-height:1.8;color:var(--text2)}
+.sgans{display:flex;flex-direction:column;gap:12px;padding:8px 0 20px;border-bottom:1px solid var(--line)}
+.sgans-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px 20px}
 .sgdepts input{width:20px;height:20px;margin:0}
 .sgdepts small{color:var(--muted);font-size:13px}
 @media (max-width:640px){.sglist li{grid-template-columns:auto minmax(0,1fr)}.sglist .acts{grid-column:2;justify-content:flex-start}}
@@ -867,22 +898,33 @@ html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
   <header>
     <div class="topbar">
       <div class="school">國立臺北大學三峽校區學生議會　會內系統</div>
-      <div class="topbtns"><a class="secbtn" href="#member">返回會內系統</a></div>
+      <div class="topbtns"><a class="secbtn" href="reports.html" target="_blank" rel="noopener">建議報告公開頁 ↗</a><a class="secbtn" href="#member">返回會內系統</a></div>
     </div>
     <h1>建議報告</h1>
-    <p class="intro">委員會擬好建議報告後，在這裡貼上報告全文、勾選受建議部門並發布。系統從報告日期起算一個月的回覆期限，通知受建議部門到「建議報告回覆」回覆（每個部門回覆一次）；報告全文與各部門回覆會公開在議會服務的委員會頁。</p>
+    <p class="intro">貼上委員會定稿的報告全文，系統會依「一、」「（一）」和「本委員會建議：」拆成部門、建議項目和每一點建議，檢查後發布。每個部門只回覆寫給自己的那一章，每一點分別回覆；報告與回覆公開在<a href="reports.html" target="_blank" rel="noopener">建議報告頁</a>。</p>
   </header>
   <section class="agenda" aria-label="建議報告">
     <div class="sgcoms" role="group" aria-label="委員會" id="sgComs"></div>
-    <form class="pgedit" id="sgForm" novalidate>
-      <div class="full" style="font-weight:700;font-size:18px" id="sgFormT">發布建議報告</div>
-      <div class="fld"><label for="sgDate">報告日期 <span class="req">*</span></label><input class="in" id="sgDate" type="date"></div>
-      <div class="fld"><label for="sgMeet">表決通過的會議 <span class="req">*</span></label><input class="in" id="sgMeet" list="sgMeetList" maxlength="60" autocomplete="off" placeholder="例如：法制委員會第 3 次會議"><datalist id="sgMeetList"></datalist></div>
-      <div class="fld full"><label for="sgTitle">報告名稱</label><input class="in" id="sgTitle" maxlength="80" autocomplete="off"></div>
-      <div class="fld full"><span class="lb">受建議部門 <span class="req">*</span></span><div class="sgdepts" id="sgDepts" role="group" aria-label="受建議部門"></div><div class="sub">勾選的每個部門都要各回覆一次。</div></div>
-      <div class="fld full"><label for="sgBody">報告內容 <span class="req">*</span></label><div class="sub" id="sgBodyHint">把委員會定稿的報告全文貼上，段落與編號會照原樣顯示。</div><textarea class="in" id="sgBody" rows="14" maxlength="20000" aria-describedby="sgBodyHint"></textarea></div>
-      <label class="cfgchk full" id="sgNotifyBox"><input type="checkbox" id="sgNotify" checked> 寄通知信給受建議部門（副本給議會秘書處）</label>
-      <div class="btnrow"><button type="submit" class="primary" id="sgMake" style="margin-top:0">發布建議報告</button><button type="button" class="secbtn" id="sgCancel" hidden>取消修改</button></div>
+    <form id="sgForm" novalidate style="display:flex;flex-direction:column;gap:20px;margin-top:8px">
+      <div style="font-weight:700;font-size:20px" id="sgFormT">發布建議報告</div>
+      <div class="pgedit" style="margin-top:0">
+        <div class="fld"><label for="sgDate">報告日期 <span class="req">*</span></label><input class="in" id="sgDate" type="date"></div>
+        <div class="fld"><label for="sgMeet">表決通過的會議 <span class="req">*</span></label><input class="in" id="sgMeet" list="sgMeetList" maxlength="80" autocomplete="off" placeholder="例如：第一次法制委員會"><datalist id="sgMeetList"></datalist></div>
+        <div class="fld"><label for="sgTitle">報告名稱</label><input class="in" id="sgTitle" maxlength="80" autocomplete="off"></div>
+      </div>
+      <div class="notice" style="display:flex;flex-direction:column;gap:10px">
+        <label for="sgPaste" style="font-weight:700;font-size:17px">貼上全文，自動拆解</label>
+        <div class="sub">從 Word 或 Google 文件全選複製後貼在下面（封面不用貼），再按「自動拆解」。圖片請在拆解後，用說明欄的「插入圖片」加入。</div>
+        <div class="sgpaste" id="sgPaste" contenteditable="true" role="textbox" aria-multiline="true" data-ph="在這裡貼上報告全文"></div>
+        <div class="btnrow"><button type="button" class="primary" id="sgSplit" style="margin-top:0">自動拆解</button><button type="button" class="secbtn" id="sgPasteClr">清除</button></div>
+        <p class="msg" id="sgSplitMsg" role="status" style="font-weight:700"></p>
+      </div>
+      <div class="fld"><label for="sgIntro">前言</label><div class="sub">報告開頭說明依據與通過會議的那一段，可以留空。</div><textarea class="in" id="sgIntro" rows="3" maxlength="3000" style="padding:12px 16px;line-height:1.7"></textarea></div>
+      <div id="sgChs" style="display:flex;flex-direction:column;gap:16px"></div>
+      <button type="button" class="sgadd" id="sgAddCh">＋ 新增受建議部門</button>
+      <input type="file" id="sgImgIn" accept="image/*" hidden>
+      <label class="cfgchk" id="sgNotifyBox"><input type="checkbox" id="sgNotify" checked> 寄通知信給受建議部門（每個部門只收到寫給自己的建議，副本給議會秘書處）</label>
+      <div class="btnrow"><button type="button" class="secbtn" id="sgPrev" style="min-height:52px">預覽公開頁</button><button type="submit" class="primary" id="sgMake" style="margin-top:0">發布建議報告</button><button type="button" class="secbtn" id="sgCancel" hidden style="min-height:52px">取消修改</button></div>
     </form>
     <p class="msg" id="sgMsg" role="status"></p>
     <h2 class="sgh">已發布的建議報告</h2>
@@ -1299,7 +1341,7 @@ html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
     </a>
     <a class="card" href="#sreply" data-roles="學生會,學生法院,選委會">
       <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10l2.5 2.5L16 8"/></svg></span>
-      <span><span class="k">學生會・學生法院・選委會</span><h2>建議報告回覆</h2><p>回覆委員會建議報告：全部採納、部分採納或不採納及理由，回覆會公開在委員會頁。</p></span>
+      <span><span class="k">學生會・學生法院・選委會</span><h2>建議報告回覆</h2><p>逐點回覆委員會寫給貴單位的建議，並更新辦理情形；回覆會公開在建議報告頁。</p></span>
       <span class="go">前往回覆<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
     <a class="card" href="gongwen.html" data-roles="學生議員,秘書處,學生會,學生法院,選委會,臺北校區學生會,公文系統">
@@ -1361,7 +1403,7 @@ html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
   <header>
     <div class="topbar"><div class="school">國立臺北大學三峽校區學生議會　會內系統</div><a class="secbtn" href="#member">返回會內系統</a></div>
     <h1>建議報告回覆</h1>
-    <p class="intro">委員會發給貴單位的建議報告列在這裡。每份報告請貴單位於報告日期起一個月內回覆一次：全部採納、部分採納或不採納，並說明理由（學生法院無回覆義務）。回覆會公開在議會服務的委員會頁，並通知議會秘書處。</p>
+    <p class="intro">委員會寫給貴單位的建議列在這裡。請於報告日期起一個月內逐點回覆：採納、部分採納、不採納或研議中，並寫回覆說明（學生法院無回覆義務）。送出後仍可修改，採納的建議之後可以更新辦理情形。回覆會公開在<a href="reports.html" target="_blank" rel="noopener">建議報告頁</a>，並通知議會秘書處。</p>
   </header>
   <div class="notice" id="srMsg" hidden style="margin-top:24px" role="status"></div>
   <section class="tools" aria-label="篩選">
@@ -2570,7 +2612,7 @@ let secAuto = false; // 正在用會內登入換秘書處通行碼
 const setAuthed = (t) => { try { sessionStorage.removeItem('sec'); t ? sessionStorage.setItem('secTok', t) : sessionStorage.removeItem('secTok'); } catch (e) {} };
 /* ====== 會內系統登入 ======
    帳號密碼放在秘書處試算表的「會內帳號」工作表，由 Apps Script 驗證；網頁裡不存任何帳密。 */
-const MEMBER_PAGES = ['member', 'proposal', 'suggest', 'request', 'invite', 'reply', 'sreply', 'spedit'];
+const MEMBER_PAGES = ['member', 'proposal', 'suggest', 'request', 'invite', 'reply', 'sreply', 'spedit', 'sugrep'];
 const getTok = () => { try { return localStorage.getItem('memberToken') || ''; } catch (e) { return ''; } };
 const getName = () => { try { return localStorage.getItem('memberName') || ''; } catch (e) { return ''; } };
 const setTok = (t, n) => { try {
@@ -2584,7 +2626,7 @@ const CL_ROLES = ['學生議員']; // 建議事項、索資、邀請列席備詢
 // 只能使用公文系統的身分（例如臺北校區學生會）：會內系統只看得到「學生自治公文系統」
 const DOC_ONLY_ROLES = ['臺北校區學生會', '公文系統'];
 const isDocOnly = () => DOC_ONLY_ROLES.indexOf(getRole()) !== -1;
-const PAGE_ROLES = { suggest: CL_ROLES, request: CL_ROLES, invite: CL_ROLES, reply: REPLY_ROLES, sreply: ['學生會', '學生法院', '選委會'], spedit: ['秘書處', '學生議員'] };
+const PAGE_ROLES = { suggest: CL_ROLES, request: CL_ROLES, invite: CL_ROLES, reply: REPLY_ROLES, sreply: ['學生會', '學生法院', '選委會'], sugrep: ['秘書處'], spedit: ['秘書處', '學生議員'] };
 const getRole = () => { try { return localStorage.getItem('memberRole') || ''; } catch (e) { return ''; } };
 const getUnits = () => { try { return JSON.parse(localStorage.getItem('memberUnits') || '[]'); } catch (e) { return []; } };
 const isFull = () => FULL_ROLES.indexOf(getRole()) !== -1;
@@ -2594,7 +2636,7 @@ const setRole = (r, units) => { try {
 } catch (e) {} };
 let memberNote = '';
 let afterLogin = 'member';
-const SEC_PAGES = ['sec', 'prog', 'cfg', 'roster', 'attend', 'sugrep'];   // 只限秘書處身分（用議事作業通行碼）
+const SEC_PAGES = ['sec', 'prog', 'cfg', 'roster', 'attend'];   // 只限秘書處身分（用議事作業通行碼）
 function route() {
   const h = location.hash.replace(/^#\/?/, '');
   // 公文生成已併入「學生自治公文系統」（gongwen.html）：舊網址直接轉過去
@@ -3317,178 +3359,525 @@ $('mtList').addEventListener('click', async (e) => {
   catch (er) { secFail(er); b.disabled = false; b.textContent = '刪除'; }
 });
 
-/* ====== 建議報告（依組織職權行使法第 34 條之 1）：秘書處發布委員會擬好的報告（#sugrep）、受建議部門回覆（#sreply，只限學生會、學生法院、選委會；議會秘書處不回覆） ====== */
-const SG_LOOK = { '全部採納': ['var(--ink)', 'var(--paper)'], '部分採納': ['var(--infobg)', 'var(--infofg)'], '不採納': ['var(--warnbg)', 'var(--warn)'],
+/* ====== 建議報告（依組織職權行使法第 34 條之 1）・2026/12 改版
+   報告分成「部門章 → 建議項目 → 每一點建議」，每個部門只回覆寫給自己的那一章，每一點分別回覆。
+   秘書處發布（#sugrep）：貼上全文自動拆解 → 檢查 → 發布；受建議部門回覆（#sreply，學生會、學生法院、選委會）。
+   公開在 reports.html（列表、單份報告）。 ====== */
+const SG_NUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十'];
+const SG_ADOPTS = ['採納', '部分採納', '不採納', '研議中'];
+const SG_LOOK = { '採納': ['color-mix(in srgb,var(--ok) 16%,var(--bg))', 'var(--ok)'], '部分採納': ['var(--infobg)', 'var(--infofg)'], '不採納': ['var(--warnbg)', 'var(--warn)'], '研議中': ['var(--grbg)', 'var(--grfg)'],
+  '已回覆': ['color-mix(in srgb,var(--ok) 16%,var(--bg))', 'var(--ok)'], '待補回覆': ['var(--infobg)', 'var(--infofg)'],
   '待回覆': ['var(--infobg)', 'var(--infofg)'], '逾期未回覆': ['var(--warnbg)', 'var(--warn)'], '無回覆義務': ['var(--grbg)', 'var(--grfg)'] };
 const sgToday = () => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
-/* 回覆狀態：已回覆就顯示採納情形；學生法院無回覆義務；過了回覆期限顯示逾期 */
-const sgState = (a, due) => a.adopt || (a.noDuty || a.dept === '學生法院' ? '無回覆義務' : due && due < sgToday() ? '逾期未回覆' : '待回覆');
 const sgBadge = (st) => { const c = SG_LOOK[st] || SG_LOOK['待回覆']; return '<span class="sgbadge" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(st) + '</span>'; };
+const sgDeptName = (d) => (['選舉委員會', '學生法院'].indexOf(d) === -1 && d ? '學生會' + d : d);
+/* 部門的回覆狀態：done／total 點 */
+function sgDeptState(done, total, noDuty, due) {
+  if (total && done >= total) return '已回覆';
+  if (done) return '待補回覆';
+  if (noDuty) return '無回覆義務';
+  return due && due < sgToday() ? '逾期未回覆' : '待回覆';
+}
+const sgK = () => { const c = 'abcdefghijkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 10; i++) s += c[Math.floor(Math.random() * c.length)]; return s; };
+const sgDueOf = (date) => {   // 報告日期加一個月（1/31 → 2/28），和後端相同
+  const p = String(date).split('-').map(Number); if (!p[0]) return '';
+  let y = p[0], m = p[1] + 1; if (m > 12) { m = 1; y++; }
+  return y + '-' + String(m).padStart(2, '0') + '-' + String(Math.min(p[2], new Date(y, m, 0).getDate())).padStart(2, '0');
+};
+
+/* 說明欄的 HTML 只保留段落、粗體、斜體、清單、表格、圖片（貼上 Word／Google 文件的內容也會整理成這幾種） */
+function sgClean(html) {
+  const doc = new DOMParser().parseFromString('<div>' + String(html || '') + '</div>', 'text/html');
+  const OK = { P: 1, BR: 1, B: 1, I: 1, OL: 1, UL: 1, LI: 1, TABLE: 1, THEAD: 1, TBODY: 1, TR: 1, TH: 1, TD: 1, IMG: 1 };
+  const MAP = { STRONG: 'B', EM: 'I', H1: 'P', H2: 'P', H3: 'P', H4: 'P', H5: 'P', H6: 'P', DIV: 'P' };
+  const walk = (node, out) => {
+    node.childNodes.forEach((n) => {
+      if (n.nodeType === 3) { out.appendChild(doc.createTextNode(n.nodeValue.replace(/ /g, ' '))); return; }
+      if (n.nodeType !== 1) return;
+      let tag = n.tagName.toUpperCase();
+      if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|SVG|MATH|TEMPLATE|NOSCRIPT|META|LINK|TITLE)$/.test(tag)) return;
+      if (tag.indexOf(':') !== -1) { walk(n, out); return; }   // Word 的 o:p 之類
+      const st = (n.getAttribute('style') || '').toLowerCase();
+      if (/mso-list:\s*ignore/.test(st)) { out.appendChild(doc.createTextNode(n.textContent.replace(/\s+/g, '') + ' ')); return; }
+      tag = MAP[tag] || tag;
+      if (tag === 'SPAN' && /font-weight:\s*(bold|[6-9]00)/.test(st)) tag = 'B';
+      if (!OK[tag]) { walk(n, out); return; }
+      const el = doc.createElement(tag);
+      if (tag === 'IMG') {
+        const src = n.getAttribute('src') || '';
+        if (/^data:image\/(png|jpe?g|gif|webp);base64,/i.test(src) || /^photos\/reports\/[\w.-]+$/.test(src) || /^https:\/\//.test(src)) { el.setAttribute('src', src); out.appendChild(el); }
+        return;
+      }
+      if (tag === 'TD' || tag === 'TH') ['colspan', 'rowspan'].forEach((a) => { const v = n.getAttribute(a); if (/^\d{1,2}$/.test(v || '')) el.setAttribute(a, v); });
+      walk(n, el); out.appendChild(el);
+    });
+  };
+  const out = doc.createElement('div'); walk(doc.body.firstChild, out);
+  out.querySelectorAll('p').forEach((p) => { if (!p.textContent.trim() && !p.querySelector('img')) p.remove(); });
+  return out.innerHTML.trim();
+}
+const sgText = (html) => { const d = document.createElement('div'); d.innerHTML = sgClean(html); return d.textContent.replace(/\s+/g, ' ').trim(); };
+
+/* ---------- 自動拆解：依「一、」「（一）」「本委員會…建議：」「1.」 ---------- */
+const SG_RX = { ch: /^([一二三四五六七八九十]{1,3})\s*[、．.]\s*(.{1,40})$/, it: /^[（(]\s*([一二三四五六七八九十]{1,3})\s*[)）]\s*(.+)$/, pt: /^(\d{1,2})\s*[.．、)）]\s*(.+)$/,
+  label: /(本委員會[^：:。，,；;]{0,12}建議)\s*[：:]\s*/, skip: /^(第\s*\d+\s*頁.*|第.{1,4}屆.*委員會|建議報告|[\d\s]+)$/ };
+function sgBlocks(root) {
+  // 把貼上的內容整理成一段一段（ol 的項目補上編號，表格整塊保留）
+  const out = [];
+  const push = (el, prefix) => {
+    const html = sgClean(el.innerHTML), text = (prefix || '') + el.textContent.replace(/\s+/g, ' ').trim();
+    if (text || /<img/.test(html)) out.push({ text: text, html: (prefix ? esc(prefix) : '') + html, table: false });
+  };
+  const visit = (n) => {
+    n.childNodes.forEach((c) => {
+      if (c.nodeType === 3) { const t = c.nodeValue.trim(); if (t) out.push({ text: t, html: esc(t), table: false }); return; }
+      if (c.nodeType !== 1) return;
+      const tag = c.tagName.toUpperCase();
+      if (tag === 'TABLE') { out.push({ text: c.textContent.replace(/\s+/g, ' ').trim(), html: sgClean(c.outerHTML), table: true }); return; }
+      if (tag === 'OL') { let i = parseInt(c.getAttribute('start'), 10) || 1; c.querySelectorAll(':scope > li').forEach((li) => push(li, (i++) + '. ')); return; }
+      if (tag === 'UL') { c.querySelectorAll(':scope > li').forEach((li) => push(li)); return; }
+      if (/^(P|LI|H[1-6])$/.test(tag)) { push(c); return; }
+      if (c.querySelector('p,div,table,ol,ul,li,h1,h2,h3,h4,h5,h6')) visit(c); else push(c);
+    });
+  };
+  visit(root);
+  return out;
+}
+function sgTextBlocks(text) {
+  // 純文字：把被換行切斷的段落接回去（看起來像標題、編號的行另起一段）
+  const lines = String(text).split(/\n/).map((s) => s.trim()).filter(Boolean), out = [];
+  let cur = '';
+  const isHead = (s) => SG_RX.ch.test(s) || SG_RX.it.test(s) || SG_RX.pt.test(s) || SG_RX.skip.test(s);
+  lines.forEach((s) => {
+    if (cur && (isHead(s) || /[。！？：:」』）)]$/.test(cur) || isHead(cur))) { out.push(cur); cur = ''; }
+    cur += s;
+  });
+  if (cur) out.push(cur);
+  return out.map((t) => ({ text: t, html: esc(t), table: false }));
+}
+function sgGuessDept(name, com) {
+  const list = (SGA.data && SGA.data.committees && SGA.data.committees[com]) || [];
+  const n = String(name || '');
+  const hit = list.find((d) => n.indexOf(d) !== -1 || d.indexOf(n) !== -1);
+  if (hit) return hit;
+  const rules = [[/選舉|選委/, '選舉委員會'], [/法院/, '學生法院'], [/會長/, '正副會長'], [/學權|學生權益|學術/, '學權暨學術部'], [/財務/, '財務部'], [/秘書/, '秘書處'],
+    [/活動/, '活動部'], [/公關/, '公關部'], [/新聞/, '新聞部'], [/國際/, '國際部']];
+  const r = rules.find((x) => x[0].test(n));
+  return r && list.indexOf(r[1]) !== -1 ? r[1] : '';
+}
+function sgSplit(blocks, com) {
+  const intro = [], chs = [];
+  let ch = null, it = null;
+  const newItem = (title) => {
+    if (!ch) { ch = { name: '', dept: '', items: [] }; chs.push(ch); }
+    it = { title: title, why: '', label: '本委員會建議', points: [], after: false }; ch.items.push(it);
+  };
+  blocks.forEach((b) => {
+    const t = b.text;
+    if (!b.table && SG_RX.skip.test(t)) return;
+    let m;
+    if (!b.table && (m = t.match(SG_RX.ch)) && !SG_RX.label.test(t) && !/[。，,]/.test(m[2])) {
+      ch = { name: m[2].trim(), dept: sgGuessDept(m[2].trim(), com), items: [] }; chs.push(ch); it = null; return;
+    }
+    if (!b.table && (m = t.match(SG_RX.it)) && !SG_RX.label.test(t) && m[2].length <= 60) { newItem(m[2].trim()); return; }
+    if (!it) { if (!ch && !b.table) intro.push(t); return; }
+    if (!b.table && it.after && (m = t.match(SG_RX.pt))) { it.points.push({ k: sgK(), text: m[2].trim() }); return; }
+    if (!b.table && (m = t.match(SG_RX.label))) {
+      const before = t.slice(0, m.index).trim(), rest = t.slice(m.index + m[0].length).trim();
+      if (before) it.why += '<p>' + esc(before) + '</p>';
+      it.label = m[1]; it.after = true;
+      if (rest) it.points.push({ k: sgK(), text: rest });
+      return;
+    }
+    const last = it.after && it.points.length ? it.points[it.points.length - 1] : null;
+    if (last && !b.table && !/[。！？!?」』]$/.test(last.text)) { last.text += t; return; }   // 建議句被拆成兩段
+    it.why += b.table ? b.html : '<p>' + b.html + '</p>';
+  });
+  chs.forEach((c) => c.items.forEach((x) => { delete x.after; x.why = sgClean(x.why); }));
+  return { intro: intro.join('\n'), chapters: chs.filter((c) => c.items.length || c.name) };
+}
 
 /* ---------- 秘書處：發布、修改、撤下建議報告 ---------- */
-const SGA = { data: null, com: '', loading: false, editId: '' };
-function sgFail(er) {
-  $('sgMsg').textContent = er.message;
-  if (/重新登入/.test(er.message)) { setAuthed(''); setTimeout(() => go('sugrep'), 1200); }
+const SGA = { data: null, com: '', loading: false, editId: '', chs: [] };
+function sgFail(er) { $('sgMsg').textContent = er.message; }
+function sgMeetFill() {   // 表決通過的會議：會議期程裡名稱有這個委員會的會議（新的在前）
+  $('sgMeetList').innerHTML = (MT.items || []).filter((m) => String(m.name || '').indexOf(SGA.com) !== -1).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .map((m) => '<option value="' + esc(m.name) + '">' + esc(slash(m.date)) + '</option>').join('');
 }
 async function sgOpen() {
   if (!$('sgDate').value) $('sgDate').value = sgToday();
-  loadMeetings();
+  loadMeetings().then(sgMeetFill).catch(() => {});
   if (SGA.loading) return;
   SGA.loading = true;
   if (!SGA.data) $('sgReps').innerHTML = '<p class="hint">載入中…</p>';
-  try { SGA.data = await secPost({ type: 'sgAdminList' }); }
+  try {
+    SGA.data = await postForm({ type: 'sgAdminList' });
+    SGA.data.reports = (SGA.data.reports || []).filter((r) => r.content && Array.isArray(r.content.chapters) && Array.isArray(r.depts));
+  }
   catch (er) { sgFail(er); }
   finally { SGA.loading = false; sgRender(); }
 }
-const sgDeptsVal = () => Array.prototype.map.call($('sgDepts').querySelectorAll('input:checked'), (i) => i.value);
-function sgDeptsRender(checked) {
-  const ds = (SGA.data && SGA.data.committees && SGA.data.committees[SGA.com]) || [];
-  $('sgDepts').innerHTML = ds.map((x) => '<label><input type="checkbox" value="' + esc(x) + '"' + (checked.indexOf(x) !== -1 ? ' checked' : '') + '> ' + esc(x) +
-    (x === '學生法院' ? '<small>（無回覆義務）</small>' : '') + '</label>').join('');
-}
-function sgRender(keepDepts) {
+const sgComDepts = () => (SGA.data && SGA.data.committees && SGA.data.committees[SGA.com]) || [];
+const sgEditRep = () => (SGA.editId && SGA.data ? SGA.data.reports.find((r) => r.id === SGA.editId) : null);
+const sgLockedK = () => { const r = sgEditRep(); return r ? r.replied || [] : []; };
+function sgRender() {
   const d = SGA.data; if (!d) return;
   const coms = Object.keys(d.committees || {});
   if (coms.indexOf(SGA.com) === -1) SGA.com = coms[0] || '';
-  const waiting = (c) => (d.reports || []).filter((r) => r.com === c).reduce((n, r) => n + r.replies.filter((a) => { const st = sgState(a, r.due); return st === '待回覆' || st === '逾期未回覆'; }).length, 0);
-  $('sgComs').innerHTML = coms.map((c) => { const n = waiting(c); return '<button type="button" class="chip pill" data-sgc="' + esc(c) + '" aria-pressed="' + (c === SGA.com) + '">' + esc(c) + (n ? '（待回覆 ' + n + '）' : '') + '</button>'; }).join('');
+  const waiting = (c) => (d.reports || []).filter((r) => r.com === c).reduce((n, r) => n + r.depts.filter((x) => { const st = sgDeptState(x.done, x.total, x.noDuty, r.due); return st === '待回覆' || st === '逾期未回覆'; }).length, 0);
+  $('sgComs').innerHTML = coms.map((c) => { const n = waiting(c); return '<button type="button" class="chip pill" data-sgc="' + esc(c) + '" aria-pressed="' + (c === SGA.com) + '"' + (SGA.editId ? ' disabled' : '') + '>' + esc(c) + (n ? '（待回覆 ' + n + '）' : '') + '</button>'; }).join('');
   if (!SGA.editId) { $('sgFormT').textContent = '發布' + SGA.com + '建議報告'; $('sgTitle').placeholder = '留空就用「' + SGA.com + '建議報告」'; }
-  sgDeptsRender(keepDepts ? sgDeptsVal() : []);
-  // 會議：會議期程裡名稱有這個委員會的會議（新的在前）
-  $('sgMeetList').innerHTML = (MT.items || []).filter((m) => String(m.name || '').indexOf(SGA.com) !== -1).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))
-    .map((m) => '<option value="' + esc(m.name) + '">' + esc(slash(m.date)) + '</option>').join('');
+  sgMeetFill();
+  sgDraw();
   const reps = (d.reports || []).filter((r) => r.com === SGA.com).sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id)));
   $('sgReps').innerHTML = reps.length ? reps.map((r) => {
-    const done = r.replies.filter((a) => a.adopt).length;
+    const any = (r.replied || []).length > 0;
     return '<div class="sgrep"><div class="h"><b>' + esc(r.title) + '</b><span class="hint">' + esc(r.id) + '</span></div>' +
-      '<div class="hint" style="font-size:15px">' + esc(slash(r.date)) + '・' + esc(r.meeting) + '・回覆期限 ' + esc(slash(r.due)) + '・已回覆 ' + done + ' / ' + r.replies.length + ' 個部門</div>' +
-      '<details><summary style="cursor:pointer;color:var(--accent);font-weight:700;font-size:14px">看報告全文</summary><p style="margin:8px 0 0;white-space:pre-line;font-size:15px;line-height:1.75">' + esc(r.body) + '</p></details>' +
-      '<ul class="sglist">' + r.replies.map((a) => '<li><div><div class="t">' + esc(a.dept) + '</div>' + (a.replyTime ? '<div class="m">' + esc(a.replyTime) + ' 回覆</div>' : '') +
-        (a.reply ? '<details><summary>看回覆</summary><p style="margin:6px 0 0;white-space:pre-line">' + esc(a.reply) + '</p></details>' : '') + '</div>' + sgBadge(sgState(a, r.due)) + '</li>').join('') + '</ul>' +
-      '<div class="btnrow"><button type="button" class="secbtn" data-sgedit="' + esc(r.id) + '" style="min-height:36px;padding:0 12px;font-size:14px">修改</button>' +
-      (done ? '' : '<button type="button" class="secbtn" data-sgdel="' + esc(r.id) + '" style="min-height:36px;padding:0 12px;font-size:14px">撤下</button>') + '</div></div>';
+      '<div class="hint" style="font-size:15px">' + esc(slash(r.date)) + '・' + esc(r.meeting) + '・回覆期限 ' + esc(slash(r.due)) + '</div>' +
+      '<ul class="sglist">' + r.depts.map((x) => '<li><div><div class="t">' + esc(x.deptName) + '</div><div class="m">' + x.total + ' 點建議' + (x.done ? '・已回覆 ' + x.done + ' 點' + (x.last ? '（' + esc(x.last) + '）' : '') : '') + '</div></div>' +
+        sgBadge(sgDeptState(x.done, x.total, x.noDuty, r.due)) + '</li>').join('') + '</ul>' +
+      '<div class="btnrow"><a class="secbtn" href="reports.html#' + esc(r.id) + '" target="_blank" rel="noopener" style="min-height:36px;padding:0 12px;font-size:14px">公開頁 ↗</a>' +
+      '<button type="button" class="secbtn" data-sgedit="' + esc(r.id) + '" style="min-height:36px;padding:0 12px;font-size:14px">修改</button>' +
+      (any ? '' : '<button type="button" class="secbtn" data-sgdel="' + esc(r.id) + '" style="min-height:36px;padding:0 12px;font-size:14px">撤下</button>') + '</div></div>';
   }).join('') : '<p class="hint">' + esc(SGA.com) + '還沒有發布建議報告。</p>';
 }
+/* 編輯區：部門章 → 建議項目 → 每一點 */
+function sgDraw() {
+  const depts = sgComDepts(), locked = sgLockedK();
+  const lockedIn = (pts) => pts.some((p) => locked.indexOf(p.k) !== -1);
+  const btn = (attrs, label, aria, dis) => '<button type="button" class="secbtn sgmini" ' + attrs + (aria ? ' aria-label="' + esc(aria) + '"' : '') + (dis ? ' disabled' : '') + '>' + label + '</button>';
+  $('sgChs').innerHTML = SGA.chs.length ? SGA.chs.map((ch, ci) => {
+    const chLock = ch.items.some((it) => lockedIn(it.points));
+    return '<div class="sgch" data-ci="' + ci + '"><div class="sgch-h"><span class="no">' + SG_NUM[ci] + '、</span>' +
+      '<div class="fld" style="flex:1 1 180px"><label for="sgChN' + ci + '">報告上的名稱</label><input class="in" id="sgChN' + ci + '" data-f="chName" value="' + esc(ch.name) + '" maxlength="60" placeholder="例如：學生權益部"></div>' +
+      '<div class="fld" style="flex:1 1 220px"><label for="sgChD' + ci + '">由誰回覆 <span class="req">*</span></label><select class="in" id="sgChD' + ci + '" data-f="chDept"' + (chLock ? ' disabled' : '') + '><option value="">請選擇</option>' +
+        depts.map((x) => '<option value="' + esc(x) + '"' + (x === ch.dept ? ' selected' : '') + '>' + esc(sgDeptName(x)) + (x === '學生法院' ? '（無回覆義務）' : '') + '</option>').join('') +
+      '</select><div class="sub">只列' + esc(SGA.com) + '負責的部門' + (chLock ? '；已經回覆，不能更換' : '') + '</div></div>' +
+      '<div class="btnrow">' + btn('data-sgmv="ch:' + ci + ':-1"', '↑', '上移這一章', ci === 0) + btn('data-sgmv="ch:' + ci + ':1"', '↓', '下移這一章', ci === SGA.chs.length - 1) + btn('data-sgrm="ch:' + ci + '"', '刪除', '刪除這一章', chLock) + '</div></div>' +
+      '<div class="sgch-b">' + ch.items.map((it, ii) => {
+        const itLock = lockedIn(it.points), multi = it.points.length > 1;
+        return '<div class="sgit" data-ii="' + ii + '"><div class="sgit-h"><span class="no">（' + SG_NUM[ii] + '）</span><input class="in" data-f="itTitle" data-ci="' + ci + '" data-ii="' + ii + '" value="' + esc(it.title) + '" maxlength="120" aria-label="（' + SG_NUM[ii] + '）標題" placeholder="標題">' +
+          btn('data-sgmv="it:' + ci + ':' + ii + ':-1"', '↑', '上移這一項', ii === 0) + btn('data-sgmv="it:' + ci + ':' + ii + ':1"', '↓', '下移這一項', ii === ch.items.length - 1) + btn('data-sgrm="it:' + ci + ':' + ii + '"', '刪除', '刪除這一項', itLock) + '</div>' +
+          '<div class="fld"><span class="lb">說明</span><div class="sgrich-w"><div class="sgtb" role="toolbar" aria-label="說明的格式">' +
+            '<button type="button" data-sgcmd="bold" style="font-weight:700" aria-label="粗體">B</button><button type="button" data-sgcmd="insertOrderedList">1. 編號</button><button type="button" data-sgcmd="insertUnorderedList">• 項目</button>' +
+            '<button type="button" data-sgimg="' + ci + ':' + ii + '">插入圖片</button><button type="button" data-sgcmd="removeFormat">清除格式</button></div>' +
+            '<div class="sgrich sgdoc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="（' + SG_NUM[ii] + '）說明" data-f="itWhy" data-ci="' + ci + '" data-ii="' + ii + '">' + sgClean(it.why) + '</div></div></div>' +
+          '<div class="fld"><label for="sgL' + ci + '_' + ii + '">建議的開頭</label><input class="in" id="sgL' + ci + '_' + ii + '" data-f="itLabel" data-ci="' + ci + '" data-ii="' + ii + '" value="' + esc(it.label) + '" maxlength="40" style="max-width:360px"></div>' +
+          '<div class="fld"><span class="lb">建議內容（報告裡的粗體）<span class="req"> *</span></span>' + (multi ? '<div class="sub">這一項有 ' + it.points.length + ' 點，受建議部門會每一點分別回覆。</div>' : '') +
+          it.points.map((p, pi) => {
+            const pl = locked.indexOf(p.k) !== -1;
+            return '<div class="sgpt"><b>' + (multi ? (pi + 1) + '.' : '') + '</b><textarea class="in" rows="2" maxlength="3000" data-f="ptText" data-ci="' + ci + '" data-ii="' + ii + '" data-pi="' + pi + '" aria-label="建議第 ' + (pi + 1) + ' 點">' + esc(p.text) + '</textarea>' +
+              (it.points.length > 1 ? btn('data-sgrm="pt:' + ci + ':' + ii + ':' + pi + '"', '✕', '刪除第 ' + (pi + 1) + ' 點', pl) : '<span></span>') + '</div>' + (pl ? '<div class="sub" style="margin-left:52px">這一點已經回覆；修改文字請注意不要改變原意。</div>' : '');
+          }).join('') +
+          '<button type="button" class="more" data-sgadd="pt:' + ci + ':' + ii + '" style="margin-left:52px;font-size:15px">＋ 這一項再加一點</button></div></div>';
+      }).join('') +
+      '<button type="button" class="sgadd" data-sgadd="it:' + ci + '" style="margin-top:14px">＋ 在「' + esc(ch.name || SG_NUM[ci] + '、') + '」新增一項建議</button></div></div>';
+  }).join('') : '<p class="hint">還沒有內容。貼上全文按「自動拆解」，或按「新增受建議部門」自己輸入。</p>';
+}
+const sgNewItem = () => ({ title: '', why: '', label: '本委員會建議', points: [{ k: sgK(), text: '' }] });
+$('sgChs').addEventListener('input', (e) => {
+  const t = e.target, f = t.dataset && t.dataset.f; if (!f) return;
+  const ci = +(t.dataset.ci != null ? t.dataset.ci : t.closest('[data-ci]').dataset.ci), ch = SGA.chs[ci]; if (!ch) return;
+  const it = ch.items[+t.dataset.ii];
+  if (f === 'chName') ch.name = t.value;
+  else if (f === 'chDept') ch.dept = t.value;
+  else if (f === 'itTitle') it.title = t.value;
+  else if (f === 'itLabel') it.label = t.value;
+  else if (f === 'itWhy') it.why = t.innerHTML;
+  else if (f === 'ptText') it.points[+t.dataset.pi].text = t.value;
+});
+$('sgChs').addEventListener('change', (e) => { if (e.target.dataset.f === 'chDept') SGA.chs[+e.target.closest('[data-ci]').dataset.ci].dept = e.target.value; });
+/* 說明欄：貼上時整理格式；可以直接貼圖片 */
+$('sgChs').addEventListener('paste', (e) => {
+  const t = e.target.closest('.sgrich'); if (!t) return;
+  const cd = e.clipboardData; if (!cd) return;
+  const file = Array.prototype.find.call(cd.files || [], (f) => /^image\//.test(f.type));
+  e.preventDefault();
+  if (file) { sgImgFile(file).then((src) => { t.focus(); document.execCommand('insertHTML', false, '<img src="' + src + '">'); t.dispatchEvent(new Event('input', { bubbles: true })); }).catch((er) => { $('sgMsg').textContent = er.message; }); return; }
+  const html = cd.getData('text/html');
+  document.execCommand('insertHTML', false, html ? sgClean(html) : esc(cd.getData('text/plain')).replace(/\n/g, '<br>'));
+});
+$('sgChs').addEventListener('mousedown', (e) => { if (e.target.closest('[data-sgcmd]')) e.preventDefault(); });   // 按工具列時不要讓說明欄失去焦點
+$('sgChs').addEventListener('click', async (e) => {
+  const cmd = e.target.closest('[data-sgcmd]');
+  if (cmd) { const box = cmd.closest('.sgrich-w').querySelector('.sgrich'); box.focus(); document.execCommand(cmd.dataset.sgcmd, false, null); box.dispatchEvent(new Event('input', { bubbles: true })); return; }
+  const im = e.target.closest('[data-sgimg]');
+  if (im) { SGA.imgTo = im.closest('.sgrich-w').querySelector('.sgrich'); $('sgImgIn').value = ''; $('sgImgIn').click(); return; }
+  const mv = e.target.closest('[data-sgmv]');
+  if (mv) {
+    const p = mv.dataset.sgmv.split(':');
+    const arr = p[0] === 'ch' ? SGA.chs : SGA.chs[+p[1]].items, i = p[0] === 'ch' ? +p[1] : +p[2], dir = +p[p.length - 1], j = i + dir;
+    if (j < 0 || j >= arr.length) return;
+    const x = arr[i]; arr[i] = arr[j]; arr[j] = x; sgDraw(); return;
+  }
+  const rm = e.target.closest('[data-sgrm]');
+  if (rm) {
+    const p = rm.dataset.sgrm.split(':').map((x, i) => (i ? +x : x));
+    const what = p[0] === 'ch' ? '「' + (SGA.chs[p[1]].name || SG_NUM[p[1]] + '、') + '」整章' : p[0] === 'it' ? '（' + SG_NUM[p[2]] + '）' + (SGA.chs[p[1]].items[p[2]].title || '這一項') : '第 ' + (p[3] + 1) + ' 點';
+    if (!(await confirmBox('刪除' + what + '？', [['說明', '只會從編輯區移除；按「發布」或「儲存修改」後才會生效。']]))) return;
+    if (p[0] === 'ch') SGA.chs.splice(p[1], 1);
+    else if (p[0] === 'it') SGA.chs[p[1]].items.splice(p[2], 1);
+    else SGA.chs[p[1]].items[p[2]].points.splice(p[3], 1);
+    sgDraw(); return;
+  }
+  const ad = e.target.closest('[data-sgadd]');
+  if (ad) {
+    const p = ad.dataset.sgadd.split(':');
+    if (p[0] === 'it') SGA.chs[+p[1]].items.push(sgNewItem());
+    else SGA.chs[+p[1]].items[+p[2]].points.push({ k: sgK(), text: '' });
+    sgDraw();
+  }
+});
+$('sgAddCh').addEventListener('click', () => { SGA.chs.push({ name: '', dept: '', items: [sgNewItem()] }); sgDraw(); });
+/* 圖片：縮到寬 1200 以內的 JPEG，發布時才上傳 */
+function sgImgFile(file) {
+  return new Promise((ok, no) => {
+    if (!/^image\//.test(file.type)) { no(new Error('請選擇圖片檔。')); return; }
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, 1200 / img.naturalWidth), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error('讀不到這張圖片。')); };
+    img.src = url;
+  });
+}
+$('sgImgIn').addEventListener('change', async () => {
+  const f = $('sgImgIn').files[0], box = SGA.imgTo; if (!f || !box) return;
+  try {
+    const src = await sgImgFile(f);
+    box.focus();
+    if (!document.execCommand('insertHTML', false, '<img src="' + src + '">')) box.insertAdjacentHTML('beforeend', '<p><img src="' + src + '"></p>');
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+  } catch (er) { $('sgMsg').textContent = er.message; }
+});
+/* 貼上全文 */
+$('sgPaste').addEventListener('paste', (e) => {
+  const cd = e.clipboardData; if (!cd) return;
+  e.preventDefault();
+  const html = cd.getData('text/html');
+  $('sgPaste').innerHTML = html ? sgClean(html) : esc(cd.getData('text/plain')).replace(/\n/g, '<br>');
+  SGA.pastePlain = html ? '' : cd.getData('text/plain');
+});
+$('sgPasteClr').addEventListener('click', () => { $('sgPaste').innerHTML = ''; SGA.pastePlain = ''; $('sgSplitMsg').textContent = ''; });
+$('sgSplit').addEventListener('click', async () => {
+  const box = $('sgPaste');
+  if (!box.textContent.trim()) { $('sgSplitMsg').textContent = '請先貼上報告全文。'; return; }
+  if (SGA.chs.some((c) => c.name || c.items.some((i) => i.title))) {
+    if (!(await confirmBox('用貼上的全文重新拆解？', [['說明', '下面已經填好的部門章與建議會被換掉。']]))) return;
+  }
+  const blocks = SGA.pastePlain ? sgTextBlocks(SGA.pastePlain) : (box.querySelector('p,div,table,ol,ul,li') ? sgBlocks(box) : sgTextBlocks(box.innerText));
+  const out = sgSplit(blocks, SGA.com);
+  const locked = sgLockedK();
+  if (SGA.editId && locked.length) {   // 修改已回覆的報告：沿用原本各點的代號，回覆才不會對不上
+    const old = []; SGA.chs.forEach((c) => c.items.forEach((i) => i.points.forEach((p) => old.push(p.k))));
+    let n = 0; out.chapters.forEach((c) => c.items.forEach((i) => i.points.forEach((p) => { if (old[n]) p.k = old[n]; n++; })));
+  }
+  SGA.chs = out.chapters;
+  if (out.intro) $('sgIntro').value = out.intro;
+  const items = out.chapters.reduce((n, c) => n + c.items.length, 0), pts = out.chapters.reduce((n, c) => n + c.items.reduce((m, i) => m + i.points.length, 0), 0);
+  const noDept = out.chapters.filter((c) => !c.dept).length, noPt = out.chapters.reduce((n, c) => n + c.items.filter((i) => !i.points.length).length, 0);
+  $('sgSplitMsg').style.color = out.chapters.length ? 'var(--ok)' : 'var(--warn)';
+  $('sgSplitMsg').textContent = out.chapters.length ? '已拆成 ' + out.chapters.length + ' 個部門、' + items + ' 項、' + pts + ' 點建議，請檢查下面的結果。' +
+    (noDept ? '有 ' + noDept + ' 章還沒選「由誰回覆」。' : '') + (noPt ? '有 ' + noPt + ' 項找不到「本委員會建議：」，請補上建議內容。' : '')
+    : '找不到「一、」「（一）」這樣的段落，請確認貼上的是報告全文，或改用「新增受建議部門」自己輸入。';
+  sgDraw();
+  if (out.chapters.length) $('sgChs').scrollIntoView({ block: 'start', behavior: 'smooth' });
+});
+/* 整理成要送出的內容（說明欄過濾格式） */
+function sgContent() {
+  return { intro: $('sgIntro').value.trim(), chapters: SGA.chs.map((c) => ({ name: c.name.trim(), dept: c.dept,
+    items: c.items.map((i) => ({ title: i.title.trim(), why: sgClean(i.why), label: (i.label || '').trim() || '本委員會建議', points: i.points.map((p) => ({ k: p.k, text: p.text.trim() })).filter((p) => p.text) })) })) };
+}
+function sgCheck(c) {
+  const miss = [];
+  if (!val('sgDate')) miss.push('報告日期'); if (!val('sgMeet')) miss.push('表決通過的會議');
+  if (!c.chapters.length) miss.push('至少一個受建議部門');
+  c.chapters.forEach((ch, i) => {
+    const n = SG_NUM[i] + '、' + (ch.name || '');
+    if (!ch.name) miss.push(SG_NUM[i] + '、的名稱'); if (!ch.dept) miss.push(n + '的「由誰回覆」');
+    if (!ch.items.length) miss.push(n + '的建議項目');
+    ch.items.forEach((it, j) => { if (!it.title) miss.push(n + '（' + SG_NUM[j] + '）的標題'); if (!it.points.length) miss.push(n + '（' + SG_NUM[j] + '）的建議內容'); });
+  });
+  const seen = {}; c.chapters.forEach((ch) => { if (ch.dept && seen[ch.dept]) miss.push(sgDeptName(ch.dept) + '只能出現在一章（請合併）'); seen[ch.dept] = 1; });
+  return miss;
+}
+$('sgPrev').addEventListener('click', () => {
+  const c = sgContent(), date = val('sgDate') || sgToday();
+  const rep = { id: SGA.editId || '預覽', com: SGA.com, date: date, meeting: val('sgMeet'), title: val('sgTitle') || SGA.com + '建議報告', due: sgDueOf(date), intro: c.intro, overall: {},
+    chapters: c.chapters.map((ch) => ({ name: ch.name, dept: ch.dept, deptName: sgDeptName(ch.dept), noDuty: ch.dept === '學生法院', items: ch.items.map((it) => ({ title: it.title, why: it.why, label: it.label, points: it.points.map((p) => ({ k: p.k, text: p.text, r: null })) })) })) };
+  try { localStorage.setItem('sgPreview', JSON.stringify(rep)); } catch (er) { $('sgMsg').textContent = '預覽失敗：內容太大（多半是圖片），請直接發布後再看。'; return; }
+  window.open('reports.html#preview', '_blank', 'noopener');
+});
 function sgExitEdit() {
-  SGA.editId = '';
-  ['sgMeet', 'sgTitle', 'sgBody'].forEach((id) => { $(id).value = ''; });
+  SGA.editId = ''; SGA.chs = [];
+  ['sgMeet', 'sgTitle', 'sgIntro'].forEach((id) => { $(id).value = ''; });
+  $('sgPaste').innerHTML = ''; SGA.pastePlain = ''; $('sgSplitMsg').textContent = '';
   $('sgDate').value = sgToday();
   $('sgMake').textContent = '發布建議報告'; $('sgCancel').hidden = true; $('sgNotifyBox').hidden = false;
-  sgRender(false);
+  sgRender();
 }
-$('sgComs').addEventListener('click', (e) => {
+$('sgComs').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-sgc]'); if (!b || b.dataset.sgc === SGA.com) return;
-  if (SGA.editId) sgExitEdit();
-  SGA.com = b.dataset.sgc; $('sgMsg').textContent = ''; sgRender(false);
+  if (SGA.chs.length && !(await confirmBox('換到' + b.dataset.sgc + '？', [['說明', '編輯區的內容會清空（「由誰回覆」只能選該委員會負責的部門）。']]))) return;
+  SGA.com = b.dataset.sgc; SGA.chs = []; $('sgMsg').textContent = ''; sgRender();
 });
 $('sgCancel').addEventListener('click', () => { sgExitEdit(); $('sgMsg').textContent = '已取消修改。'; });
 $('sgReps').addEventListener('click', async (e) => {
   const ed = e.target.closest('[data-sgedit]');
   if (ed) {
     const r = SGA.data.reports.find((x) => x.id === ed.dataset.sgedit); if (!r) return;
-    SGA.editId = r.id;
-    $('sgDate').value = r.date; $('sgMeet').value = r.meeting; $('sgTitle').value = r.title; $('sgBody').value = r.body;
-    sgDeptsRender(r.replies.map((a) => a.dept));
+    SGA.editId = r.id; SGA.com = r.com;
+    $('sgDate').value = r.date; $('sgMeet').value = r.meeting; $('sgTitle').value = r.title; $('sgIntro').value = r.content.intro || '';
+    SGA.chs = JSON.parse(JSON.stringify(r.content.chapters || []));
     $('sgFormT').textContent = '修改 ' + r.id + '「' + r.title + '」';
     $('sgMake').textContent = '儲存修改'; $('sgCancel').hidden = false; $('sgNotifyBox').hidden = true;
-    $('sgMsg').textContent = '正在修改 ' + r.id + '。已回覆的部門不能移除；改了報告日期，回覆期限會重新計算。修改不會再寄通知信。';
+    sgRender();
+    $('sgMsg').textContent = '正在修改 ' + r.id + '。已經回覆的建議不能刪除，該章也不能更換回覆部門；改了報告日期，回覆期限會重新計算。修改不會再寄通知信。';
     $('sgForm').scrollIntoView({ block: 'start', behavior: 'smooth' });
     return;
   }
   const del = e.target.closest('[data-sgdel]');
   if (del) {
     const id = del.dataset.sgdel;
-    if (!(await confirmBox('撤下建議報告 ' + id + '？', [['說明', '報告會從委員會頁移除。已寄出的通知信無法收回，請另外告知受建議部門。']]))) return;
+    if (!(await confirmBox('撤下建議報告 ' + id + '？', [['說明', '報告會從公開頁移除。已寄出的通知信無法收回，請另外告知受建議部門。']]))) return;
     del.disabled = true;
-    try { await secPost({ type: 'sgReportDel', id: id }); if (SGA.editId === id) sgExitEdit(); $('sgMsg').textContent = '已撤下建議報告 ' + id + '。'; await sgOpen(); }
+    try { await postForm({ type: 'sgReportDel', id: id }); if (SGA.editId === id) sgExitEdit(); $('sgMsg').textContent = '已撤下建議報告 ' + id + '。'; await sgOpen(); }
     catch (er) { sgFail(er); del.disabled = false; }
   }
 });
 $('sgForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const depts = sgDeptsVal(), body = $('sgBody').value.trim(), edit = SGA.editId;
-  const miss = [];
-  if (!val('sgDate')) miss.push('報告日期'); if (!val('sgMeet')) miss.push('表決通過的會議'); if (!depts.length) miss.push('受建議部門'); if (!body) miss.push('報告內容');
-  if (miss.length) { $('sgMsg').textContent = '請填寫：' + miss.join('、'); return; }
+  const c = sgContent(), edit = SGA.editId, miss = sgCheck(c);
+  if (miss.length) { $('sgMsg').textContent = '請補上：' + miss.slice(0, 6).join('、') + (miss.length > 6 ? '…等 ' + miss.length + ' 處' : ''); return; }
   const title = val('sgTitle') || SGA.com + '建議報告';
+  const pts = c.chapters.reduce((n, ch) => n + ch.items.reduce((m, i) => m + i.points.length, 0), 0);
   const ok = await confirmBox(edit ? '儲存 ' + edit + ' 的修改' : '發布' + SGA.com + '建議報告', [['報告名稱', title], ['報告日期', slash(val('sgDate'))], ['會議', val('sgMeet')],
-    ['受建議部門', depts.join('、')], ['報告內容', body.length > 160 ? body.slice(0, 160) + '…（共 ' + body.length + ' 字）' : body],
-    ['通知', edit ? '修改不寄信' : $('sgNotify').checked ? '寄給受建議部門，副本給議會秘書處' : '不寄信']]);
+    ['內容', c.chapters.map((ch, i) => SG_NUM[i] + '、' + ch.name + '（' + sgDeptName(ch.dept) + '回覆，' + ch.items.reduce((m, x) => m + x.points.length, 0) + ' 點）').join('\n') + '\n共 ' + pts + ' 點建議'],
+    ['回覆期限', slash(sgDueOf(val('sgDate')))], ['通知', edit ? '修改不寄信' : $('sgNotify').checked ? '寄給受建議部門，副本給議會秘書處' : '不寄信']]);
   if (!ok) return;
-  const btn = $('sgMake'); btn.disabled = true; btn.textContent = edit ? '儲存中…' : '發布中…';
+  const btn = $('sgMake'); btn.disabled = true;
   try {
-    const out = await secPost({ type: edit ? 'sgReportEdit' : 'sgReport', id: edit, committee: SGA.com, date: val('sgDate'), meeting: val('sgMeet'),
-      title: val('sgTitle'), body: body, depts: depts, notify: $('sgNotify').checked });
+    // 說明欄裡新插入的圖片先上傳到網站，換成網址
+    const imgs = []; c.chapters.forEach((ch) => ch.items.forEach((it) => { (it.why.match(/src="data:image[^"]+"/g) || []).forEach((m) => imgs.push(m.slice(5, -1))); }));
+    const done = {};
+    for (let i = 0; i < imgs.length; i++) {
+      if (done[imgs[i]]) continue;
+      btn.textContent = '上傳圖片 ' + (i + 1) + ' / ' + imgs.length + '…';
+      done[imgs[i]] = (await postForm({ type: 'sgImg', data: imgs[i] })).path;
+    }
+    c.chapters.forEach((ch) => ch.items.forEach((it) => { Object.keys(done).forEach((src) => { it.why = it.why.split(src).join(done[src]); }); }));
+    btn.textContent = edit ? '儲存中…' : '發布中…';
+    const out = await postForm({ type: edit ? 'sgReportEdit' : 'sgReport', id: edit, committee: SGA.com, date: val('sgDate'), meeting: val('sgMeet'),
+      title: val('sgTitle'), content: c, notify: $('sgNotify').checked });
     sgExitEdit();
-    $('sgMsg').textContent = (edit ? '已儲存 ' + out.id + ' 的修改' : '已發布建議報告 ' + out.id) + '，回覆期限 ' + slash(out.due) + '。委員會頁約 1 分鐘內更新。';
+    $('sgMsg').textContent = (edit ? '已儲存 ' + out.id + ' 的修改' : '已發布建議報告 ' + out.id) + '，回覆期限 ' + slash(out.due) + '。' +
+      (out.mailed && out.mailed.length ? '已寄通知信給' + out.mailed.join('、') + '。' : '') + '公開頁約 1 分鐘內更新。';
     await sgOpen();
   } catch (er) { sgFail(er); }
   finally { btn.disabled = false; btn.textContent = SGA.editId ? '儲存修改' : '發布建議報告'; }
 });
 
-/* ---------- 受建議部門：建議報告回覆（每份報告每個部門回覆一次，可修改） ---------- */
-const SR = { items: [], filter: '待回覆', open: null, replying: null, adopt: '', text: '' };
+/* ---------- 受建議部門：建議報告回覆（每份報告、每個部門一張；每一點分別回覆，之後可修改、更新辦理情形） ---------- */
+const SR = { items: [], filter: '待回覆', open: null, editing: null, form: {}, overall: '' };
 const srKey = (x) => x.report + '|' + x.dept;
+const srPts = (x) => [].concat(...x.items.map((it) => it.points));
+const srDone = (x) => srPts(x).filter((p) => p.adopt).length;
+const srState = (x) => sgDeptState(srDone(x), srPts(x).length, x.noDuty, x.due);
 async function loadSReplies() {
   $('srList').innerHTML = '<div class="empty">載入建議報告中…</div>'; $('srChips').innerHTML = ''; $('srCount').textContent = '';
-  try { const out = await postForm({ type: 'sgReplyList' }); SR.items = out.items || []; renderSReplies(); }
+  try { const out = await postForm({ type: 'sgReplyList' }); SR.items = (out.items || []).filter((x) => Array.isArray(x.items)); renderSReplies(); }
   catch (e) { $('srList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
 }
+function srStartEdit(x) {
+  SR.editing = srKey(x); SR.overall = x.overall || ''; SR.form = {};
+  srPts(x).forEach((p) => { SR.form[p.k] = { adopt: p.adopt, text: p.reply, when: p.when, progress: p.progress }; });
+}
 function renderSReplies() {
-  const groups = [['待回覆', SR.items.filter((x) => !x.adopt)], ['已回覆', SR.items.filter((x) => x.adopt)], ['全部', SR.items]];
+  const groups = [['待回覆', SR.items.filter((x) => srDone(x) < srPts(x).length)], ['已回覆', SR.items.filter((x) => srDone(x) >= srPts(x).length)], ['全部', SR.items]];
   $('srChips').innerHTML = groups.map((g) => '<button type="button" class="chip pill" data-srf="' + g[0] + '" aria-pressed="' + (SR.filter === g[0]) + '">' + g[0] + '（' + g[1].length + '）</button>').join('');
   const list = groups.find((g) => g[0] === SR.filter)[1];
   $('srCount').textContent = '共 ' + list.length + ' 份';
   $('srList').innerHTML = list.length ? list.map((x) => {
-    const k = srKey(x), st = sgState(x, x.due), open = SR.open === k, od = st === '逾期未回覆';
+    const k = srKey(x), st = srState(x), open = SR.open === k, od = st === '逾期未回覆', n = srPts(x).length;
     return '<article>' +
-      '<div class="head"><span class="id">建議報告 ' + esc(x.report) + '</span>' + sgBadge(st) + '<span class="cat">' + esc(x.dept) + '</span></div>' +
+      '<div class="head"><span class="id">建議報告 ' + esc(x.report) + '</span>' + sgBadge(st) + '<span class="cat">' + esc(x.deptName) + '</span></div>' +
       '<h2><button type="button" data-sropen="' + esc(k) + '" aria-expanded="' + open + '">' + esc(x.title) + '</button></h2>' +
-      '<div class="meta"><span>' + esc(x.com) + '・' + esc(slash(x.date)) + '</span><span>' + esc(x.meeting) + '</span>' +
+      '<div class="meta"><span>' + esc(x.com) + '・' + esc(slash(x.date)) + '</span><span>' + esc(x.meeting) + '</span><span>寫給貴單位：' + esc(x.chName) + '，' + n + ' 點</span>' +
       (x.noDuty ? '<span>無回覆義務</span>' : '<span style="' + (od ? 'color:var(--warn);font-weight:700' : '') + '">' + (od ? '已逾期（期限 ' + esc(slash(x.due)) + '）' : '回覆期限 ' + esc(slash(x.due))) + '</span>') + '</div>' +
-      '<div><button type="button" class="more" data-sropen="' + esc(k) + '" aria-expanded="' + open + '">' + (open ? '收合' : '閱讀報告並回覆') + '</button></div>' +
-      (open ? '<div class="detail">' +
-        '<div><div style="font-size:15px;font-weight:700;margin-bottom:6px">報告全文</div><p>' + esc(x.body) + '</p></div>' +
-        '<dl><div><dt>受建議部門</dt><dd>' + esc((x.depts || []).join('、')) + '</dd></div><div><dt>回覆期限</dt><dd>' + (x.noDuty ? '無回覆義務' : esc(slash(x.due))) + '</dd></div>' +
-        (x.adopt ? '<div><dt>最近回覆</dt><dd>' + esc(x.replyTime) + '</dd></div>' : '') + '</dl>' +
-        (x.adopt ? '<div class="note" style="white-space:pre-line"><strong>' + esc(x.dept) + '已回覆：' + esc(x.adopt) + '</strong>\n' + esc(x.reply) + '</div>' : '') +
-        (SR.replying === k ? srForm(x) : '<div><button type="button" class="primary" style="margin-top:0" data-srreply="' + esc(k) + '">' + (x.adopt ? '修改回覆' : '以' + esc(x.dept) + '名義回覆') + '</button></div>') +
-      '</div>' : '') + '</article>';
+      '<div><button type="button" class="more" data-sropen="' + esc(k) + '" aria-expanded="' + open + '">' + (open ? '收合' : srDone(x) ? '看回覆、更新辦理情形' : '閱讀並逐點回覆') + '</button></div>' +
+      (open ? '<div class="detail">' + (SR.editing === k ? srForm(x) : srView(x)) + '</div>' : '') + '</article>';
   }).join('') : '<div class="empty">' + (SR.filter === '待回覆' ? '目前沒有待回覆的建議報告。' : '沒有符合的建議報告。') + '</div>';
 }
-function srForm(x) {
-  return '<div style="display:flex;flex-direction:column;gap:16px;border-top:1px solid var(--line);padding-top:20px">' +
-    '<div class="fld"><span class="lb">' + esc(x.dept) + '的採納情形 <span class="req">*</span></span><div class="sgadopt" role="group" aria-label="採納情形">' +
-      ['全部採納', '部分採納', '不採納'].map((a) => '<button type="button" class="chip pill" data-sradopt="' + a + '" aria-pressed="' + (SR.adopt === a) + '">' + a + '</button>').join('') + '</div></div>' +
-    '<div class="fld"><label for="srText">理由與說明 <span class="req">*</span></label>' +
-    '<div class="sub" id="srTextHint">會公開在議會服務的委員會頁。部分採納請寫明採納與未採納的部分；不採納請說明理由。</div>' +
-    '<textarea class="in" id="srText" rows="7" maxlength="5000" aria-describedby="srTextHint">' + esc(SR.text) + '</textarea></div>' +
-    '<p class="err" id="srErr" role="alert"></p>' +
-    '<div class="btnrow"><button type="button" class="secbtn" data-srcancel="1">取消</button><button type="button" class="primary" style="margin-top:0" id="srSend" data-srsend="' + esc(srKey(x)) + '">送出回覆</button></div></div>';
+const srWhy = (it) => (sgText(it.why) ? '<details class="sgwhy"><summary>看委員會的說明</summary><div class="sgdoc">' + sgClean(it.why) + '</div></details>' : '');
+const srRec = (it, p, i) => '<div class="sgrec"><div class="l">' + esc(it.points.length > 1 ? it.label + '・第 ' + (i + 1) + ' 點' : it.label) + '</div><p>' + esc(p.text) + '</p></div>';
+function srView(x) {
+  return '<div class="hint">報告全文與其他部門的建議：<a href="reports.html#' + esc(x.report) + '" target="_blank" rel="noopener">公開頁 ↗</a></div>' +
+    (x.overall ? '<div class="notice"><strong>整體回應</strong><br>' + esc(x.overall) + '</div>' : '') +
+    x.items.map((it, j) => '<section style="display:flex;flex-direction:column;gap:12px"><h3 style="margin:0;font-size:19px">（' + SG_NUM[j] + '）' + esc(it.title) + '</h3>' + srWhy(it) +
+      it.points.map((p, i) => srRec(it, p, i) + (p.adopt ? '<div class="notice" style="margin-left:20px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' + sgBadge(p.adopt) +
+        (p.progress ? '<span class="hint">辦理情形：' + esc(p.progress) + '</span>' : '') + (p.when ? '<span class="hint">預計完成：' + esc(p.when.replace('-', ' 年 ')) + ' 月</span>' : '') + '</div>' +
+        '<p style="margin:6px 0 0">' + esc(p.reply) + '</p></div>' : '<p class="hint" style="margin-left:20px">尚未回覆</p>')).join('') + '</section>').join('') +
+    '<div><button type="button" class="primary" style="margin-top:0" data-srreply="' + esc(srKey(x)) + '">' + (srDone(x) ? '修改回覆、更新辦理情形' : '以' + esc(x.deptName) + '名義逐點回覆') + '</button></div>';
 }
-$('srChips').addEventListener('click', (e) => { const b = e.target.closest('[data-srf]'); if (b) { SR.filter = b.dataset.srf; SR.open = null; SR.replying = null; renderSReplies(); } });
-$('srList').addEventListener('input', (e) => { if (e.target.id === 'srText') SR.text = e.target.value; });
+function srForm(x) {
+  let n = 0;
+  return '<div class="hint">報告全文：<a href="reports.html#' + esc(x.report) + '" target="_blank" rel="noopener">公開頁 ↗</a>。每一點都要選採納情形並寫回覆說明；送出後會公開在建議報告頁，並通知議會秘書處。</div>' +
+    '<div class="fld"><label for="srOverall">整體回應（選填）</label><textarea class="in" id="srOverall" rows="3" maxlength="3000">' + esc(SR.overall) + '</textarea></div>' +
+    x.items.map((it, j) => '<section style="display:flex;flex-direction:column;gap:12px;border-top:3px double var(--ink);padding-top:16px"><h3 style="margin:0;font-size:19px">（' + SG_NUM[j] + '）' + esc(it.title) + '</h3>' + srWhy(it) +
+      it.points.map((p, i) => {
+        const f = SR.form[p.k] || {}, keep = f.adopt === '採納' || f.adopt === '部分採納'; n++;
+        return '<div class="sgans" data-k="' + esc(p.k) + '">' + srRec(it, p, i) +
+          '<div class="fld"><span class="lb">採納情形 <span class="req">*</span></span><div class="sgadopt" role="group" aria-label="第 ' + n + ' 點採納情形">' +
+            SG_ADOPTS.map((a) => '<button type="button" class="chip pill" data-sradopt="' + a + '" aria-pressed="' + (f.adopt === a) + '">' + a + '</button>').join('') + '</div></div>' +
+          '<div class="fld"><label for="srT' + n + '">回覆說明 <span class="req">*</span></label><textarea class="in" id="srT' + n + '" data-srf="text" rows="3" maxlength="3000" placeholder="說明採納後的做法，或不採納的理由">' + esc(f.text || '') + '</textarea></div>' +
+          (keep ? '<div class="sgans-g"><div class="fld"><label for="srW' + n + '">預計完成（選填）</label><input class="in" id="srW' + n + '" data-srf="when" type="month" value="' + esc(f.when || '') + '"></div>' +
+            '<div class="fld"><label for="srP' + n + '">辦理情形</label><select class="in" id="srP' + n + '" data-srf="progress">' + ['', '尚未開始', '執行中', '已完成'].map((o) => '<option value="' + o + '"' + ((f.progress || '') === o ? ' selected' : '') + '>' + (o || '（不填）') + '</option>').join('') + '</select></div></div>' : '') +
+          '</div>';
+      }).join('') + '</section>').join('') +
+    '<p class="err" id="srErr" role="alert"></p>' +
+    '<div class="btnrow"><button type="button" class="secbtn" data-srcancel="1">取消</button><button type="button" class="primary" style="margin-top:0" id="srSend" data-srsend="' + esc(srKey(x)) + '">送出回覆</button></div>';
+}
+$('srChips').addEventListener('click', (e) => { const b = e.target.closest('[data-srf]'); if (b) { SR.filter = b.dataset.srf; SR.open = null; SR.editing = null; renderSReplies(); } });
+$('srList').addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.id === 'srOverall') { SR.overall = t.value; return; }
+  const box = t.closest('[data-k]'), f = t.dataset.srf; if (!box || !f) return;
+  (SR.form[box.dataset.k] = SR.form[box.dataset.k] || {})[f] = t.value;
+});
+$('srList').addEventListener('change', (e) => { const t = e.target, box = t.closest('[data-k]'); if (box && t.dataset.srf) (SR.form[box.dataset.k] = SR.form[box.dataset.k] || {})[t.dataset.srf] = t.value; });
 $('srList').addEventListener('click', async (e) => {
   const t = e.target.closest('[data-sropen],[data-srreply],[data-srcancel],[data-sradopt],[data-srsend]'); if (!t) return;
   const d = t.dataset, find = (k) => SR.items.find((i) => srKey(i) === k);
-  if (d.sropen) { SR.open = SR.open === d.sropen ? null : d.sropen; SR.replying = null; renderSReplies(); return; }
-  if (d.srreply) { const x = find(d.srreply); SR.replying = d.srreply; SR.adopt = (x && x.adopt) || ''; SR.text = (x && x.reply) || ''; renderSReplies(); $('srText').focus(); return; }
-  if (d.srcancel) { SR.replying = null; renderSReplies(); return; }
-  if (d.sradopt) { SR.adopt = d.sradopt; renderSReplies(); return; }
+  if (d.sropen) { SR.open = SR.open === d.sropen ? null : d.sropen; SR.editing = null; renderSReplies(); return; }
+  if (d.srreply) { const x = find(d.srreply); if (!x) return; srStartEdit(x); renderSReplies(); const o = $('srOverall'); if (o) o.focus(); return; }
+  if (d.srcancel) { SR.editing = null; renderSReplies(); return; }
+  if (d.sradopt) {
+    const k = t.closest('[data-k]').dataset.k; (SR.form[k] = SR.form[k] || {}).adopt = d.sradopt;
+    const y = window.scrollY; renderSReplies(); window.scrollTo(0, y); return;
+  }
   if (d.srsend) {
     const x = find(d.srsend); if (!x) return;
-    const text = $('srText').value.trim(); SR.text = text;
-    if (!SR.adopt) { $('srErr').textContent = '請選擇採納情形。'; return; }
-    if (!text) { $('srErr').textContent = '請填寫理由與說明。'; $('srText').focus(); return; }
-    const ok = await confirmBox('確認回覆內容', [['建議報告', x.report + '　' + x.title], ['回覆部門', x.dept], ['採納情形', SR.adopt], ['理由與說明', text],
-      ['公開', '回覆會公開在議會服務的委員會頁，並通知議會秘書處。']]);
+    const pts = srPts(x);
+    const bad = pts.findIndex((p) => { const f = SR.form[p.k] || {}; return !f.adopt || !String(f.text || '').trim(); });
+    if (bad !== -1) {
+      const f = SR.form[pts[bad].k] || {};
+      $('srErr').textContent = '第 ' + (bad + 1) + ' 點還沒' + (!f.adopt ? '選採納情形' : '寫回覆說明') + '。';
+      const box = document.querySelectorAll('#srList .sgans')[bad]; if (box) box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    const count = {}; pts.forEach((p) => { const a = SR.form[p.k].adopt; count[a] = (count[a] || 0) + 1; });
+    const ok = await confirmBox('確認回覆內容', [['建議報告', x.report + '　' + x.title], ['回覆部門', x.deptName], ['採納情形', SG_ADOPTS.filter((a) => count[a]).map((a) => a + ' ' + count[a] + ' 點').join('、')],
+      ['公開', '回覆會公開在建議報告頁，並通知議會秘書處。']]);
     if (!ok) return;
     const btn = $('srSend'); btn.disabled = true; btn.textContent = '送出中…';
     try {
-      await postForm({ type: 'sgReply', report: x.report, dept: x.dept, adopt: SR.adopt, text: text });
-      $('srMsg').textContent = '已以' + x.dept + '名義回覆「' + x.title + '」：' + SR.adopt + '。回覆已公開在委員會頁，並通知議會秘書處。'; $('srMsg').hidden = false;
-      SR.replying = null; SR.text = ''; SR.adopt = ''; SR.open = null;
+      const out = await postForm({ type: 'sgReply', report: x.report, dept: x.dept, overall: SR.overall,
+        answers: pts.map((p) => { const f = SR.form[p.k]; return { k: p.k, adopt: f.adopt, text: String(f.text || '').trim(), when: f.when || '', progress: f.progress || '' }; }) });
+      $('srMsg').textContent = out.changed ? '已以' + x.deptName + '名義回覆「' + x.title + '」。回覆已公開在建議報告頁，並通知議會秘書處。' : '內容沒有變更。'; $('srMsg').hidden = false;
+      SR.editing = null; SR.form = {}; SR.overall = ''; SR.open = null;
       await loadSReplies(); window.scrollTo(0, 0);
     } catch (err) { if ($('srErr')) $('srErr').textContent = err.message; btn.disabled = false; btn.textContent = '送出回覆'; }
   }
