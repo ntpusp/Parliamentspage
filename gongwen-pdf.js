@@ -60,23 +60,50 @@ var GWPDF = (function () {
     }).catch(function () {});
   }
   function isTtc(bytes) { return bytes[0] === 0x74 && bytes[1] === 0x74 && bytes[2] === 0x63 && bytes[3] === 0x66; } // 'ttcf'
+  var MAC_KAI = /Estd/i;   // Mac 內建的「標楷體」（BiauKai，DFKaiShu-SB-Estd-BF）與 Windows 的 kaiu.ttf 是不同字型，字寬也不同
+  var MAC_MSG = 'Mac 內建的「標楷體」（BiauKai）和 Windows 的標楷體不是同一套字型，系統無法使用。請從 Windows 電腦的 C:\\Windows\\Fonts 複製 kaiu.ttf，再按「選擇字型檔」讀取。';
+  /** 檢查字型能不能用：要能解析、是 TrueType（不是 CFF／OTF）、有中文字、不是 Mac 版標楷體 */
+  function check(name, bytes) {
+    if (isTtc(bytes)) throw err('這個字型檔是字型集合（.ttc），無法直接使用。請選擇 Windows 的 kaiu.ttf。', 'ttc');
+    if (bytes[0] === 0x4F && bytes[1] === 0x54 && bytes[2] === 0x54 && bytes[3] === 0x4F) throw err('這個字型檔是 OpenType（CFF）格式，系統無法使用。請選擇 Windows 的 kaiu.ttf。', 'cff');
+    return loadLibs().then(function () {
+      var f;
+      try { f = window.fontkit.create(bytes); } catch (e) { throw err('這個字型檔無法讀取（' + e.message + '）。請選擇 Windows 的 kaiu.ttf。', 'bad'); }
+      if (MAC_KAI.test(f.postscriptName || '') || MAC_KAI.test(name || '')) throw err(MAC_MSG, 'mac');
+      if (f.directory && f.directory.tables && (f.directory.tables['CFF '] || f.directory.tables.CFF2)) throw err('這個字型檔是 OpenType（CFF）格式，系統無法使用。請選擇 Windows 的 kaiu.ttf。', 'cff');
+      var g = f.glyphForCodePoint(0x6A19);   // 「標」
+      if (!g || !g.id) throw err('這個字型檔沒有中文字，請選擇 Windows 的 kaiu.ttf。', 'bad');
+    });
+  }
   function accept(name, bytes) {
-    if (isTtc(bytes)) throw err('這個字型檔是字型集合（.ttc），無法直接使用。請在 Windows 電腦上操作，或選擇 kaiu.ttf。', 'ttc');
-    kai = { name: name, bytes: bytes };
-    return cachePut(kai).then(function () { return kai; });
+    return check(name, bytes).then(function () {
+      kai = { name: name, bytes: bytes };
+      return cachePut(kai).then(function () { return kai; });
+    });
+  }
+  /** 清掉存在這台電腦的字型（換字型、或存的字型壞掉時） */
+  function forget() {
+    kai = null; FK.bytes = null; FK.font = null;
+    return idb().then(function (db) {
+      return new Promise(function (res) { var t = db.transaction(STORE, 'readwrite'); t.objectStore(STORE).delete(KEY); t.oncomplete = function () { res(); }; t.onerror = function () { res(); }; });
+    }).catch(function () {});
   }
   /** 已讀取過標楷體？（不跳出任何提示） */
   function fontReady() {
     if (kai) return Promise.resolve(kai);
     return cacheGet().then(function (c) { if (c && c.bytes) kai = c; return kai; });
   }
-  function canQuerySystem() { return typeof window.queryLocalFonts === 'function'; }
+  function isMac() { return /Mac/i.test(navigator.platform || '') && !(navigator.maxTouchPoints > 1); }
+  // Mac 內建的標楷體不能用，所以 Mac 不提供「讀取電腦的標楷體」，只能手動選 kaiu.ttf
+  function canQuerySystem() { return typeof window.queryLocalFonts === 'function' && !isMac(); }
   /** 讀取電腦內建的標楷體（要在按鈕的點擊事件中直接呼叫，瀏覽器會詢問是否允許存取字型） */
   function loadSystemFont() {
     if (!canQuerySystem()) return Promise.reject(err('這個瀏覽器不能直接讀取電腦字型，請改用 Chrome 或 Edge，或手動選擇字型檔。', 'api'));
     return window.queryLocalFonts().then(function (list) {
-      var f = list.find(function (x) { return KAI_RE.test(x.postscriptName) || KAI_RE.test(x.fullName) || KAI_RE.test(x.family); });
-      if (!f) throw err('在這台電腦找不到標楷體。Windows 一般都有內建，請改用 Windows 電腦，或手動選擇字型檔。', 'missing');
+      var all = list.filter(function (x) { return KAI_RE.test(x.postscriptName) || KAI_RE.test(x.fullName) || KAI_RE.test(x.family); });
+      var f = all.find(function (x) { return !MAC_KAI.test(x.postscriptName); });
+      if (!f && all.length) throw err(MAC_MSG, 'mac');
+      if (!f) throw err('在這台電腦找不到標楷體。Windows 一般都有內建，請改用 Windows 電腦，或手動選擇字型檔（kaiu.ttf）。', 'missing');
       return f.blob().then(function (b) { return b.arrayBuffer(); }).then(function (buf) { return accept(f.fullName, new Uint8Array(buf)); });
     }, function () { throw err('沒有取得讀取字型的權限。請在瀏覽器網址列左側的設定允許「字型」，再按一次。', 'denied'); });
   }
@@ -248,7 +275,11 @@ var GWPDF = (function () {
       var L = window.PDFLib, P = GW.PAGE;
       return L.PDFDocument.create().then(function (pdf) {
         pdf.registerFontkit(cachedFontkit);
-        return Promise.all([pdf.embedFont(font.bytes, { subset: true }), pdf.embedFont(L.StandardFonts.TimesRoman)]).then(function (fs) {
+        var embed = Promise.resolve().then(function () { return pdf.embedFont(font.bytes, { subset: true }); }).catch(function (e) {
+          // 存在這台電腦的字型不能用（例如之前讀到 Mac 版或 OTF 字型）：清掉，請使用者重新讀取
+          return forget().then(function () { throw err('這台電腦存的標楷體無法使用（' + e.message + '），已清除。請重新讀取 Windows 的標楷體（kaiu.ttf）。', 'nofont'); });
+        });
+        return Promise.all([embed, pdf.embedFont(L.StandardFonts.TimesRoman)]).then(function (fs) {
           var kaiF = fs[0], tnr = fs[1], cache = {};
           function cw(ch, size) { var k = ch + '|' + size; if (!(k in cache)) cache[k] = kaiF.widthOfTextAtSize(ch, size); return cache[k]; }
           function measure(text, size) {
@@ -353,7 +384,7 @@ var GWPDF = (function () {
     return btoa(s);
   }
 
-  return { loadLibs: loadLibs, fontReady: fontReady, canQuerySystem: canQuerySystem, loadSystemFont: loadSystemFont, loadFontFile: loadFontFile,
+  return { loadLibs: loadLibs, fontReady: fontReady, forget: forget, isMac: isMac, canQuerySystem: canQuerySystem, loadSystemFont: loadSystemFont, loadFontFile: loadFontFile,
     wrap: wrap, paginate: paginate, render: render, warm: warm, toBase64: toBase64 };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = GWPDF;

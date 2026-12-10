@@ -107,6 +107,7 @@ tr.go{cursor:pointer}tr.go:hover td{background:var(--sel)}
 .gwchk{display:flex;gap:8px;align-items:flex-start;font-weight:400 !important;cursor:pointer}.gwchk input{width:18px;height:18px;margin-top:3px;flex:none}
 .gwrej{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--rose);border-radius:10px;background:#fff}
 .gwbody{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC','PMingLiU',serif;font-size:17px !important;line-height:1.9 !important}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .gwwarn{padding:12px 16px;border-radius:8px;font-size:14px;line-height:1.7;background:var(--rosebg);color:#6f433e}
 .gwinfo{padding:12px 16px;border-radius:8px;font-size:14px;line-height:1.7;background:var(--bluebg);color:var(--blue)}
 .gwprob{margin:6px 0 0;padding-left:1.4em;font-size:14px;line-height:1.7;color:var(--rose)}
@@ -409,7 +410,7 @@ async function needFont(box) {
   if (await GWPDF.fontReady()) return true;
   box.innerHTML = '<div class="info"><b>第一次產生 PDF 請先讀取標楷體。</b>字型只存在這台電腦的瀏覽器，不會上傳。<div class="btns" style="margin-top:10px">' +
     (GWPDF.canQuerySystem() ? '<button class="btn pri" id="fsys" type="button">讀取電腦的標楷體</button>' : '') +
-    '<label class="btn" style="display:inline-flex;align-items:center">選擇字型檔…<input id="ffile" type="file" accept=".ttf" hidden></label></div><p class="sub">Windows：C:\\Windows\\Fonts\\kaiu.ttf</p><p class="err" id="ferr"></p></div>';
+    '<label class="btn" style="display:inline-flex;align-items:center">選擇字型檔…<input id="ffile" type="file" accept=".ttf" hidden></label></div><p class="sub">Windows：C:\\Windows\\Fonts\\kaiu.ttf</p>' + (GWPDF.isMac() ? '<p class="sub"><b>Mac 請注意：</b>Mac 內建的「標楷體」（BiauKai）和 Windows 的不同，不能使用。請從 Windows 電腦的 C:\\Windows\\Fonts 複製 kaiu.ttf 到這台 Mac，再按「選擇字型檔」。</p>' : '') + '<p class="err" id="ferr"></p></div>';
   return new Promise((resolve) => {
     const done = () => resolve(true), fail = (e) => { $('ferr').textContent = e.message; };
     if ($('fsys')) $('fsys').onclick = () => GWPDF.loadSystemFont().then(done, fail);
@@ -485,7 +486,8 @@ async function viewCase(id) {
     if ($('pv')) $('pv').onclick = async () => {
       if (!await needFont(box)) return;
       box.innerHTML = '<div class="sub">產生中…</div>';
-      try { const r = await GWPDF.render(o.doc.content, o.org, null); showPdf(box, r.bytes, (c.subject || '稿') + '（稿）.pdf'); } catch (e) { box.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; }
+      try { const r = await GWPDF.render(o.doc.content, o.org, null); showPdf(box, r.bytes, (c.subject || '稿') + '（稿）.pdf'); }
+      catch (e) { box.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; if (e.code === 'nofont') { const m = box.innerHTML; await needFont(box); box.insertAdjacentHTML('afterbegin', m); } }
     };
   }
   S.caseObj = o;
@@ -657,15 +659,16 @@ let gwFontInfo = null;
 async function gwFontUi() {
   gwFontInfo = await GWPDF.fontReady();
   const html = gwFontInfo
-    ? '<div class="sub">PDF 字型：<b>標楷體</b>（已從這台電腦讀取：' + esc(gwFontInfo.name) + '）</div>'
+    ? '<div class="sub">PDF 字型：<b>標楷體</b>（已從這台電腦讀取：' + esc(gwFontInfo.name) + '）<button type="button" class="linkbtn" data-font="reset" style="margin-left:8px">更換字型</button></div>'
     : '<div class="gwwarn"><b>第一次使用請先讀取標楷體。</b>公文 PDF 會用這台電腦內建的標楷體產生，字型只存在這台電腦的瀏覽器，不會上傳。' +
       '<div class="btns" style="margin-top:12px">' + (GWPDF.canQuerySystem() ? '<button type="button" class="btn pri" data-font="sys" style="margin-top:0">讀取電腦的標楷體</button>' : '') +
       '<label class="btn" style="cursor:pointer">選擇字型檔…<input type="file" accept=".ttf" data-font="file" hidden></label></div>' +
-      '<div class="sub" style="margin-top:8px">按「讀取」後，瀏覽器會詢問是否允許存取字型，請按「允許」。手動選擇時，Windows 的標楷體在 C:\\Windows\\Fonts\\kaiu.ttf。</div>' +
+      '<div class="sub" style="margin-top:8px">按「讀取」後，瀏覽器會詢問是否允許存取字型，請按「允許」。手動選擇時，Windows 的標楷體在 C:\\Windows\\Fonts\\kaiu.ttf。</div>' + (GWPDF.isMac() ? '<p class="sub"><b>Mac 請注意：</b>Mac 內建的「標楷體」（BiauKai）和 Windows 的不同，不能使用。請從 Windows 電腦的 C:\\Windows\\Fonts 複製 kaiu.ttf 到這台 Mac，再按「選擇字型檔」。</p>' : '') +
       '<p class="err" data-font-err role="alert"></p></div>';
   document.querySelectorAll('.gwfont').forEach((el) => { el.innerHTML = html; });
 }
 document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-font="reset"]')) { GWPDF.forget().then(gwFontUi); return; }
   const b = e.target.closest('[data-font="sys"]'); if (!b) return;
   const box = b.closest('.gwfont'), msg = box.querySelector('[data-font-err]');
   b.disabled = true; b.textContent = '讀取中…'; msg.textContent = '';
@@ -1070,6 +1073,7 @@ $('gwRegen').addEventListener('click', async () => {
 // ---------- 儲存、預覽、下載、用印 ----------
 const GW_FIELD = { receiver: 'gwReceiver', subject: 'gwSubject', mainCopies: 'gwMain', secretCond: 'gwSecretCond', date: 'gwDate', orderType: 'gwOType', name: 'gwOName', post: 'gwOPost', effDate: 'gwOEff', law: 'gwOLaw', amendMode: 'gwOAmend' };
 function gwShowErr(err) {
+  if (err && err.code === 'nofont') gwFontUi();   // 存的字型不能用、已清除：顯示讀取字型的按鈕
   const box = $('gwErr');
   box.innerHTML = esc(err.message) + (err.problems ? '<ul class="gwprob">' + err.problems.map((p) => '<li>' + esc(p.msg) + '</li>').join('') + '</ul>' : '') +
     (err.conflict ? '<div class="btns" style="margin-top:10px"><button type="button" class="btn" id="gwReload">重新開啟這份草稿（未儲存的變更會遺失）</button></div>' : '');
