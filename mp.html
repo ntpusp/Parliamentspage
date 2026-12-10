@@ -231,9 +231,9 @@ a.cvrow:hover{background:var(--paper)}
 @media (max-width:700px){.cvvote{grid-template-columns:72px minmax(0,1fr)}.cvvote .r{grid-column:2}.vtag{min-height:52px;font-size:16px}}
 
 /* 沒有照片時的示意圖（noface.png／夜間 noface-dark.png，去背；底色同照片框的米黃色） */
-.nf{position:absolute;inset:0;background:var(--paper) url(noface.png) 50% 100%/contain no-repeat;pointer-events:none}
+.nf{position:absolute;inset:0;background:var(--paper) url(noface.png) 50% 72%/auto 68% no-repeat;pointer-events:none}
 html[data-theme="dark"] .nf{background-image:url(noface-dark.png)}
-.av .nf{background-size:84%}
+.av .nf{background-size:auto 60%;background-position:50% 62%}
 </style>
 </head>
 <body class="tabbed">
