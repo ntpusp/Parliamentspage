@@ -107,6 +107,7 @@ tr.go{cursor:pointer}tr.go:hover td{background:var(--sel)}
 .gwchk{display:flex;gap:8px;align-items:flex-start;font-weight:400 !important;cursor:pointer}.gwchk input{width:18px;height:18px;margin-top:3px;flex:none}
 .gwrej{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--rose);border-radius:10px;background:#fff}
 .gwbody{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC','PMingLiU',serif;font-size:17px !important;line-height:1.9 !important}
+.gwfiles{margin-top:8px}.gwfile{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--th);font-size:14px}.gwfile .nm{flex:1;min-width:0;overflow-wrap:anywhere}
 .linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .gwwarn{padding:12px 16px;border-radius:8px;font-size:14px;line-height:1.7;background:var(--rosebg);color:#6f433e}
 .gwinfo{padding:12px 16px;border-radius:8px;font-size:14px;line-height:1.7;background:var(--bluebg);color:var(--blue)}
@@ -198,8 +199,9 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
           <input class="in" id="gwReceiver" data-k="receiver" list="gwRecList" aria-describedby="gwRecHint" autocomplete="off"><datalist id="gwRecList"></datalist></div>
         <div class="fld" data-only="函"><label for="gwContact">聯絡人</label><div class="sub" id="gwContactHint">印在地址下方，例如「陳○○秘書」。留空就不印這一行。</div>
           <input class="in" id="gwContact" data-k="contact" aria-describedby="gwContactHint" autocomplete="off"></div>
-        <div class="fld"><label for="gwAtt">附件</label><div class="sub" id="gwAttHint">一行填一個附件名稱。第一版只列示名稱，不上傳檔案。</div>
-          <textarea class="in" id="gwAtt" data-list="attachments" rows="2" aria-describedby="gwAttHint"></textarea></div>
+        <div class="fld"><label for="gwAtt">附件</label><div class="sub" id="gwAttHint">上面填印在公文「附件：」的名稱，一行一個；檔案在下面上傳，會隨公文投遞給系統內的受文機關（系統外的受文者請自行附寄）。</div>
+          <textarea class="in" id="gwAtt" data-list="attachments" rows="2" aria-describedby="gwAttHint"></textarea>
+          <div id="gwFiles" class="gwfiles"></div></div>
         <div class="fld" data-only="函 公告"><label for="gwSubject">主旨 <span class="req">*</span></label><textarea class="in" id="gwSubject" data-k="subject" rows="3"></textarea></div>
         <div class="fld" data-only="開會通知單"><label for="gwMReason">開會事由 <span class="req">*</span></label><textarea class="in" id="gwMReason" data-k="meetReason" rows="2"></textarea></div>
         <div class="two" data-only="開會通知單">
@@ -430,6 +432,23 @@ async function shrinkPng(bytes, wMm, hMm) {
 }
 
 // ---------- 案件 ----------
+/** 附件檔案（存在後台雲端硬碟，經由系統下載） */
+const fmtSize = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+function attHtml(list) {
+  if (!list || !list.length) return '';
+  return '<section class="panel"><h2>附件檔案</h2>' + list.map((a) => '<div class="gwfile"><span class="nm">' + esc(a.name) + ' <span class="sub">' + fmtSize(a.size) + '</span></span>' +
+    '<button type="button" class="btn" data-att-get="' + esc(a.id) + '">下載</button></div>').join('') + '</section>';
+}
+async function attDownload(btn) {
+  const t = btn.textContent; btn.disabled = true; btn.textContent = '下載中…';
+  try {
+    const o = await api({ type: 'gxAttGet', attId: btn.dataset.attGet });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b64bytes(o.data)], { type: o.mime || 'application/octet-stream' })); a.download = o.name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  } catch (e) { alert(e.message); }
+  finally { btn.disabled = false; btn.textContent = t; }
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-att-get]'); if (b) attDownload(b); });
 async function viewCase(id) {
   $('main').innerHTML = '<div class="empty">讀取中…</div>';
   const o = await api({ type: 'gxCase', id: id }), c = o.case, me = S.me;
@@ -473,7 +492,7 @@ async function viewCase(id) {
   $('main').innerHTML = '<p><a href="#' + (c.type === '收文' ? 'inbox' : 'mine') + '">← 返回</a></p><div class="grid"><div class="l">' +
     '<section class="panel"><span class="sub">' + esc(c.id) + '</span><h2 style="margin-top:2px">' + esc(c.subject) + '</h2>' + stepper + '</section>' +
     (act ? '<section class="panel"><h2>下一步</h2>' + act + '<p class="err" id="aerr"></p></section>' : '') +
-    '<section class="panel"><h2>案件資訊</h2><dl class="kv">' + kv.map((x) => '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>').join('') + '</dl>' + (rel ? '<div style="margin-top:10px;font-size:14px">' + rel + '</div>' : '') + '</section>' + dlv +
+    '<section class="panel"><h2>案件資訊</h2><dl class="kv">' + kv.map((x) => '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>').join('') + '</dl>' + (rel ? '<div style="margin-top:10px;font-size:14px">' + rel + '</div>' : '') + '</section>' + attHtml(o.atts) + dlv +
     '<section class="panel"><h2>辦理歷程</h2><ul class="hist">' + o.log.slice().reverse().map((l) => '<li><time>' + esc(l.time) + '</time><b>' + esc(l.who) + '</b>　' + esc(l.step ? l.step + '・' : '') + esc(l.action) + (l.note ? '<div class="sub">' + esc(l.note) + '</div>' : '') + '</li>').join('') + '</ul></section>' +
     '</div><div class="r"><section class="panel"><h2>' + (c.type === '收文' || c.status === '已發文' ? '公文' : '稿（決行前不蓋章、不配號）') + '</h2><div id="pdfbox"><div class="sub">讀取中…</div></div></section></div></div>';
   const box = $('pdfbox');
@@ -820,11 +839,53 @@ async function gwOpenDoc(param) {
     }
     GWS.hash = 'doc/' + (GWS.cur.id || param);
     gwFill();
+    gwFilesLoad();
     if (GWS.cur.fromTpl) { $('gwErr').innerHTML = '<div class="gwinfo">已套用範本「' + esc(GWS.cur.fromTpl) + '」。修改後按「儲存草稿」就會存成一份新稿，範本本身不會改變。</div>'; gwDirty(); }
   } catch (err) { $('gwStatus').textContent = ''; $('gwErr').textContent = err.message; }
 }
 const gwC = () => GWS.cur.content;
 const gwLocked = () => GWS.cur && GWS.cur.status !== '草稿';
+// ---------- 附件檔案（草稿階段上傳；送陳後鎖定） ----------
+async function gwFilesLoad() {
+  GWS.files = [];
+  if (GWS.gx && GWS.cur && GWS.cur.id) { try { GWS.files = (await api({ type: 'gxAttList', docId: GWS.cur.id })).atts; } catch (e) { GWS.files = []; } }
+  gwFilesUi();
+}
+function gwFilesUi(msg) {
+  const box = $('gwFiles'); if (!box || !GWS.cur) return;
+  if (!GWS.gx) { box.innerHTML = '<div class="sub">上傳附件檔需要公文系統帳號。</div>'; return; }
+  const can = !gwLocked();
+  box.innerHTML = (GWS.files || []).map((a) => '<div class="gwfile"><span class="nm">' + esc(a.name) + ' <span class="sub">' + fmtSize(a.size) + '</span></span>' +
+      '<button type="button" class="btn" data-att-get="' + esc(a.id) + '">下載</button>' + (can ? '<button type="button" class="btn warn" data-att-del="' + esc(a.id) + '">刪除</button>' : '') + '</div>').join('') +
+    (can ? '<div class="btns" style="margin-top:6px"><label class="btn" style="cursor:pointer">上傳附件檔…<input type="file" id="gwFileIn" multiple hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.txt,.csv,.jpg,.jpeg,.png,.gif,.heic,.zip"></label></div>' +
+      '<div class="sub">每個檔案 10 MB 以內，一份公文最多 10 個、合計 30 MB。</div>' : '') +
+    '<p class="err" id="gwFilesMsg" role="status">' + esc(msg || '') + '</p>';
+}
+const gwB64 = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(new Error('讀取檔案失敗')); r.readAsDataURL(f); });
+document.addEventListener('change', async (e) => {
+  if (e.target.id !== 'gwFileIn') return;
+  const files = [...e.target.files], say = (t) => { const m = $('gwFilesMsg'); if (m) m.textContent = t; };
+  for (const f of files) {
+    if (f.size > 10 * 1048576) { say('「' + f.name + '」超過 10 MB，沒有上傳。'); continue; }
+    say('上傳中：' + f.name + '…');
+    try {
+      if (!GWS.cur.id || GWS.dirty) await gwSave();   // 附件要掛在已儲存的草稿上
+      const o = await api({ type: 'gxAttUp', docId: GWS.cur.id, name: f.name, mime: f.type, data: await gwB64(f) });
+      GWS.files = o.atts;
+      const base = f.name.replace(/\.[^.]+$/, ''), ta = $('gwAtt');   // 附件名稱欄沒有這個名稱就自動補上
+      if (ta && !(gwC().attachments || []).some((x) => x.indexOf(base) !== -1)) { ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + base; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+      gwFilesUi();
+    } catch (err) { gwFilesUi('「' + f.name + '」上傳失敗：' + err.message); return; }
+  }
+});
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-att-del]'); if (!b) return;
+  const a = (GWS.files || []).find((x) => x.id === b.dataset.attDel);
+  if (!a || !confirm('刪除附件檔「' + a.name + '」？（公文「附件：」欄的名稱請自行修改）')) return;
+  b.disabled = true;
+  try { GWS.files = (await api({ type: 'gxAttDel', attId: a.id })).atts; gwFilesUi(); } catch (err) { gwFilesUi(err.message); }
+});
+
 function gwFill() {
   const c = gwC(), kind = c.kind, vk = kind === '書函' ? '函' : kind;   // 書函的欄位與函相同
   $('gwTitle').textContent = kind;
