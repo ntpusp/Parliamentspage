@@ -524,7 +524,13 @@ async function run(btn, fn) {
   if (S.busy) return; S.busy = true;
   const err = $('aerr'); if (err) err.textContent = '';
   const old = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = '處理中…'; }
-  try { await fn(); } catch (e) { if (err) err.textContent = errText(e); else alert(errText(e)); }
+  try { await fn(); } catch (e) {
+    // 案件已被別人處理（畫面是舊的）：自動重新整理成最新狀態，再提示
+    if (/可能已被處理/.test(e.message) && S.caseObj && S.caseObj.case) {
+      try { await loadHome(true); await viewCase(S.caseObj.case.id); } catch (x) {}
+      $('main').insertAdjacentHTML('afterbegin', '<div class="gwwarn" style="margin-bottom:12px">' + esc(e.message) + '畫面已更新為最新狀態。</div>');
+    } else if (err) err.textContent = errText(e); else alert(errText(e));
+  }
   finally { S.busy = false; if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = old; } }
 }
 /** 受文者分類：系統內（投遞給機關；下級單位投遞給所屬機關）、系統外（自行寄送）、本機關（不投遞） */
@@ -986,8 +992,9 @@ function gwPrefixUi() {
   const c = gwC(), def = String((GWS.init && GWS.init.org && GWS.init.org.docNoPrefix) || '').split(/[,，、;；\n]+/)[0].trim();
   $('gwDocPrefix').placeholder = def ? def + '（預設）' : '例如：峽法字';
   const d = new Date(), ymd = (d.getFullYear() - 1911) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-  const p = String(c.docPrefix || def || '').trim().replace(/號$/, ''), ex = p ? (/第$/.test(p) ? p : p + '第') + ymd + '001號' : '';
+  const raw = String(c.docPrefix || def || '').trim().replace(/號$/, ''), p = raw.replace(/第?[0-9０-９]{3,}$/, ''), ex = p ? (/第$/.test(p) ? p : p + '第') + ymd + '001號' : '';
   $('gwDocNoHint').textContent = c.docNo ? '發文字號：' + c.docNo
+    : raw !== p ? '字軌只要填「' + p + '」這樣的字，不用填號碼；決行時系統會自動配號，例如「' + ex + '」。'
     : p ? '決行時自動配號，例如「' + ex + '」（民國年月日＋當日流水號）。' : '請填字軌，例如「峽法字」；決行時系統會接上民國年月日＋當日流水號。';
 }
 $('gwDocPrefix').addEventListener('input', () => setTimeout(gwPrefixUi));   // 等內容寫進稿件後再更新提示
