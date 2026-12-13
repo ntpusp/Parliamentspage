@@ -439,7 +439,7 @@ var GW = (function () {
   }
   /** 決行註記（例如「依業務分層規定授權秘書處決行」）：公文勾選「印出決行註記」才印在署名下方，12 點字 */
   function authNote(org, out, doc) {
-    if (t(org.authNote) && doc && doc.useAuthNote) out.push(P(t(org.authNote), SIZE.info, { indent: PAGE.content * 0.4, tag: 'authNote' }));
+    if (t(org.authNote) && doc && doc.useAuthNote) out.push(P(t(org.authNote), SIZE.info, { tag: 'authNote' }));   // 決行註記靠左（正文左緣）
   }
 
   function layout(doc, org, opt) {
