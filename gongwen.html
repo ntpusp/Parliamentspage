@@ -449,9 +449,17 @@ async function attDownload(btn) {
   finally { btn.disabled = false; btn.textContent = t; }
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-att-get]'); if (b) attDownload(b); });
+/** 寫入動作的回應若附上最新的首頁與案件（後端 gxAfterWrite_），直接用，不必再跑一趟 */
+function takeWrite(o) {
+  if (!o || !o.home) return false;
+  S.home = o.home; S.me = o.home.me;
+  S.preView = o.view && o.view.case ? { id: o.view.case.id, view: o.view } : null;
+  return true;
+}
 async function viewCase(id) {
-  $('main').innerHTML = '<div class="empty">讀取中…</div>';
-  const o = await api({ type: 'gxCase', id: id }), c = o.case, me = S.me;
+  const pv = S.preView && S.preView.id === id ? S.preView.view : null; S.preView = null;
+  if (!pv) $('main').innerHTML = '<div class="empty">讀取中…</div>';
+  const o = pv || await api({ type: 'gxCase', id: id }), c = o.case, me = S.me;
   const step = (s, i) => '<li><span class="dot ' + (s.now ? 'now' : s.done ? 'done' : '') + '">' + (s.done && !s.now ? '✓' : i + 2) + '</span><span><b>' + esc(s.act === '核' ? '核稿' : '決行') + '</b><br>' + esc(s.who) + '</span></li>';
   const stepper = '<ul class="steps"><li><span class="dot done">1</span><span><b>承辦</b><br>' + esc(c.handlerLabel || '（待分文）') + '</span></li>' + c.steps.map(step).join('') +
     (c.informed ? '<li><span class="dot" style="border-style:dashed">知</span><span><b>首長知悉</b><br>授權單位決行</span></li>' : '') + '</ul>';
@@ -540,7 +548,7 @@ async function sealAndSend(caseId) {
   let sign = b.strip ? { strip: GW.stripName(b.org), color: GW.stripColor(b.content.kind) } : b.sign ? Object.assign({}, b.sign.place, { png: imgs[1] }) : null;
   if (b.content.kind === '函' && !b.sign) sign = { redName: GW.redName(b.org) };   // 函的正式版：有首長簽名章只蓋章；沒有簽名章才印紅色機關署名
   const r = await GWPDF.render(b.content, b.org, b.png ? Object.assign({}, b.place, { png: imgs[0] }) : null, sign);
-  await api({ type: 'gxSealCommit', caseId: caseId, requestId: key, rev: b.rev, pdf: GWPDF.toBase64(r.bytes) });
+  return api({ type: 'gxSealCommit', caseId: caseId, requestId: key, rev: b.rev, pdf: GWPDF.toBase64(r.bytes) });
 }
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-go],[data-act],[data-sign],[data-pdf-dlv],[data-assign],[data-propose],[data-reply],[data-close],[data-submit],[data-withdraw],[data-seal]');
@@ -548,20 +556,20 @@ document.addEventListener('click', (e) => {
   const c = S.caseObj && S.caseObj.case;
   if (t.dataset.go) { location.hash = '#' + t.dataset.go; return; }
   if (t.dataset.pdfDlv) { openDlvPdf(t.dataset.pdfDlv); return; }
-  if (t.dataset.sign) return run(t, async () => { const o = await api({ type: 'gxSign', dlvId: t.dataset.sign }); await loadHome(true); location.hash = '#case/' + o.caseId; });
+  if (t.dataset.sign) return run(t, async () => { const o = await api({ type: 'gxSign', dlvId: t.dataset.sign }); if (!takeWrite(o)) await loadHome(true); location.hash = '#case/' + o.caseId; });
   if (!c) return;
-  const reload = async () => { await loadHome(true); await viewCase(c.id); tabs(''); };
+  const reload = async (o) => { if (!takeWrite(o)) await loadHome(true); await viewCase(c.id); tabs(''); };   // o：寫入動作的回應（附最新首頁與案件時就不再重讀）
   if (t.dataset.act) return run(t, async () => {
     const o = await api({ type: 'gxAct', caseId: c.id, action: t.dataset.act, note: ($('note') || {}).value || '' });
-    await reload();   // 決行後不自動產生正式版：先在案件頁確認系統內、系統外的受文者
+    await reload(o);   // 決行後不自動產生正式版：先在案件頁確認系統內、系統外的受文者
   });
-  if (t.dataset.seal) return run(t, async () => { await sealAndSend(c.id); await reload(); });
-  if (t.dataset.submit) return run(t, async () => { await api({ type: 'gxSubmit', docId: c.docId }); await reload(); });
-  if (t.dataset.withdraw) return run(t, async () => { await api({ type: 'gxWithdraw', caseId: c.id }); await reload(); });
-  if (t.dataset.assign) return run(t, async () => { const s = $('asg'), op = s.options[s.selectedIndex]; await api({ type: 'gxAssign', caseId: c.id, u: s.value, unitId: op ? op.dataset.unit : '' }); await reload(); });
-  if (t.dataset.propose) return run(t, async () => { const m = document.querySelector('input[name="pm"]:checked'); await api({ type: 'gxPropose', caseId: c.id, mode: m ? m.value : '', text: $('ptext').value }); await reload(); });
+  if (t.dataset.seal) return run(t, async () => { await reload(await sealAndSend(c.id)); });
+  if (t.dataset.submit) return run(t, async () => { await reload(await api({ type: 'gxSubmit', docId: c.docId })); });
+  if (t.dataset.withdraw) return run(t, async () => { await reload(await api({ type: 'gxWithdraw', caseId: c.id })); });
+  if (t.dataset.assign) return run(t, async () => { const s = $('asg'), op = s.options[s.selectedIndex]; await reload(await api({ type: 'gxAssign', caseId: c.id, u: s.value, unitId: op ? op.dataset.unit : '' })); });
+  if (t.dataset.propose) return run(t, async () => { const m = document.querySelector('input[name="pm"]:checked'); await reload(await api({ type: 'gxPropose', caseId: c.id, mode: m ? m.value : '', text: $('ptext').value })); });
   if (t.dataset.reply) return run(t, async () => { const o = await api({ type: 'gxReply', caseId: c.id }); location.hash = '#doc/' + encodeURIComponent(o.docId); });
-  if (t.dataset.close) return run(t, async () => { await api({ type: 'gxClose', caseId: c.id }); await reload(); });
+  if (t.dataset.close) return run(t, async () => { await reload(await api({ type: 'gxClose', caseId: c.id })); });
 });
 
 // ---------- 機關管理 ----------
@@ -1259,7 +1267,7 @@ $('gwBar').addEventListener('click', (e) => {
     if (GWS.dirty || !GWS.cur.id) await gwSave();
     if (!await gwAsk('送陳核？', '第 ' + GWS.cur.rev + ' 版會送交層核，送出後內容鎖定；被退回或撤回後才能修改。決行前一律以稿呈現，不配號、不蓋章。', '送陳核')) return;
     const o = await gwPost({ type: 'gxSubmit', docId: GWS.cur.id, rev: GWS.cur.rev });
-    GWS.dirty = false; await loadHome(true); location.hash = '#case/' + encodeURIComponent(o.caseId);
+    GWS.dirty = false; if (!takeWrite(o)) await loadHome(true); location.hash = '#case/' + encodeURIComponent(o.caseId);
   });
 });
 $('gwRejNo').addEventListener('click', () => { $('gwRejBox').hidden = true; });
