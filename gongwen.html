@@ -181,7 +181,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
           <div class="fld"><label for="gwDocPrefix">發文字軌</label><input class="in" id="gwDocPrefix" data-k="docPrefix" maxlength="20" autocomplete="off" aria-describedby="gwDocNoHint">
             <div class="sub" id="gwDocNoHint"></div></div>
         </div>
-        <div class="fld" id="gwAuthBox" hidden><label class="gwchk"><input type="checkbox" id="gwAuthNote"> 署名下方印出決行註記：<span id="gwAuthText"></span></label>
+        <div class="fld" id="gwAuthBox" hidden><label class="gwchk"><input type="checkbox" id="gwAuthNote"> 依分層負責授權，由單位主管決行（<span id="gwAuthText"></span>）</label>
           <div class="sub">依分層負責授權決行的公文才勾選；沒勾就不印。</div></div>
         <div class="two" data-only="函 開會通知單">
           <div class="fld"><label for="gwSpeed">速別</label><select class="in" id="gwSpeed" data-k="speed"><option>普通件</option><option>速件</option><option>最速件</option></select></div>
@@ -831,8 +831,8 @@ function gwFill() {
   document.querySelectorAll('#viewDoc [data-only]').forEach((el) => { el.hidden = el.dataset.only.split(' ').indexOf(vk) === -1; });
   document.querySelectorAll('#viewDoc [data-k]').forEach((el) => { el.value = c[el.dataset.k] || ''; });
   const an = (GWS.init && GWS.init.org && GWS.init.org.authNote) || '';
-  $('gwAuthBox').hidden = !an || !(GWS.gx && (GWS.gx.isHead || GWS.gx.authorized)); // 只有經首長授權決行的單位（與首長）看得到
-  $('gwAuthText').textContent = an; $('gwAuthNote').checked = !!c.useAuthNote;
+  $('gwAuthBox').hidden = !(GWS.gx && (GWS.gx.isHead || GWS.gx.authorized)); // 只有經首長授權決行的單位（與首長）看得到；決行註記文字沒填也要能勾
+  $('gwAuthText').textContent = an ? '署名下方印出「' + an + '」' : '本機關未設定決行註記文字，正式版不印註記'; $('gwAuthNote').checked = !!c.useAuthNote;
   document.querySelectorAll('#viewDoc [data-list]').forEach((el) => { el.value = (c[el.dataset.list] || []).join('\n'); });
   document.querySelectorAll('#viewDoc [data-o]').forEach((el) => { el.value = c.order[el.dataset.o] || ''; });
   $('gwBody').value = c.body || '';
