@@ -1096,7 +1096,8 @@ html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
       <div class="full"><div style="font-size:13px;color:var(--muted)" id="pgId"></div><div style="font-size:20px;font-weight:700;line-height:1.4" id="pgTitle"></div></div>
       <div class="fld"><label for="pgStage">目前關卡</label><select class="in" id="pgStage"></select></div>
       <div class="fld"><label for="pgStatus">狀態</label><select class="in" id="pgStatus"><option>審查中</option><option>已通過</option><option>已否決</option><option>已退回</option><option>已撤案</option></select></div>
-      <div class="fld"><label for="pgCom">審查單位</label><input class="in" id="pgCom" list="pgComList" maxlength="40" autocomplete="off" placeholder="例如：法制委員會"><datalist id="pgComList"><option>程序委員會</option><option>法制委員會</option><option>財務委員會</option><option>文務委員會</option></datalist></div>
+      <div class="fld"><label for="pgCom">審查單位</label><input class="in" id="pgCom" list="pgComList" maxlength="40" autocomplete="off" placeholder="例如：法制委員會"><datalist id="pgComList"><option>程序委員會</option><option>法制委員會</option><option>財務委員會</option><option>文務委員會</option></datalist>
+        <label id="pgDirectWrap" style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;font-weight:700;cursor:pointer"><input type="checkbox" id="pgDirect" style="width:20px;height:20px;margin:0"> 逕付二讀（不交付委員會審查）</label></div>
       <div class="fld full"><label for="pgNote">最新說明</label><input class="in" id="pgNote" maxlength="300" autocomplete="off" placeholder="例如：12/10 第 5 次常會一讀通過，交付法制委員會審查"></div>
       <div class="full pgquick" id="pgQuick"></div>
       <div class="btnrow"><button type="submit" class="primary" id="pgSave" style="margin-top:0">儲存進度</button><button type="button" class="secbtn" id="pgCancel">取消</button></div>
@@ -1806,12 +1807,18 @@ function toBills(rows) {
 // 顯示規則：這些分類的下列關卡不適用（只影響網頁顯示，不影響試算表格式）
 const NA_STAGES = ['委員會審查','二讀','送出本會','公告'];
 const NA_CATS = ['報告案','備查案','一般提案','人事案'];
-const isNA = (b, label) => NA_CATS.indexOf(b.cat) !== -1 && NA_STAGES.indexOf(label) !== -1;
+// 逕付二讀：秘書處在議案進度勾選後，「審查單位」欄會存成「逕付二讀」，委員會審查這關就略過
+const DIRECT2 = '逕付二讀';
+const isDirect = (b) => String(b.committee || '').indexOf(DIRECT2) !== -1;
+const isNA = (b, label) => (NA_CATS.indexOf(b.cat) !== -1 && NA_STAGES.indexOf(label) !== -1) || (label === '委員會審查' && isDirect(b));
+const comsOf = (b) => String(b.committee || '').split(/[、，,]/).map((x) => x.trim()).filter((x) => x && x !== DIRECT2);
 const shadow = (s) => (s.na ? ';box-shadow:inset 0 0 0 1px var(--dim)' : '');
 
 function steps(b) {
   return STAGES.map((label, i) => {
-    if (isNA(b, label)) return { label: label, bar: 'transparent', tag: '不適用', tc: 'var(--muted)', lc: 'var(--muted)', na: true, st: 'na', reached: false };
+    if (isNA(b, label)) return label === '委員會審查' && isDirect(b)
+      ? { label: label, bar: 'transparent', tag: DIRECT2, tc: 'var(--text2)', lc: 'var(--muted)', na: true, st: 'na', reached: false }
+      : { label: label, bar: 'transparent', tag: '不適用', tc: 'var(--muted)', lc: 'var(--muted)', na: true, st: 'na', reached: false };
     let st;
     if (b.status === '已通過' || i < b.stage) st = 'done';
     else if (i === b.stage) st = b.status === '審查中' ? 'current' : (b.status === '已退回' || b.status === '已否決' ? 'returned' : 'withdrawn');
@@ -2280,7 +2287,7 @@ function renderBill() {
       '<nav class="bp-pnav" aria-label="其他議案">' + pn(prev, 'p') + pn(next, 'n') + '</nav>' +
     '</div><aside class="bp-side" aria-label="審查歷程">' +
       '<section class="bp-sec bp-card" aria-labelledby="bpS3"><h2 id="bpS3">審查歷程</h2>' +
-        '<div class="bp-now"><span>目前進度：<b>' + esc(currentLabel(b)) + '</b></span>' + (nx ? '<span>下一關：' + esc(nx) + '</span>' : '') + (b.committee ? '<span>審查單位：' + String(b.committee).split(/[、，,]/).map((x) => x.trim()).filter(Boolean).map((x) => /委員會$/.test(x) ? '<a href="committees.html#' + encodeURIComponent(x) + '">' + esc(x) + '</a>' : esc(x)).join('、') + '</span>' : '') + '</div>' +
+        '<div class="bp-now"><span>目前進度：<b>' + esc(currentLabel(b)) + '</b></span>' + (nx ? '<span>下一關：' + esc(nx) + '</span>' : '') + (comsOf(b).length ? '<span>審查單位：' + comsOf(b).map((x) => /委員會$/.test(x) ? '<a href="committees.html#' + encodeURIComponent(x) + '">' + esc(x) + '</a>' : esc(x)).join('、') + '</span>' : '') + '</div>' +
         '<ol class="steps">' + sp.map(stepLi).join('') + '</ol>' +
         (b.note ? '<div class="note"><strong>最新說明：</strong>' + esc(b.note) + '</div>' : '') + '</section>' +
     '</aside></div>';
@@ -4003,14 +4010,27 @@ function pgOpen(b) {
   PG.id = b.id;
   PG.prev = { stage: STAGES[b.stage], status: b.status, committee: b.committee || '', note: b.note || '' };
   $('pgId').textContent = b.id + '・' + b.cat; $('pgTitle').textContent = b.title;
-  $('pgStage').value = STAGES[b.stage]; $('pgStatus').value = b.status; $('pgCom').value = b.committee || ''; $('pgNote').value = b.note || '';
-  // 快速按鈕：推進到下一關（略過此類議案不適用的關卡）、通過、退回、撤案
-  const next = STAGES.slice(b.stage + 1).find((x) => !isNA(b, x));
-  $('pgQuick').innerHTML = (next ? '<button type="button" class="secbtn" data-pgq="next" data-v="' + esc(next) + '">推進到「' + esc(next) + '」</button>' : '') +
-    '<button type="button" class="secbtn" data-pgq="pass">標為已通過</button><button type="button" class="secbtn" data-pgq="veto">標為已否決</button><button type="button" class="secbtn" data-pgq="back">標為已退回</button><button type="button" class="secbtn" data-pgq="drop">標為已撤案</button>';
+  $('pgStage').value = STAGES[b.stage]; $('pgStatus').value = b.status; $('pgNote').value = b.note || '';
+  // 逕付二讀：只有會經過委員會審查的分類才顯示勾選框
+  PG.cat = b.cat;
+  $('pgDirectWrap').hidden = NA_CATS.indexOf(b.cat) !== -1;
+  $('pgDirect').checked = isDirect(b);
+  $('pgCom').value = comsOf(b).join('、');
+  pgQuickRender();
   $('pgForm').hidden = false; $('pgMsg').textContent = '';
   pgRender(); $('pgForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); $('pgStage').focus();
 }
+// 快速按鈕：推進到下一關（略過此類議案不適用的關卡；勾了逕付二讀就跳過委員會審查）、通過、否決、退回、撤案
+function pgQuickRender() {
+  const fake = { cat: PG.cat, committee: $('pgDirect').checked ? DIRECT2 : '' };
+  const i = STAGES.indexOf($('pgStage').value);
+  const next = STAGES.slice(i + 1).find((x) => !isNA(fake, x));
+  $('pgCom').disabled = $('pgDirect').checked;
+  $('pgQuick').innerHTML = (next ? '<button type="button" class="secbtn" data-pgq="next" data-v="' + esc(next) + '">推進到「' + esc(next) + '」</button>' : '') +
+    '<button type="button" class="secbtn" data-pgq="pass">標為已通過</button><button type="button" class="secbtn" data-pgq="veto">標為已否決</button><button type="button" class="secbtn" data-pgq="back">標為已退回</button><button type="button" class="secbtn" data-pgq="drop">標為已撤案</button>';
+}
+$('pgDirect').addEventListener('change', pgQuickRender);
+$('pgStage').addEventListener('change', pgQuickRender);
 /* 議案內容（與進度分開）：開啟時向後端讀試算表原始內容，存檔只送內容欄位 */
 const PC = { id: null, prev: null };
 const PC_KEYS = { title: 'pcTitle', cat: 'pcCat', name: 'pcName', ptitle: 'pcPtitle', unit: 'pcUnit', date: 'pcDate', summary: 'pcSum', f1: 'pcF1', f2: 'pcF2', f3: 'pcF3', f4: 'pcF4', f5: 'pcF5' };
@@ -4056,7 +4076,7 @@ $('pgQuick').addEventListener('click', (e) => {
 $('pgCancel').addEventListener('click', () => { $('pgForm').hidden = true; PG.id = null; pgRender(); });
 $('pgForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const body = { type: 'billUpdate', id: PG.id, stage: $('pgStage').value, status: $('pgStatus').value, committee: val('pgCom'), note: val('pgNote'), prev: PG.prev };
+  const body = { type: 'billUpdate', id: PG.id, stage: $('pgStage').value, status: $('pgStatus').value, committee: !$('pgDirectWrap').hidden && $('pgDirect').checked ? DIRECT2 : val('pgCom'), note: val('pgNote'), prev: PG.prev };
   const btn = $('pgSave'); btn.disabled = true; btn.textContent = '儲存中…';
   try {
     const out = await secPost(body);

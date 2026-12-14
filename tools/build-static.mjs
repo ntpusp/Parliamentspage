@@ -64,7 +64,9 @@ const STAGES = ['提案送出', '形式審查', '一讀', '委員會審查', '�
 const STATUSES = ['審查中', '已通過', '已否決', '已退回', '已撤案'];
 const NA_STAGES = ['委員會審查', '二讀', '送出本會', '公告'];
 const NA_CATS = ['報告案', '備查案', '一般提案', '人事案'];
-const isNA = (b, label) => NA_CATS.includes(b.cat) && NA_STAGES.includes(label);
+const DIRECT2 = '逕付二讀';   // 秘書處勾選逕付二讀後，審查單位欄存成「逕付二讀」
+const isDirect = (b) => String(b.committee || '').includes(DIRECT2);
+const isNA = (b, label) => (NA_CATS.includes(b.cat) && NA_STAGES.includes(label)) || (label === '委員會審查' && isDirect(b));
 
 const fileCol = (h) => { const m = String(h).normalize('NFKC').replace(/[\s()（）]/g, '').match(/^附件([1-9一二三四五])$/); return m ? ('一二三四五'.indexOf(m[1]) + 1 || +m[1]) : 0; };
 function parseFiles(head, r) {
@@ -217,7 +219,7 @@ function billPage(b) {
     ? names.map((n) => PEOPLE_INDEX.has(pName(n)) ? '<a href="../mp/' + urlName(pName(n)) + '.html">' + esc(n) + '</a>' : esc(n)).join('、')
     : esc(b.proposer);
   const whoFull = who + (b.ptitle ? '（' + esc(b.ptitle) + '）' : '') + (b.unit && !/^(學生議員|議長)$/.test(b.unit) ? '（' + esc(b.unit) + '）' : '');
-  const coms = String(b.committee || '').split(/[、，,]/).map((x) => x.trim()).filter(Boolean)
+  const coms = String(b.committee || '').split(/[、，,]/).map((x) => x.trim()).filter((x) => x && x !== DIRECT2)
     .map((x) => COM_INDEX && COM_INDEX.has(x) ? '<a href="../committees/' + urlName(x) + '.html">' + esc(x) + '</a>' : esc(x)).join('、');
   const files = b.files.length ? '<h2>附件（' + b.files.length + '）</h2><ul class="plain">' + b.files.map((f) => f.url
     ? '<li><a href="' + esc(f.url) + '" rel="noopener">' + esc(f.name) + '</a></li>' : '<li>' + esc(f.name) + '</li>').join('') + '</ul>' : '';
@@ -228,7 +230,7 @@ function billPage(b) {
       (info.length ? '<dl>' + info.map((x) => '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>').join('') + '</dl>' : '');
   } else {
     const li = STAGES.map((label, i) => {
-      if (isNA(b, label)) return '<li class="na">' + esc(label) + '<span>不適用</span></li>';
+      if (isNA(b, label)) return '<li class="na">' + esc(label) + '<span>' + (label === '委員會審查' && isDirect(b) ? DIRECT2 : '不適用') + '</span></li>';
       if (b.status === '已通過' || i < b.stage) return '<li class="done">' + esc(label) + '<span>已完成</span></li>';
       if (i === b.stage) return '<li class="cur">' + esc(label) + '<span>' + (b.status === '審查中' ? '進行中' : b.status === '已否決' ? '否決' : b.status === '已退回' ? '退回' : '撤案') + '</span></li>';
       return '<li>' + esc(label) + '<span>尚未進行</span></li>';
