@@ -169,6 +169,29 @@ html[data-theme="dark"] img.lg.sec.dk{display:inline-block}
 .pv-stats b{font-size:32px;line-height:1.1}
 .pv-stats span{font-size:15px;font-weight:700}
 .pv-list{border-top:1px solid var(--line)}
+
+/* ====== 最新消息（首頁精簡清單、全部消息頁、會內系統管理） ====== */
+.hnews{margin-top:36px;max-width:760px}
+.hnews .hd{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.hnews h2{margin:0;font-size:18px;font-weight:700;letter-spacing:.08em}
+.hnews .hd a{font-size:15px;font-weight:700;color:var(--accent);text-underline-offset:4px}
+.nlist{list-style:none;margin:8px 0 0;padding:0;border-bottom:1px solid var(--line)}
+.nlist li{display:flex;gap:14px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.55}
+.nlist .d{flex:none;width:3.2em;color:var(--muted);font-variant-numeric:tabular-nums}
+.nlist .tg{flex:none;font-size:13px;font-weight:700;border-radius:4px;padding:1px 7px;border:1px solid var(--dim);color:var(--text2)}
+.nlist .tg.ann{border-color:transparent;background:var(--infobg);color:var(--infofg)}
+.nlist .t{min-width:0;color:var(--ink)}
+.nlist a.t{text-decoration:none}
+@media (hover:hover){.nlist a.t:hover{text-decoration:underline;text-underline-offset:4px;color:var(--accent)}}
+.nlist .old{opacity:.7}
+.nlist .ad{margin-left:auto;display:flex;gap:6px;flex:none}
+.nlist .ad .secbtn{min-height:34px;padding:0 12px;font-size:14px}
+.nlist .meta{display:block;font-size:13px;color:var(--muted)}
+.nlist li.off .t{text-decoration:line-through;color:var(--muted)}
+@media (max-width:700px){.nlist li{flex-wrap:wrap;gap:4px 10px}.nlist .t{flex-basis:100%}.nlist .ad{margin-left:0}}
+.naform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:20px;padding:20px;border:2px solid var(--ink);border-radius:4px}
+.naform .full{grid-column:1 / -1}
+@media (max-width:700px){.naform{grid-template-columns:1fr}}
 /* 議案清單：每件一列，點進議案頁 */
 .brow{display:grid;grid-template-columns:minmax(0,1fr) 220px 22px;gap:10px 24px;align-items:center;padding:22px 8px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
 @media (hover:hover){.brow:hover{background:var(--paper)}.brow:hover .bt{color:var(--accent)}}
@@ -942,6 +965,46 @@ html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
   </section>
 </div>
 
+<!-- ====== 最新消息：全部消息（#news，公開）與會內系統管理（#newsadm，秘書處與現任議長） ====== -->
+<div class="wrap" id="viewNews" hidden>
+  <header>
+    <div class="topbar">
+      <div class="school">國立臺北大學三峽校區學生議會</div>
+      <div class="topbtns"><a class="secbtn" href="#">返回首頁</a></div>
+    </div>
+    <h1>最新消息</h1>
+    <p class="intro">議會秘書處與議長發布的公告，以及系統自動整理的議事動態（會議通知、交付審查、逕付二讀、通過與否決）。正式公告仍以學生會官網為準。</p>
+  </header>
+  <section style="padding:24px 0 48px">
+    <p class="msg" id="newsMsg" role="status"></p>
+    <ul class="nlist" id="newsAll"></ul>
+  </section>
+</div>
+<div class="wrap" id="viewNewsAdm" hidden>
+  <header>
+    <div class="topbar">
+      <div class="school">國立臺北大學三峽校區學生議會　會內系統</div>
+      <div class="topbtns"><a class="secbtn" href="#news" target="_blank" rel="noopener">看全部消息 ↗</a><a class="secbtn" href="#member">返回會內系統</a></div>
+    </div>
+    <h1>最新消息</h1>
+    <p class="intro">在這裡發布的公告會出現在首頁「最新消息」（首頁顯示最新 5 則）。系統也會自動發布會議通知（開會前 7 天）、交付審查、逕付二讀、通過與否決；自動消息不能編輯，有錯可以「隱藏」。議會秘書處和現任議長都可以使用。</p>
+  </header>
+  <section style="padding:8px 0 48px">
+    <form class="naform" id="naForm" novalidate>
+      <div class="full" style="font-size:18px;font-weight:700" id="naFormT">發布公告</div>
+      <div class="fld full"><label for="naTitle">標題</label><input class="in" id="naTitle" maxlength="80" autocomplete="off" placeholder="例如：議會秘書處招募議事助理，12/20 前報名"></div>
+      <div class="fld"><label for="naLink">連結（可不填）</label><input class="in" id="naLink" maxlength="300" autocomplete="off" inputmode="url" placeholder="https://"></div>
+      <div class="fld"><label for="naUntil">下架日期（可不填）</label><input class="in" id="naUntil" type="date"></div>
+      <div class="full btnrow" style="margin-top:0"><button type="submit" class="primary" id="naSave" style="margin-top:0">發布</button><button type="button" class="secbtn" id="naCancel" hidden>取消編輯</button></div>
+    </form>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:28px">
+      <h2 style="margin:0;font-size:22px">所有消息</h2>
+      <button type="button" class="secbtn" id="naScan">立即檢查議事動態</button>
+    </div>
+    <p class="msg" id="naMsg" role="status"></p>
+    <ul class="nlist" id="naList"></ul>
+  </section>
+</div>
 <!-- ====== 會內系統「議長頁資料」（#spedit・秘書處與現任議長）：公開行程、議會傳統、歷任議長簡介 ====== -->
 <div class="wrap" id="viewSpEdit" hidden>
   <header>
@@ -1229,6 +1292,10 @@ html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
       <button type="submit">查詢議案</button>
     </form>
     <a class="nextmt" id="nextMt" href="#calT" hidden></a>
+    <section class="hnews" id="homeNews" aria-labelledby="hnewsT" hidden>
+      <div class="hd"><h2 id="hnewsT">最新消息</h2><a href="#news">全部消息 →</a></div>
+      <ul class="nlist" id="homeNewsList"></ul>
+    </section>
   </header>
   <div class="notice" id="iosTip" hidden style="margin-top:24px">
     <strong>把議會服務加到主畫面：</strong>在 Safari 點下方的「分享」按鈕 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>，再選「加入主畫面」。
@@ -1384,6 +1451,11 @@ html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
       <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12l2 2 4-4M9 17h6"/></svg></span>
       <span><span class="k">議會秘書處</span><h2>建議報告</h2><p>發布委員會擬好的建議報告，追蹤受建議部門的回覆。</p></span>
       <span class="go">發布建議報告<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="card" href="#newsadm" data-roles="秘書處" data-speaker="1">
+      <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/></svg></span>
+      <span><span class="k">議會秘書處・議長</span><h2>最新消息</h2><p>發布首頁「最新消息」的公告，隱藏有誤的自動動態。</p></span>
+      <span class="go">管理最新消息<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
     <a class="card" href="#spedit" data-roles="秘書處" data-speaker="1">
       <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10 12 4l10 6z"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21h18"/></svg></span>
@@ -2585,7 +2657,7 @@ load();
 
 /* ====== 頁面切換（網址 #bills、#proposal、#request、#invite、#sec） ====== */
 const views = { home: $('viewHome'), reply: $('viewReply'), mlogin: $('viewMLogin'), member: $('viewMember'), pub: $('viewPublic'), login: $('viewLogin'), sec: $('viewSec'), prog: $('viewProg'), cfg: $('viewCfg'),
-  proposal: $('viewProposal'), suggest: $('viewSuggest'), request: $('viewRequest'), invite: $('viewInvite'), petition: $('viewPetition'), proposer: $('viewProposer'), bill: $('viewBill'), history: $('viewHistory'), roster: $('viewRoster'), attend: $('viewAttend'), spedit: $('viewSpEdit'), sugrep: $('viewSugRep'), sreply: $('viewSReply') };
+  proposal: $('viewProposal'), suggest: $('viewSuggest'), request: $('viewRequest'), invite: $('viewInvite'), petition: $('viewPetition'), proposer: $('viewProposer'), bill: $('viewBill'), history: $('viewHistory'), roster: $('viewRoster'), attend: $('viewAttend'), spedit: $('viewSpEdit'), news: $('viewNews'), newsadm: $('viewNewsAdm'), sugrep: $('viewSugRep'), sreply: $('viewSReply') };
 function show(name) {
   Object.keys(views).forEach((k) => { views[k].hidden = k !== name; });
   const TB = { home: 'home', pub: 'bills', bill: 'bills', history: 'bills', proposer: 'bills', member: 'member', mlogin: 'member' };
@@ -2606,7 +2678,9 @@ function show(name) {
   }
   if (name === 'proposal') limitUnits();
   if (name === 'petition') loadCouncillors();
-  if (name === 'home') { loadMeetings(); loadLive(); }
+  if (name === 'home') { loadMeetings(); loadLive(); newsLoad(); }
+  if (name === 'news') newsLoad(true);
+  if (name === 'newsadm') naOpen();
   if (name === 'pub' || name === 'proposer' || name === 'bill') loadPeople();
   if (name === 'history') { renderHistory(); loadHistory(); document.title = '歷史議案｜國立臺北大學三峽校區學生議會'; }
   if (name !== 'proposer' && name !== 'bill' && name !== 'history') document.title = '國立臺北大學三峽校區學生議會';
@@ -2629,7 +2703,7 @@ let secAuto = false; // 正在用會內登入換秘書處通行碼
 const setAuthed = (t) => { try { sessionStorage.removeItem('sec'); t ? sessionStorage.setItem('secTok', t) : sessionStorage.removeItem('secTok'); } catch (e) {} };
 /* ====== 會內系統登入 ======
    帳號密碼放在秘書處試算表的「會內帳號」工作表，由 Apps Script 驗證；網頁裡不存任何帳密。 */
-const MEMBER_PAGES = ['member', 'proposal', 'suggest', 'request', 'invite', 'reply', 'sreply', 'spedit', 'sugrep'];
+const MEMBER_PAGES = ['member', 'proposal', 'suggest', 'request', 'invite', 'reply', 'sreply', 'spedit', 'sugrep', 'newsadm'];
 const getTok = () => { try { return localStorage.getItem('memberToken') || ''; } catch (e) { return ''; } };
 const getName = () => { try { return localStorage.getItem('memberName') || ''; } catch (e) { return ''; } };
 const setTok = (t, n) => { try {
@@ -2643,7 +2717,7 @@ const CL_ROLES = ['學生議員']; // 建議事項、索資、邀請列席備詢
 // 只能使用公文系統的身分（例如臺北校區學生會）：會內系統只看得到「學生自治公文系統」
 const DOC_ONLY_ROLES = ['臺北校區學生會', '公文系統'];
 const isDocOnly = () => DOC_ONLY_ROLES.indexOf(getRole()) !== -1;
-const PAGE_ROLES = { suggest: CL_ROLES, request: CL_ROLES, invite: CL_ROLES, reply: REPLY_ROLES, sreply: ['學生會', '學生法院', '選委會'], sugrep: ['秘書處'], spedit: ['秘書處', '學生議員'] };
+const PAGE_ROLES = { suggest: CL_ROLES, request: CL_ROLES, invite: CL_ROLES, reply: REPLY_ROLES, sreply: ['學生會', '學生法院', '選委會'], sugrep: ['秘書處'], spedit: ['秘書處', '學生議員'], newsadm: ['秘書處', '學生議員'] };
 const getRole = () => { try { return localStorage.getItem('memberRole') || ''; } catch (e) { return ''; } };
 const getUnits = () => { try { return JSON.parse(localStorage.getItem('memberUnits') || '[]'); } catch (e) { return []; } };
 const isFull = () => FULL_ROLES.indexOf(getRole()) !== -1;
@@ -2693,7 +2767,7 @@ function route() {
       return;
     }
   }
-  const map = { '': 'home', bills: 'pub', history: 'history', member: 'member', reply: 'reply', proposal: 'proposal', suggest: 'suggest', request: 'request', invite: 'invite', petition: 'petition', sec: 'sec', prog: 'prog', cfg: 'cfg', roster: 'roster', attend: 'attend', sugrep: 'sugrep', sreply: 'sreply', spedit: 'spedit' };
+  const map = { '': 'home', bills: 'pub', history: 'history', member: 'member', reply: 'reply', proposal: 'proposal', suggest: 'suggest', request: 'request', invite: 'invite', petition: 'petition', sec: 'sec', prog: 'prog', cfg: 'cfg', roster: 'roster', attend: 'attend', sugrep: 'sugrep', sreply: 'sreply', spedit: 'spedit', news: 'news', newsadm: 'newsadm' };
   show(map[h] || 'home');
 }
 const go = (h) => { if (location.hash === '#' + h) route(); else location.hash = h; };
@@ -4031,6 +4105,90 @@ function pgQuickRender() {
 }
 $('pgDirect').addEventListener('change', pgQuickRender);
 $('pgStage').addEventListener('change', pgQuickRender);
+
+/* ====== 最新消息：首頁 5 則、全部消息頁（公開，GET ?type=news）；會內系統管理（秘書處與現任議長，type 以 news 開頭） ====== */
+const NEWS = { items: null, at: 0, loading: null };
+const NEWS_HOME = 5;
+const nwDate = (at) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(at || ''); return m ? Number(m[2]) + '/' + Number(m[3]) : ''; };
+const nwSafe = (u) => /^(https?:\/\/|#|[\w\-.\/]+(#|$))/.test(u || '') && !/^javascript:/i.test(u || '');
+function nwRow(x, admin) {
+  const ann = !x.auto;
+  const tag = '<span class="tg' + (ann ? ' ann' : '') + '">' + esc(ann ? '公告' : (x.kind || '動態')) + '</span>';
+  const ext = /^https?:/.test(x.link || '');
+  const title = x.link && nwSafe(x.link)
+    ? '<a class="t" href="' + esc(x.link) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(x.title) + (ext ? ' ↗' : '') + '</a>'
+    : '<span class="t">' + esc(x.title) + '</span>';
+  if (!admin) return '<li' + (x.exp ? ' class="old"' : '') + '><span class="d">' + esc(nwDate(x.at)) + '</span>' + tag + title + '</li>';
+  const st = [x.hidden ? '已隱藏' : '', x.exp ? (x.auto ? '已過 30 天，首頁不顯示' : '已過下架日期') : '', x.until && !x.exp ? '下架日期 ' + x.until : '', x.by && !x.auto ? x.by : ''].filter(Boolean).join('・');
+  return '<li' + (x.hidden ? ' class="off"' : '') + '><span class="d">' + esc(nwDate(x.at)) + '</span>' + tag +
+    '<span class="t" style="flex:1">' + (x.link && nwSafe(x.link) ? '<a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a>' : esc(x.title)) + (st ? '<span class="meta">' + esc(st) + '</span>' : '') + '</span>' +
+    '<span class="ad">' + (x.auto ? '' : '<button type="button" class="secbtn" data-naedit="' + esc(x.id) + '">編輯</button>') +
+    '<button type="button" class="secbtn" data-nahide="' + esc(x.id) + '" data-h="' + (x.hidden ? '0' : '1') + '">' + (x.hidden ? '取消隱藏' : '隱藏') + '</button></span></li>';
+}
+async function newsLoad(force) {
+  if (!NEWS.loading && (force || !NEWS.items || Date.now() - NEWS.at > 120000)) {
+    NEWS.loading = fetch(SHEET_API_URL + '?type=news', { cache: 'no-store' }).then((r) => r.json())
+      .then((o) => { if (o && o.ok) { NEWS.items = o.items || []; NEWS.at = Date.now(); } else if (!NEWS.items) NEWS.err = true; })
+      .catch(() => { if (!NEWS.items) NEWS.err = true; }).finally(() => { NEWS.loading = null; });
+  }
+  if (NEWS.loading) await NEWS.loading;
+  newsDraw();
+}
+function newsDraw() {
+  const items = NEWS.items || [];
+  const home = items.filter((x) => !x.exp).slice(0, NEWS_HOME);
+  $('homeNews').hidden = !home.length;
+  $('homeNewsList').innerHTML = home.map((x) => nwRow(x)).join('');
+  $('newsAll').innerHTML = items.map((x) => nwRow(x)).join('');
+  $('newsMsg').textContent = NEWS.items === null ? (NEWS.err ? '暫時讀不到最新消息，請稍後再試。' : '載入中…') : items.length ? '' : '目前還沒有消息。';
+}
+
+const NA = { items: [], edit: null, busy: false };
+async function naCall(body, okMsg) {
+  if (NA.busy) return; NA.busy = true;
+  $('naMsg').textContent = body.type === 'newsList' ? '載入中…' : '處理中…';
+  try {
+    const out = await postForm(body);
+    NA.items = out.items || [];
+    naDraw();
+    $('naMsg').textContent = typeof okMsg === 'function' ? okMsg(out) : (okMsg || '');
+    NEWS.items = null;                     // 首頁下次重新讀取
+    return out;
+  } catch (e) { $('naMsg').textContent = e.message; throw e; }
+  finally { NA.busy = false; }
+}
+function naDraw() {
+  $('naList').innerHTML = NA.items.length ? NA.items.map((x) => nwRow(x, true)).join('') : '<li><span class="t">還沒有任何消息。</span></li>';
+}
+function naReset() {
+  NA.edit = null; $('naForm').reset(); $('naFormT').textContent = '發布公告'; $('naSave').textContent = '發布'; $('naCancel').hidden = true;
+}
+function naOpen() { naReset(); naCall({ type: 'newsList' }).catch(() => {}); }
+$('naForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const title = val('naTitle'), link = val('naLink'), until = $('naUntil').value;
+  if (title.length < 2) { $('naMsg').textContent = '請填寫標題。'; $('naTitle').focus(); return; }
+  if (link && !/^https?:\/\/\S+$/.test(link) && !/^#\S*$/.test(link)) { $('naMsg').textContent = '連結請貼完整網址（https:// 開頭）。'; $('naLink').focus(); return; }
+  const editing = !!NA.edit;
+  try { await naCall({ type: 'newsSave', id: NA.edit || '', title: title, link: link, until: until }, editing ? '已更新。首頁約 1 分鐘內更新。' : '已發布。首頁約 1 分鐘內就看得到。'); naReset(); } catch (er) {}
+});
+$('naCancel').addEventListener('click', () => { naReset(); $('naMsg').textContent = ''; });
+$('naScan').addEventListener('click', () => {
+  naCall({ type: 'newsScan' }, (out) => out.found ? '找到 ' + out.found + ' 則新的議事動態，已發布。' : '目前沒有新的議事動態。').catch(() => {});
+});
+$('naList').addEventListener('click', (e) => {
+  const ed = e.target.closest('[data-naedit]'), hd = e.target.closest('[data-nahide]');
+  if (ed) {
+    const x = NA.items.find((i) => i.id === ed.dataset.naedit); if (!x) return;
+    NA.edit = x.id; $('naTitle').value = x.title; $('naLink').value = x.link || ''; $('naUntil').value = x.until || '';
+    $('naFormT').textContent = '編輯公告'; $('naSave').textContent = '儲存'; $('naCancel').hidden = false;
+    $('naForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('naTitle').focus();
+  }
+  if (hd) {
+    const hide = hd.dataset.h === '1';
+    naCall({ type: 'newsHide', id: hd.dataset.nahide, hidden: hide }, hide ? '已隱藏，首頁約 1 分鐘內不再顯示。' : '已取消隱藏。').catch(() => {});
+  }
+});
 /* 議案內容（與進度分開）：開啟時向後端讀試算表原始內容，存檔只送內容欄位 */
 const PC = { id: null, prev: null };
 const PC_KEYS = { title: 'pcTitle', cat: 'pcCat', name: 'pcName', ptitle: 'pcPtitle', unit: 'pcUnit', date: 'pcDate', summary: 'pcSum', f1: 'pcF1', f2: 'pcF2', f3: 'pcF3', f4: 'pcF4', f5: 'pcF5' };
@@ -4770,13 +4928,13 @@ const SPE = { tab: 'hero', data: null, work: { schedule: [], trad: [], bio: [] }
 
 /* 會內系統首頁：「議長頁資料」卡片秘書處一定看得到；身分是學生議員的，名稱和本屆議長相同才顯示 */
 async function spCardCheck() {
-  const card = document.querySelector('#viewMember a[data-speaker]');
-  if (!card || getRole() !== '學生議員') return;
-  card.hidden = true;
+  const cards = [...document.querySelectorAll('#viewMember a[data-speaker]')];
+  if (!cards.length || getRole() !== '學生議員') return;
+  cards.forEach((c) => { c.hidden = true; });
   if (!SPE.pubLoading) SPE.pubLoading = fetch(SHEET_API_URL + '?type=speaker').then((r) => r.json()).then((o) => { SPE.pub = o && o.ok ? o : null; }).catch(() => {});
   await SPE.pubLoading;
   const sp = SPE.pub && SPE.pub.speaker, norm = (x) => String(x || '').replace(/\s+/g, '');
-  if (sp && norm(sp.name) && norm(getName()).indexOf(norm(sp.name)) === 0 && getRole() === '學生議員') card.hidden = false;
+  if (sp && norm(sp.name) && norm(getName()).indexOf(norm(sp.name)) === 0 && getRole() === '學生議員') cards.forEach((c) => { c.hidden = false; });
 }
 
 const spClone = (x) => JSON.parse(JSON.stringify(x));
