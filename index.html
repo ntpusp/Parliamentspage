@@ -1045,10 +1045,11 @@ html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
     <div class="pgtools">
       <div class="fld" style="flex:1;min-width:220px"><label for="rsQ">搜尋</label><input class="in" id="rsQ" type="search" placeholder="姓名或選區" autocomplete="off"></div>
       <button type="button" class="secbtn" id="rsNew" style="min-height:52px">＋ 新增議員</button>
+      <button type="button" class="secbtn" id="rsAcct" style="min-height:52px">依姓名帶入會內帳號</button>
     </div>
-    <div class="cfgwrap"><table class="cfgtbl cfged" style="min-width:1160px">
-      <thead><tr><th style="width:60px">照片</th><th>選區</th><th>姓名</th><th>委員會（一）</th><th>委員會（二）</th><th>職位</th><th>信箱</th><th style="width:48px">公開</th><th>Instagram</th><th style="width:88px">狀態</th><th style="width:44px"><span class="hp">刪除</span></th></tr></thead>
-      <tbody id="rsList"><tr><td colspan="11" style="color:var(--muted)">載入中…</td></tr></tbody>
+    <div class="cfgwrap"><table class="cfgtbl cfged" style="min-width:1290px">
+      <thead><tr><th style="width:60px">照片</th><th>選區</th><th>姓名</th><th>委員會（一）</th><th>委員會（二）</th><th>職位</th><th>信箱</th><th style="width:48px">公開</th><th>Instagram</th><th style="width:88px">狀態</th><th>會內帳號</th><th style="width:44px"><span class="hp">刪除</span></th></tr></thead>
+      <tbody id="rsList"><tr><td colspan="12" style="color:var(--muted)">載入中…</td></tr></tbody>
     </table></div>
     <div class="cfgbar"><span id="rsDirty" style="font-weight:700;color:var(--orange)"></span><span class="sp"></span><button type="button" class="secbtn" id="rsReset" disabled>放棄變更</button><button type="button" class="primary" id="rsSave" disabled>儲存變更</button><p class="msg" id="rsMsg" role="status"></p></div>
     </div>
@@ -1113,8 +1114,8 @@ html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
     <div class="cfgsec" id="cfgSecCl" hidden>
       <h3>議員名單</h3>
       <p class="hint">直接在表格裡修改，可以一次改很多位，改完按「儲存變更」。改過的列會標黃色，新增的標綠色，要刪除的標紅色。陳情頁的議員下拉選單只會出現「在任」的議員，信箱不會公開。委員會最多兩個、職位可以不填；同一屆的每個職位只能一人。</p>
-      <div class="cfgwrap"><table class="cfgtbl cfged"><thead><tr><th>屆次</th><th>選區</th><th>姓名</th><th>委員會（一）</th><th>委員會（二）</th><th>職位</th><th>信箱</th><th>狀態</th><th></th></tr></thead><tbody id="cfgClList"></tbody></table></div>
-      <div class="cfgbar"><button type="button" class="secbtn" id="cfgClNew">＋ 新增議員</button><span class="sp"></span><button type="button" class="secbtn" id="cfgClReset" disabled>放棄變更</button><button type="button" class="primary" id="cfgClSave" disabled>儲存變更</button><p class="msg" id="cfgClMsg" role="status"></p></div>
+      <div class="cfgwrap"><table class="cfgtbl cfged"><thead><tr><th>屆次</th><th>選區</th><th>姓名</th><th>委員會（一）</th><th>委員會（二）</th><th>職位</th><th>信箱</th><th>狀態</th><th>會內帳號</th><th></th></tr></thead><tbody id="cfgClList"></tbody></table></div>
+      <div class="cfgbar"><button type="button" class="secbtn" id="cfgClNew">＋ 新增議員</button><button type="button" class="secbtn" id="cfgClAcct">依姓名帶入會內帳號</button><span class="sp"></span><button type="button" class="secbtn" id="cfgClReset" disabled>放棄變更</button><button type="button" class="primary" id="cfgClSave" disabled>儲存變更</button><p class="msg" id="cfgClMsg" role="status"></p></div>
     </div>
 
     <div class="cfgsec" id="cfgSecOrg" hidden>
@@ -1451,6 +1452,11 @@ html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
       <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12l2 2 4-4M9 17h6"/></svg></span>
       <span><span class="k">議會秘書處</span><h2>建議報告</h2><p>發布委員會擬好的建議報告，追蹤受建議部門的回覆。</p></span>
       <span class="go">發布建議報告<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="card" href="#vote" data-roles="學生議員,秘書處">
+      <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="1"/><path d="M8 11V6l4-2 4 2v5"/><path d="m10 8 1.5 1.5L14 7"/></svg></span>
+      <span><span class="k">學生議員・議會秘書處</span><h2>議會表決系統</h2><p>開會時用目前的會內帳號直接進入表決，不用再輸入帳密。</p></span>
+      <span class="go">進入表決系統<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
     <a class="card" href="#newsadm" data-roles="秘書處" data-speaker="1">
       <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/></svg></span>
@@ -2732,6 +2738,15 @@ function route() {
   const h = location.hash.replace(/^#\/?/, '');
   // 公文生成已併入「學生自治公文系統」（gongwen.html）：舊網址直接轉過去
   if (h === 'docs' || h.indexOf('doc/') === 0) { location.replace('gongwen.html#' + (h === 'docs' ? 'write' : h)); return; }
+  // 議會表決系統：用會內登入換一次性通行證，直接開表決頁，不用再輸入帳密
+  if (h === 'vote') {
+    if (!isMember()) { afterLogin = 'vote'; show('mlogin'); return; }
+    if (getRole() !== '學生議員' && getRole() !== '秘書處') { memberNote = '只有學生議員與議會秘書處可以使用議會表決系統。'; go('member'); return; }
+    postForm({ type: 'voteTicket' })
+      .then((out) => { location.href = 'vote.html#sso=' + encodeURIComponent(out.ticket); })
+      .catch((e) => { memberNote = e.message; go('member'); });
+    return;
+  }
   if (h.indexOf('bills/') === 0) {
     let id = h.slice(6); try { id = decodeURIComponent(id); } catch (e) {}
     if (!views.pub.hidden || !views.history.hidden) { S.listY = window.scrollY; S.fromList = true; } else S.fromList = false;
@@ -4443,7 +4458,7 @@ $('cfgAccSave').addEventListener('click', () => {
 makeGrid('cl', {
   tbody: 'cfgClList', add_: 'cfgClNew', save: 'cfgClSave', reset: 'cfgClReset', msg: 'cfgClMsg', canDel: true,
   keyOf: (c) => c.id,
-  blank: () => ({ term: (CFG.data && CFG.data.term) || '', seat: '', name: '', com1: '', com2: '', pos: '', mail: '', status: '在任' }),
+  blank: () => ({ term: (CFG.data && CFG.data.term) || '', seat: '', name: '', com1: '', com2: '', pos: '', mail: '', status: '在任', acct: '' }),
   cols: [
     { k: 'term', l: '屆次', w: '3.5em', max: 3, num: true },
     { k: 'seat', l: '選區', w: '9em', max: 30, ph: '例如：法律學院選區' },
@@ -4452,8 +4467,23 @@ makeGrid('cl', {
     { k: 'com2', l: '委員會（二）', type: 'select', blank: '—', w: '8em', opts: () => (CFG.data && CFG.data.coms) || [] },
     { k: 'pos', l: '職位', type: 'select', blank: '—', w: '10em', opts: () => (CFG.data && CFG.data.positions) || [] },
     { k: 'mail', l: '信箱', w: '13em', max: 80 },
-    { k: 'status', l: '狀態', type: 'select', w: '5em', opts: () => ['在任', '離任'] }
+    { k: 'status', l: '狀態', type: 'select', w: '5em', opts: () => ['在任', '離任'] },
+    { k: 'acct', l: '會內帳號', type: 'select', blank: '—', w: '8em', opts: () => ((CFG.data && CFG.data.accounts) || []).filter((a) => a.role === '學生議員' && a.on).map((a) => a.u) }
   ]
+});
+// 會內帳號（議會表決系統一鍵進入用）：還沒選的在任議員，找名稱相同的學生議員帳號帶入，存檔前可再檢查
+$('cfgClAcct').addEventListener('click', () => {
+  const norm = (x) => String(x || '').replace(/（[^）]*）|\([^)]*\)/g, '').replace(/\s+/g, '');
+  const accs = ((CFG.data && CFG.data.accounts) || []).filter((a) => a.role === '學生議員' && a.on);
+  let n = 0, miss = [];
+  document.querySelectorAll('#cfgClList tr[data-key]').forEach((tr) => {
+    const sel = tr.querySelector('[data-k="acct"]'), st = tr.querySelector('[data-k="status"]'), nm = tr.querySelector('[data-k="name"]');
+    if (!sel || sel.value || !st || st.value !== '在任' || tr.classList.contains('del')) return;
+    const hit = accs.filter((a) => norm(a.name) === norm(nm.value));
+    if (hit.length === 1) { sel.value = hit[0].u; n++; } else miss.push(nm.value + (hit.length > 1 ? '（有 ' + hit.length + ' 個同名帳號）' : ''));
+  });
+  GRID.cl.update();
+  $('cfgClMsg').textContent = (n ? '已帶入 ' + n + ' 位，請檢查後按「儲存變更」。' : '沒有可以帶入的。') + (miss.length ? '找不到對應帳號：' + miss.join('、') + '。' : '');
 });
 $('cfgClSave').addEventListener('click', async () => {
   const c = GRID.cl.changes();
@@ -4463,7 +4493,7 @@ $('cfgClSave').addEventListener('click', async () => {
     const names = c.dels.map((k) => (GRID.cl.orig[k] || {}).name || k).join('、');
     if (!(await confirmBox('確定從名單刪除這 ' + c.dels.length + ' 位議員？', [['姓名', names], ['提醒', '卸任通常把狀態改成「離任」即可，刪除後無法復原。']]))) return;
   }
-  const items = c.items.map((x) => ({ id: x.isNew ? '' : x.key, term: x.v.term, seat: x.v.seat, name: x.v.name, mail: x.v.mail, status: x.v.status, com1: x.v.com1, com2: x.v.com2, pos: x.v.pos }));
+  const items = c.items.map((x) => ({ id: x.isNew ? '' : x.key, term: x.v.term, seat: x.v.seat, name: x.v.name, mail: x.v.mail, status: x.v.status, com1: x.v.com1, com2: x.v.com2, pos: x.v.pos, acct: x.v.acct }));
   gridSave(GRID.cl, { type: 'cfgCouncillorsBatch', items: items, dels: c.dels }, (out) => '已儲存 ' + out.saved + ' 位' + (out.deleted ? '、刪除 ' + out.deleted + ' 位' : '') + '議員。');
 });
 
@@ -4627,17 +4657,17 @@ function ptApplyPre() {
 
 /* ====== 會內系統「議員名單」（#roster・秘書處）：讀寫「議員名單」工作表，照片上傳到網站 repo ====== */
 const RS = { data: null, term: '', rows: [], orig: {}, q: '', n: 0, loading: false, extraTerms: [], preview: {}, tab: 'cl' };
-const RS_FIELDS = ['term', 'seat', 'name', 'mail', 'on', 'com1', 'com2', 'pos', 'pubMail', 'ig'];
+const RS_FIELDS = ['term', 'seat', 'name', 'mail', 'on', 'com1', 'com2', 'pos', 'pubMail', 'ig', 'acct'];
 const rsSnap = (r) => JSON.stringify(RS_FIELDS.map((f) => r[f]));
 async function rsOpen(force) {
   if (RS.loading) return;
   if (RS.data && !force) { rsRender(); return; }
   RS.loading = true; $('rsMsg').textContent = '';
-  if (!RS.data) $('rsList').innerHTML = '<tr><td colspan="11" style="color:var(--muted)">載入中…</td></tr>';
+  if (!RS.data) $('rsList').innerHTML = '<tr><td colspan="12" style="color:var(--muted)">載入中…</td></tr>';
   try {
     const out = await secPost({ type: 'clGet' });
     RS.data = out; RS.orig = {};
-    RS.rows = (out.councillors || []).map((c) => { const r = Object.assign({ key: c.id, del: false }, c); RS.orig[r.key] = rsSnap(r); return r; });
+    RS.rows = (out.councillors || []).map((c) => { const r = Object.assign({ key: c.id, del: false, acct: '' }, c); RS.orig[r.key] = rsSnap(r); return r; });
     if (!RS.term || (out.terms || []).concat(RS.extraTerms).indexOf(RS.term) === -1) RS.term = out.term;
     rsRender();
   } catch (err) { rsFail(err); }
@@ -4683,8 +4713,9 @@ function rsRender() {
       '<td style="text-align:center"><input type="checkbox" data-rk="' + esc(k) + '" data-rf="pubMail"' + (r.pubMail ? ' checked' : '') + ' aria-label="公開信箱"></td>' +
       '<td><input class="in" data-rk="' + esc(k) + '" data-rf="ig" value="' + esc(r.ig) + '" placeholder="帳號（不用加 @）" aria-label="Instagram 帳號" style="min-width:120px"></td>' +
       '<td><select class="in" data-rk="' + esc(k) + '" data-rf="on" aria-label="狀態"><option value="1"' + (r.on ? ' selected' : '') + '>在任</option><option value="0"' + (r.on ? '' : ' selected') + '>離任</option></select></td>' +
+      '<td>' + rsSel(k, 'acct', [''].concat((d.accounts || []).map((a) => a.u)), r.acct || '', '會內帳號') + '</td>' +
       '<td class="act"><button type="button" class="secbtn" data-rsdel="' + esc(k) + '" aria-label="' + (r.del ? '取消刪除' : '刪除') + ' ' + esc(r.name || '這一列') + '">' + (r.del ? '復原' : '刪除') + '</button></td></tr>';
-  }).join('') : '<tr><td colspan="11" style="color:var(--muted)">' + (q ? '找不到符合的議員。' : '第 ' + esc(RS.term) + ' 屆還沒有議員，按「＋ 新增議員」加入。') + '</td></tr>';
+  }).join('') : '<tr><td colspan="12" style="color:var(--muted)">' + (q ? '找不到符合的議員。' : '第 ' + esc(RS.term) + ' 屆還沒有議員，按「＋ 新增議員」加入。') + '</td></tr>';
   rsBar();
 }
 const rsRow = (k) => RS.rows.find((r) => r.key === k);
@@ -4709,15 +4740,28 @@ $('rsTerms').addEventListener('click', (e) => {
 $('rsQ').addEventListener('input', (e) => { RS.q = e.target.value.trim(); rsRender(); });
 $('rsNew').addEventListener('click', () => {
   const k = 'n' + (++RS.n);
-  RS.rows.push({ key: k, id: '', term: RS.term, seat: '', name: '', mail: '', on: true, com1: '', com2: '', pos: '', photo: '', pubMail: false, ig: '', del: false });
+  RS.rows.push({ key: k, id: '', term: RS.term, seat: '', name: '', mail: '', on: true, com1: '', com2: '', pos: '', photo: '', pubMail: false, ig: '', acct: '', del: false });
   RS.q = ''; $('rsQ').value = ''; rsRender();
   const inp = document.querySelector('#rsList [data-rk="' + k + '"][data-rf="name"]'); if (inp) inp.focus();
 });
 $('rsReset').addEventListener('click', () => { RS.extraTerms = []; rsOpen(true); });
+// 會內帳號（議會表決系統一鍵進入用）：這一屆在任、還沒選帳號的議員，找名稱相同的學生議員帳號帶入；存檔前可再檢查
+$('rsAcct').addEventListener('click', () => {
+  if (!RS.data) return;
+  const norm = (x) => String(x || '').replace(/（[^）]*）|\([^)]*\)/g, '').replace(/\s+/g, '');
+  const accs = RS.data.accounts || [], used = new Set(RS.rows.filter((r) => r.acct).map((r) => r.acct));
+  let n = 0; const miss = [];
+  RS.rows.filter((r) => r.term === RS.term && r.on && !r.del && !r.acct).forEach((r) => {
+    const hit = accs.filter((a) => norm(a.name) === norm(r.name) && !used.has(a.u));
+    if (hit.length === 1) { r.acct = hit[0].u; used.add(hit[0].u); n++; } else miss.push(r.name + (hit.length > 1 ? '（有 ' + hit.length + ' 個同名帳號）' : ''));
+  });
+  rsRender();
+  $('rsMsg').textContent = (n ? '已帶入 ' + n + ' 位，請檢查後按「儲存」。' : '沒有可以帶入的。') + (miss.length ? '找不到對應的帳號：' + miss.join('、') + '。' : '');
+});
 $('rsSave').addEventListener('click', async () => {
   const ch = rsDirtyRows();
   const items = ch.filter((r) => !r.del).map((r) => ({ id: r.id, term: r.term, seat: r.seat, name: r.name.trim(), mail: r.mail.trim(), status: r.on ? '在任' : '離任',
-    com1: r.com1, com2: r.com2, pos: r.pos, pubMail: !!r.pubMail, ig: r.ig.trim() }));
+    com1: r.com1, com2: r.com2, pos: r.pos, pubMail: !!r.pubMail, ig: r.ig.trim(), acct: r.acct || '' }));
   const dels = ch.filter((r) => r.del).map((r) => r.id);
   if (dels.length && !(await confirmBox('確定要刪除 ' + dels.length + ' 位議員？', ch.filter((r) => r.del).map((r) => ['第 ' + r.term + ' 屆', (r.seat ? r.seat + '　' : '') + r.name])))) return;
   const b = $('rsSave'); b.disabled = true; b.textContent = '儲存中…'; $('rsMsg').textContent = '';
