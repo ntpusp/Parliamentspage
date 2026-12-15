@@ -52,6 +52,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .integ.ok{color:var(--yes)}
 .integ.bad{color:#7F1D1D;background:#FEF2F2;border-color:var(--no)}
 .integ ul{margin:4px 0 0;padding-left:20px}
+.integ .acts{display:flex;flex-direction:column;gap:8px}
+.h-void td{color:var(--muted)}
+.h-void td.res{text-decoration:none}
+.h-edit input{width:100%;min-height:36px;padding:0 8px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:4px;box-sizing:border-box}
+.h-acts{display:flex;gap:6px;flex-wrap:wrap}
 .topbar{background:var(--navy);color:#fff}
 .topbar .btn{background:transparent;color:#fff;border-color:var(--navy-line);min-height:44px}
 .topbar .btn.light{background:#fff;color:var(--navy);border-color:#fff;font-weight:700}
@@ -478,7 +483,7 @@ function Admin() {
           <h2 class="card-title">表決紀錄</h2>
           <div id="integ"></div>
           <div class="table-box"><table>
-            <thead><tr><th>開始時間</th><th>議案</th><th>方式</th><th>門檻</th><th>出席</th><th>贊成／反對／棄權</th><th>未投</th><th>結果</th></tr></thead>
+            <thead><tr><th>開始時間</th><th>議案</th><th>方式</th><th>門檻</th><th>出席</th><th>贊成／反對／棄權</th><th>未投</th><th>結果</th><th>更正</th></tr></thead>
             <tbody id="hist"></tbody>
           </table></div>
         </section>
@@ -573,20 +578,61 @@ function Admin() {
         if (r[k].tail) items.push(`「${n}」筆數或最後一筆與系統紀錄不符（可能有紀錄被刪除或插入）`);
       });
       el.innerHTML = `<div class="integ bad"><div><b>⚠ 偵測到紀錄可能遭人直接修改試算表（${t} 檢查）</b><ul>${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-        請到試算表「檔案 → 版本記錄 → 查看版本記錄」查看修改者與時間，並以操作紀錄核對。</div>${btn}</div>`;
+        請到試算表「檔案 → 版本記錄 → 查看版本記錄」查看修改者與時間，並以操作紀錄核對。確認這些改動都是正確的（例如自己手動修正）後，可按「確認目前內容並重新簽章」。以後請改用下方表格的「更正」「作廢」，不要直接改試算表。</div>
+        <div class="acts">${btn}<button class="btn sm" id="resign" type="button">確認目前內容並重新簽章</button></div></div>`;
+      $('#resign').onclick = async e => {
+        const why = prompt('以試算表目前的內容為準重新簽章，警告會消失，這個動作會記入操作紀錄。\n\n請先在版本記錄確認改動都是正確的。請簡述原因（例如：手動修正案由、刪除誤開的空白表決）：', '');
+        if (why === null) return;
+        if (!why.trim()) { showErr('請填寫原因'); return; }
+        const r = await act('resign', { reason: why.trim() }, e.currentTarget);
+        if (r) checkIntegrity(true);
+      };
     }
     $('#reverify').onclick = e => checkIntegrity(true, e.currentTarget);
   }
 
   function renderHistory() {
     const sig = JSON.stringify(data.history);
-    if (sig === sigs.hist) return;
+    if (sigs.hist === 'editing' || sig === sigs.hist) return;   // 正在更正某一筆時不要重畫
     sigs.hist = sig;
-    $('#hist').innerHTML = data.history.length ? data.history.map(h => `
-      <tr><td class="num">${esc(h.start)}</td><td class="wide">${esc(h.billId)} ${esc(h.title)}</td><td>${esc(h.mode)} · ${esc(h.kind)}</td><td>${esc(h.rule)}</td>
-      <td class="num">${esc(h.present)}</td><td class="num">${esc(h.yes)} / ${esc(h.no)} / ${esc(h.abs)}</td><td class="num">${esc(h.notVoted)}</td><td style="font-weight:700">${esc(h.result)}</td></tr>`).join('')
-      : '<tr><td colspan="8" class="muted">尚無紀錄</td></tr>';
+    $('#hist').innerHTML = data.history.length ? data.history.map(h => {
+      const isVoid = h.result === '作廢';
+      return `<tr class="${isVoid ? 'h-void' : ''}" data-hid="${esc(h.id)}"><td class="num">${esc(h.start)}</td><td class="wide" data-hc="bill">${esc(h.billId)} ${esc(h.title)}</td><td>${esc(h.mode)} · ${esc(h.kind)}</td><td>${esc(h.rule)}</td>
+      <td class="num">${esc(h.present)}</td><td class="num">${esc(h.yes)} / ${esc(h.no)} / ${esc(h.abs)}</td><td class="num">${esc(h.notVoted)}</td><td class="res" style="font-weight:700"${isVoid && h.note ? ` title="${esc(h.note)}"` : ''}>${esc(h.result)}</td>
+      <td><div class="h-acts"><button class="btn sm" type="button" data-hfix="${esc(h.id)}">更正</button>${isVoid ? '' : `<button class="btn sm" type="button" data-hvoid="${esc(h.id)}">作廢</button>`}</div></td></tr>`;
+    }).join('')
+      : '<tr><td colspan="9" class="muted">尚無紀錄</td></tr>';
   }
+  /* 更正案由、作廢誤開的表決：由系統改內容並重新簽章，記入操作紀錄（不要直接改試算表） */
+  $('#hist').addEventListener('click', async e => {
+    const fx = e.target.closest('[data-hfix]'), vd = e.target.closest('[data-hvoid]'), sv = e.target.closest('[data-hsave]'), cc = e.target.closest('[data-hcancel]');
+    const h = id => data.history.find(x => x.id === id);
+    if (fx) {
+      const r = h(fx.dataset.hfix); if (!r) return;
+      const td = fx.closest('tr').querySelector('[data-hc="bill"]');
+      sigs.hist = 'editing';   // 編輯中暫停自動重畫
+      td.classList.add('h-edit');
+      td.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px"><input data-hf="billId" value="${esc(r.billId)}" placeholder="議案編號（可空白）" aria-label="議案編號"><input data-hf="title" value="${esc(r.title)}" placeholder="案由" aria-label="案由">
+        <div class="h-acts"><button class="btn sm primary" type="button" data-hsave="${esc(r.id)}">儲存更正</button><button class="btn sm" type="button" data-hcancel="1">取消</button></div></div>`;
+      td.querySelector('[data-hf="title"]').focus();
+    }
+    if (cc) { sigs.hist = ''; renderHistory(); }
+    if (sv) {
+      const td = sv.closest('td');
+      const billId = td.querySelector('[data-hf="billId"]').value.trim(), title = td.querySelector('[data-hf="title"]').value.trim();
+      if (!title) { showErr('請填寫案由'); return; }
+      const r = await act('fixRecord', { id: sv.dataset.hsave, billId, title }, sv);
+      if (r) { sigs.hist = ''; renderHistory(); checkIntegrity(true); }
+    }
+    if (vd) {
+      const r = h(vd.dataset.hvoid); if (!r) return;
+      const why = prompt(`作廢這次表決？\n${r.billId} ${r.title}（${r.start}）\n\n紀錄會保留，結果改為「作廢」，原結果寫在備註，並記入操作紀錄。請填寫作廢原因：`, '誤開的空白表決');
+      if (why === null) return;
+      if (!why.trim()) { showErr('請填寫作廢原因'); return; }
+      const out = await act('voidRecord', { id: r.id, reason: why.trim() }, vd);
+      if (out) checkIntegrity(true);
+    }
+  });
 
   function renderCurrent() {
     const v = data.vote;
