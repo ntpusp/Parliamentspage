@@ -719,7 +719,7 @@ async function viewDetail(pid) {
     (guest && p.open ? '<div class="h3" style="margin-bottom:8px">我要連署</div><p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:var(--body)">您目前以訪客身分瀏覽。連署須以北大帳號（@' + CONFIG.DOMAIN + '）登入，登入後會回到這件請願。</p><button type="button" class="btn primary lg" data-act="loginHere">登入北大帳號後連署</button>'
       : canSign ? '<div class="h3" style="margin-bottom:8px">我要連署</div><p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:var(--body)">將以 <strong style="word-break:break-all">' + esc(auth.user.email) + '</strong> 連署。每個帳號每件請願只能連署一次，送出後無法撤回；連署名單不會公開。</p>' +
       '<button type="button" class="btn primary lg" data-act="sign">以學校帳號連署</button>'
-      : own ? '<div style="font-size:15px;line-height:1.7;color:var(--body)"><strong style="color:var(--ink)">這是您提出的請願。</strong>請願人不能連署自己的請願，歡迎分享給同學連署。</div>'
+      : own ? '<div style="font-size:15px;line-height:1.7;color:var(--body)"><strong style="color:var(--ink)">這是您提出的請願。</strong>請願人不能連署自己的請願。議會並不會為請願事項宣傳，請願需仰賴同學自己的宣傳或其他同學的分享、討論。</div>'
       : signed ? '<div class="ok-box">✓ 您已連署這件請願</div>'
         : !p.open ? '<div style="font-size:15px;line-height:1.7;color:var(--body)">連署期間已結束，不再開放連署。</div>'
           : '<div style="font-size:15px;line-height:1.7;color:var(--body)">' + (auth.user.isStudent ? '依學籍判斷，您不是三峽校區學生會會員，只能瀏覽請願。如有疑問請洽議會秘書處。' : '只有三峽校區學生會會員的學校帳號可以連署。') + '</div>') + '</div></aside>';
@@ -947,7 +947,8 @@ async function submitPlea(form) {
     ['案由', d.title], ['請願事項', d.ask], ['理由', d.reason], ['附件', fileList.length ? fileList.map((f) => f.name).join('\n') : '無'],
     ['連署人', d.kind === '團體' ? '團體提出，免經連署' : d.cosign.map((c, i) => (i + 1) + '. ' + c.name + '　' + c.sid).join('\n')],
     ['到場說明', d.att], ['顯示姓名', d.pubName], ['400 人公投審查', d.vote]];
-  showModal('確認請願內容', '<p class="hint" style="margin:0">送出後無法自行修改，如需撤回或補正，請寫信給議會秘書處。</p>' +
+  showModal('確認請願內容', '<div class="box" style="margin-bottom:12px"><b class="h">連署要靠您自己宣傳</b>議會並不會為請願事項宣傳，請願需仰賴同學自己的宣傳或其他同學的分享、討論。公開連署期間請把連結分享到 LINE、IG、系學會群組等。</div>' +
+    '<p class="hint" style="margin:0">送出後無法自行修改，如需撤回或補正，請寫信給議會秘書處。</p>' +
     rows.map((r) => '<div class="kv"><div>' + esc(r[0]) + '</div><div>' + esc(r[1]) + '</div></div>').join(''), '確認送出', async () => {
     const files = await Promise.all(fileList.map(readFile));
     const res = await api('submit', Object.assign({}, d, { cosign: d.kind === '團體' ? [] : d.cosign, files: files }));
