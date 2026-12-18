@@ -50,7 +50,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans TC','
 button{font-family:inherit}
 button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .wrap{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,48px) 80px}
-header{padding:56px 0 32px;border-bottom:3px double var(--ink);display:flex;flex-direction:column;gap:16px}
+header{padding:40px 0 28px;border-bottom:3px double var(--ink);display:flex;flex-direction:column;gap:16px}
 .school{font-size:15px;font-weight:500;letter-spacing:.12em;color:var(--muted)}
 .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
 .topbtns{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
@@ -298,7 +298,7 @@ footer{padding-top:32px;display:flex;flex-direction:column;gap:6px;font-size:15p
 a:focus-visible,select:focus-visible,textarea:focus-visible,.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 a.secbtn{text-decoration:none}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:24px;margin-top:32px}
-.card{display:flex;flex-direction:column;gap:18px;padding:32px;border:2px solid var(--ink);border-radius:4px;color:var(--ink);text-decoration:none;min-height:280px}
+.card{display:flex;flex-direction:column;gap:18px;padding:26px;border:2px solid var(--ink);border-radius:4px;color:var(--ink);text-decoration:none;min-height:210px}
 .card:hover{background:var(--paper)}
 /* 首頁分組：公開服務 2×2，會內系統獨立橫幅；標題下「下次會議」 */
 .homenav{display:flex;flex-direction:column;gap:20px;margin-top:32px}
@@ -782,6 +782,9 @@ html[data-theme="dark"] .atrow.dirty{background:#3a2e17}
 .nf{position:absolute;inset:0;background:var(--paper) url(flork.png) 50% 100%/86% auto no-repeat;pointer-events:none}
 html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
 .av .nf{background-size:72% auto;background-position:50% 100%}
+
+/* 電腦螢幕：整體縮小到 85%，字、按鈕、卡片、間距一起變小，一個畫面看得到更多內容（手機版不受影響） */
+@media (min-width:900px){html{zoom:.85}}
 </style>
 </head>
 <body>

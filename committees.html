@@ -312,6 +312,9 @@ a.cmlead:hover .nm{text-decoration:underline;text-underline-offset:5px}
 .nf{position:absolute;inset:0;background:var(--paper) url(flork.png) 50% 100%/86% auto no-repeat;pointer-events:none}
 html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
 .av .nf{background-size:72% auto;background-position:50% 100%}
+
+/* 電腦螢幕：整體縮小到 85%，字、按鈕、卡片、間距一起變小，一個畫面看得到更多內容（手機版不受影響） */
+@media (min-width:900px){html{zoom:.85}}
 </style>
 </head>
 <body class="tabbed">

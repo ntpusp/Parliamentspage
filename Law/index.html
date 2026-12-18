@@ -543,6 +543,9 @@ del{text-decoration:line-through;text-decoration-color:var(--red);background:var
 .fold-sum:hover .fold-ic{border-color:var(--ink)}
 .fold-body{padding-bottom:28px}
 @media (prefers-reduced-motion:reduce){.fold-ic{transition:none}}
+
+/* 電腦螢幕：整體縮小到 85%，字、按鈕、卡片、間距一起變小，一個畫面看得到更多內容（手機版不受影響） */
+@media (min-width:900px){html{zoom:.85}}
 </style>
 </head>
 <body>
