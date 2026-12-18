@@ -784,6 +784,27 @@ html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
 .av .nf{background-size:72% auto;background-position:50% 100%}
 
 /* 電腦螢幕：整體縮小到 85%，字、按鈕、卡片、間距一起變小，一個畫面看得到更多內容（手機版不受影響） */
+.homecols{display:flex;flex-direction:column}
+.homeside{display:flex;flex-direction:column;gap:28px;margin-top:28px}
+.homeside[hidden]{display:none}
+.homeside .hnews{margin-top:0;max-width:none}
+#homeMtList .d{width:auto;white-space:nowrap}
+@media (max-width:999px){.homeside{display:none!important}}
+@media (min-width:1000px){#nextMt,#homeNews{display:none!important}}
+.nlist .tg.live{display:inline-flex;align-items:center;gap:6px;color:#fff;background:#C8102E;border-color:transparent;border-radius:999px;padding:1px 9px}
+.nlist .tg.live i{width:7px;height:7px;border-radius:50%;background:#fff}
+@media (min-width:1000px){
+  #viewHome{max-width:1240px}
+  .homecols{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"main side";gap:0 40px;align-items:start}
+  .homecols.one{grid-template-columns:minmax(0,1fr);grid-template-areas:"main"}
+  .homecols .homenav{grid-area:main}
+  .homeside{grid-area:side;margin-top:32px;position:sticky;top:20px;padding:22px 24px;border:1px solid var(--line);border-radius:4px;background:var(--paper)}
+  .homeside .nlist li{flex-wrap:wrap;gap:4px 10px;font-size:15px}
+  .homeside .nlist .t{flex-basis:100%}
+  .homeside .nlist .d{width:auto}
+  .homecols .cards.g2 .card{min-height:0;padding:22px 24px;gap:12px}
+  .homecols .cards.g2 .card h2{font-size:23px}
+}
 @media (min-width:900px){html{zoom:.85}}
 </style>
 </head>
@@ -1306,6 +1327,17 @@ html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
     <button type="button" class="more" id="iosTipClose" style="display:block;min-height:36px">知道了</button>
   </div>
 
+  <div class="homecols" id="homeCols">
+  <aside class="homeside" id="homeSide" aria-label="近期會議與最新消息" hidden>
+    <section class="hnews" id="homeMt" aria-labelledby="hmtT" hidden>
+      <div class="hd"><h2 id="hmtT">近期會議</h2><a href="#calT" id="homeMtAll">會議期程 →</a></div>
+      <ul class="nlist" id="homeMtList"></ul>
+    </section>
+    <section class="hnews" id="homeNewsD" aria-labelledby="hnewsDT" hidden>
+      <div class="hd"><h2 id="hnewsDT">最新消息</h2><a href="#news">全部消息 →</a></div>
+      <ul class="nlist" id="homeNewsListD"></ul>
+    </section>
+  </aside>
   <nav class="homenav" aria-label="服務項目">
     <div class="glabel">公開服務・所有同學</div>
     <div class="cards g2">
@@ -1347,6 +1379,7 @@ html[data-theme="dark"] .nf{background-image:url(flork-dark.png)}
       <span class="bgo">登入使用<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
   </nav>
+  </div>
 
   <section class="cal" aria-labelledby="calT">
     <h2 class="t" id="calT">會議期程</h2>
@@ -3336,8 +3369,8 @@ async function loadMeetings(force) {
   } catch (e) { MT.items = MT.items || []; MT.err = true; }
   MT.loading = false; drawCal(); drawMtAdmin(); drawNext();
 }
-// 首頁標題下的「下次會議」：取今天（含）之後最早的一場；直播中時加上標籤
-function drawNext() {
+// 手機版：首頁標題下的「下次會議」（維持原樣）：取今天（含）之後最早的一場；直播中時加上標籤
+function drawNextMob() {
   const el = $('nextMt'); if (!el) return;
   const t = new Date(), tKey = t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate());
   const nowHM = pad2(t.getHours()) + ':' + pad2(t.getMinutes());
@@ -3354,6 +3387,31 @@ function drawNext() {
 }
 // 點「下次會議」捲到月曆（直播中就捲到直播），不切換頁面
 $('nextMt').addEventListener('click', (e) => { e.preventDefault(); const t = $(LIVE.vid ? 'live' : 'calT'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+// 電腦版：首頁右欄「近期會議」：今天（含）之後最早的三場；直播中時最上面加一列
+function drawNext() {
+  drawNextMob();
+  const el = $('homeMt'); if (!el) return;
+  const t = new Date(), tKey = t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate());
+  const nowHM = pad2(t.getHours()) + ':' + pad2(t.getMinutes());
+  const up = (MT.items || []).filter((x) => x.date > tKey || (x.date === tKey && (!(x.end || x.start) || (x.end || x.start) >= nowHM)))
+    .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)).slice(0, 3);
+  let h = LIVE.vid ? '<li><span class="tg live"><i aria-hidden="true"></i>直播中</span><a class="t" href="#live" data-hjump="live">正在開會，觀看直播</a></li>' : '';
+  h += up.map((x) => { const d = mtDate(x.date); return '<li><span class="d">' + (d.getMonth() + 1) + '/' + d.getDate() + '（' + WD[d.getDay()] + '）</span><span class="tg">' + (x.start ? esc(x.start) : '時間未定') + '</span><a class="t" href="#calT" data-hjump="calT">' + esc(x.name) + '</a></li>'; }).join('');
+  if (!h) h = '<li><span class="t" style="color:var(--muted)">目前沒有排定的會議</span></li>';
+  $('homeMtList').innerHTML = h;
+  el.hidden = false;
+  homeSideSync();
+}
+function homeSideSync() {
+  const side = $('homeSide'); if (!side) return;
+  side.hidden = $('homeMt').hidden && $('homeNewsD').hidden;
+  $('homeCols').classList.toggle('one', side.hidden);
+}
+// 點右欄的會議（或「會議期程」）捲到月曆／直播，不切換頁面
+$('homeCols').addEventListener('click', (e) => {
+  const a = e.target.closest('[data-hjump], #homeMtAll'); if (!a) return;
+  e.preventDefault(); const t = $(a.dataset.hjump || 'calT'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 function drawCal() {
   if (!$('calGrid')) return;
   $('calLegend').innerHTML = Object.keys(MT_COLOR).map((k) => '<span><i style="background:' + MT_COLOR[k] + '"></i>' + k + '</span>').join('');
@@ -4155,8 +4213,9 @@ async function newsLoad(force) {
 function newsDraw() {
   const items = NEWS.items || [];
   const home = items.filter((x) => !x.exp).slice(0, NEWS_HOME);
-  $('homeNews').hidden = !home.length;
-  $('homeNewsList').innerHTML = home.map((x) => nwRow(x)).join('');
+  $('homeNews').hidden = $('homeNewsD').hidden = !home.length;
+  $('homeNewsList').innerHTML = $('homeNewsListD').innerHTML = home.map((x) => nwRow(x)).join('');
+  homeSideSync();
   $('newsAll').innerHTML = items.map((x) => nwRow(x)).join('');
   $('newsMsg').textContent = NEWS.items === null ? (NEWS.err ? '暫時讀不到最新消息，請稍後再試。' : '載入中…') : items.length ? '' : '目前還沒有消息。';
 }
