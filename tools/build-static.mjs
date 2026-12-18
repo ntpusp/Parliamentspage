@@ -185,7 +185,8 @@ function page({ title, desc, url, body, jsonld, type = 'article', image }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(url)}">
-<meta property="og:image" content="${esc(image || SITE + 'icon-512.png')}">
+<meta property="og:image" content="${esc(image || SITE + (url.includes('/Law/') ? 'Law/' : '') + 'og-image.png')}">
+${image ? '' : '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n'}
 <meta name="theme-color" content="#1D2230">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
