@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
+import { applyCsp } from './csp.mjs';
 
 const SITE = 'https://ntpusp.github.io/Parliamentspage/';
 const API = 'https://script.google.com/macros/s/AKfycbwZE63WWksqAi3wLooESVdFFwMyEpqEZIn5ez6EA-OaHtRznH0bFEANbFFrJDreazoR/exec';
@@ -816,3 +817,7 @@ function updateSitemap(rel, urls, keepLawQuery) {
 }
 updateSitemap('sitemap.xml', [{ loc: SITE }, ...sitemapUrls], !lawData);
 if (lawData) updateSitemap('Law/sitemap.xml', lawUrls, false);
+
+// 最後一步：每個網頁加上內容安全政策（CSP，見 tools/csp.mjs）。失敗時照常部署，只是沒有 CSP。
+try { console.log('CSP：' + applyCsp(OUT) + ' 個網頁'); }
+catch (e) { console.log('::warning::CSP 產生失敗，這次略過：' + (e && e.message || e)); }
