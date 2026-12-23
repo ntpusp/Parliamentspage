@@ -2982,7 +2982,7 @@ async function loadMeetings(force) {
   } catch (e) { MT.items = MT.items || []; MT.err = true; }
   MT.loading = false; portalSchedule(); drawCal(); drawMtAdmin(); drawNext();
 }
-// 首頁標題下的「下次會議」：取今天（含）之後最早的一場；直播中時加上標籤
+// 首頁標題下的直播提示：只在直播中出現，顯示直播標題（沒有標題時用最近的一場會議）
 function drawNext() {
   const el = $('nextMt'); if (!el) return;
   const t = new Date(), tKey = t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate());
@@ -2990,9 +2990,9 @@ function drawNext() {
   const up = (MT.items || []).filter((x) => x.date > tKey || (x.date === tKey && (!(x.end || x.start) || (x.end || x.start) >= nowHM)))
     .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
   if (!LIVE.vid) { el.hidden = true; return; }
-  let h = '<b>下次會議</b>';
-  if (up.length) { const x = up[0], d = mtDate(x.date); h += '<span>' + (d.getMonth() + 1) + '/' + d.getDate() + '（' + WD[d.getDay()] + '）' + (x.start ? x.start : '時間未定') + '　' + esc(x.name) + '</span>'; }
-  else h='<b>會議直播</b>';
+  let h = '<b>會議直播</b>';
+  if (LIVE.title) h += '<span>' + esc(LIVE.title) + '</span>';
+  else if (up.length) { const x = up[0], d = mtDate(x.date); h += '<span>' + (d.getMonth() + 1) + '/' + d.getDate() + '（' + WD[d.getDay()] + '）' + (x.start ? x.start : '時間未定') + '　' + esc(x.name) + '</span>'; }
   if (LIVE.vid) h += '<span class="onair"><i aria-hidden="true"></i>直播中</span>';
   el.innerHTML = h;
   el.href = '#live';
@@ -4255,7 +4255,7 @@ $('phAll').addEventListener('click', () => { PH.forEach((it, j) => setTimeout(()
 $('phClear').addEventListener('click', () => { PH.splice(0).forEach((it) => URL.revokeObjectURL(it.url)); phDraw(); });
 
 /* ====== 會議直播：議會 YouTube 頻道正在直播就嵌入畫面，否則顯示「當前無公開會議舉行」；在首頁時每 2 分鐘檢查一次 ====== */
-const LIVE = { vid: null, timer: null };
+const LIVE = { vid: null, title: '', timer: null };
 async function loadLive() {
   clearTimeout(LIVE.timer);
   let r = null;
@@ -4264,7 +4264,7 @@ async function loadLive() {
   if (!r || !r.ok || !r.configured) { box.hidden = true; LIVE.vid = null; }
   else if (r.live && /^[\w-]{11}$/.test(r.videoId || '')) {
     if (LIVE.vid !== r.videoId) {   // 同一場直播不重新載入，避免正在看的人被打斷
-      LIVE.vid = r.videoId;
+      LIVE.vid = r.videoId; LIVE.title = r.title || '';
       box.innerHTML = '<h3>會議直播 <span class="onair"><i aria-hidden="true"></i>直播中</span></h3>' +
         (r.title ? '<div>' + esc(r.title) + '</div>' : '') +
         '<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/' + r.videoId + '?rel=0" title="' + esc(r.title || '學生議會會議直播') + '" ' +

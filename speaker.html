@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="議長｜國立臺北大學三峽校區學生議會">
 <meta name="twitter:card" content="summary_large_image">
 
-<meta name="theme-color" content="#1D2230">
+<meta name="theme-color" content="#2B3C5A">
 <link rel="icon" type="image/png" href="https://ntpusp.github.io/Parliamentspage/favicon.png">
 <link rel="apple-touch-icon" href="https://ntpusp.github.io/Parliamentspage/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,563 +33,77 @@
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="site.css?v=93">
 <style>
-:root{--ink:#1D2230;--muted:#5A6070;--line:#D9D3C4;--paper:#F7F4EC;--accent:#1F4E9A;
-  --bg:#fff;--text2:#3A4050;--onsolid:#fff;--warn:#7A3200;--warnbg:#FBE6D0;--infobg:#E3ECF9;--infofg:#17407F;
-  --red2:#C2570C;--gray2:#8A8F9C;--grfg:#4A4F5C;--grbg:#E7E5DE;--outbg:#FBFAF7;--orange:#B54708;--ok:#0F6B5C;
-  --dim:#A9A395;--ring:rgba(31,78,154,.2);color-scheme:light}
-/* ====== 夜間模式 ====== */
-html[data-theme="dark"]{--ink:#E6E8EE;--muted:#A0A7B4;--line:#363C4A;--paper:#1F2430;--accent:#8AB4F8;
-  --bg:#13161D;--text2:#C5CAD3;--onsolid:#13161D;--warn:#F4A774;--warnbg:#3A2619;--infobg:#1D2B45;--infofg:#AFCBF7;
-  --red2:#F08A4B;--gray2:#7D8494;--grfg:#C3C8D1;--grbg:#2A2F3A;--outbg:#171A22;--orange:#F0A060;--ok:#62D2B8;
-  --dim:#5E6574;--ring:rgba(138,180,248,.28);color-scheme:dark}
-html{background:var(--bg)}
-.themebtn{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
-.themebtn:hover{background:var(--paper)}
-.themebtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}
-button{font-family:inherit}
-button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.wrap{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,48px) 80px}
-.hint{margin:0;font-size:14px;color:var(--muted)}
-[hidden]{display:none!important}
-h1{margin:0;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC','PMingLiU','MingLiU',serif;font-weight:700;font-size:clamp(34px,6vw,60px);line-height:1.15;letter-spacing:.02em}
-.primary{min-height:52px;margin-top:16px;padding:0 24px;font-size:17px;font-weight:700;color:var(--paper);background:var(--ink);border:2px solid var(--ink);border-radius:4px;cursor:pointer}
-.badge{font-size:14px;font-weight:700;padding:3px 12px;border-radius:4px}
-.av{position:relative;flex:0 0 auto;width:var(--s);height:var(--s);border-radius:50%;background:var(--infobg);color:var(--infofg);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(var(--s) * .42);overflow:hidden}
-.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--paper)}
-.av.person{background:var(--paper);color:var(--muted);align-items:flex-end;box-shadow:inset 0 0 0 1px var(--line)}
-.av.person svg{width:72%;height:72%}
-.empty{border-top:1px solid var(--line);padding:56px 0;text-align:center;font-size:18px;line-height:1.7;color:var(--text2)}
-footer{padding-top:32px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.7;color:var(--muted)}
-a:focus-visible,select:focus-visible,textarea:focus-visible,.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.fld{display:flex;flex-direction:column;gap:8px;min-width:0}
-.fld>label,.fld>.lb{font-size:16px;font-weight:700}
-.in{width:100%;min-height:52px;padding:0 16px;font-size:18px;font-family:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:4px}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-:root{--mk1:#94A1B8;--mk2:#5B6E8B;--mk3:#4F6283}
-html[data-theme="dark"]{--mk1:#7F8DAD;--mk2:#A9B8D6;--mk3:#C9D3E6}
-.appbar{position:sticky;top:0;z-index:40;background:var(--bg);background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
-.ab-in{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,48px);min-height:60px;display:flex;align-items:center;gap:8px 22px}
-.ab-brand{display:flex;align-items:center;gap:10px;margin-right:auto;color:var(--ink);text-decoration:none;min-height:44px}
-.ab-brand svg{flex:0 0 auto}
-.ab-name{display:flex;flex-direction:column;line-height:1.25;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC','PMingLiU',serif}
-.ab-name small{font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--mk2)}
-.ab-name b{font-size:17px;font-weight:700;letter-spacing:.1em;color:var(--mk3)}
-.ab-links{display:flex;gap:4px}
-.ab-links a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:4px;font-size:15px;color:var(--text2);text-decoration:none}
-.ab-links a:hover{background:var(--paper);color:var(--ink)}
-.ab-links a[aria-current]{color:var(--ink);font-weight:700;background:var(--paper)}
-.ab-sec{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:4px;color:var(--ink);font-size:15px;font-weight:500;text-decoration:none}
-.ab-sec:hover{background:var(--ink);color:var(--bg)}
-@media (max-width:820px){.ab-links{display:none}}
-@media (max-width:420px){.ab-sec span{display:none}.ab-sec{padding:0 10px}}
-.tabbar{display:none}
-@media (max-width:640px){
-  body.tabbed{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
-  body.tabbed .tabbar{display:grid}
-  body.tabbed .themebtn{bottom:calc(80px + env(safe-area-inset-bottom,0px));width:44px;height:44px}
-  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:45;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--bg);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-top:3px double var(--ink)}
-  .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:500;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .tabbar [aria-current]{color:var(--ink);font-weight:700}
-  .tabbar [aria-current] svg{stroke-width:2.2}
-  .ab-in{min-height:54px}
-  .ab-name small{font-size:10px}.ab-name b{font-size:15px}
+/* 議長頁自己的樣式；共用的在 site.css */
+.over{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:0 88px;padding-top:44px}
+.over .lead{max-width:780px;font-size:17px;line-height:1.9;color:var(--ink)}
+.over h2{font-size:24px}
+.over main section{margin-top:52px}.over main section:first-child{margin-top:44px}
+.next{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px;margin-top:16px;padding:24px 28px;background:var(--pale)}
+.next .k,.next .m{font-size:15px;line-height:1.7;color:var(--muted)}
+.next h3{font-size:24px}
+.news{margin:28px 0 0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+.news li{display:grid;grid-template-columns:116px minmax(0,1fr);gap:4px 24px;padding:22px 0;border-bottom:1px solid var(--line)}
+.news .dt{font-size:15px;line-height:1.9;color:var(--muted)}
+.news .t{font-size:18px;font-weight:500;line-height:1.55}
+.news .m{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:4px;font-size:15px;color:var(--muted)}
+.news .badge{color:var(--accent);background:var(--box)}.news .badge.pub{color:var(--grfg);background:var(--grbg)}
+.entries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:20px}
+.entry{color:inherit;text-decoration:none}
+.entry b{display:inline-block;margin-top:20px;font-size:20px;font-weight:500;line-height:1.5;color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.entry .tx>span{display:block;margin-top:6px;font-size:15px;line-height:1.8;color:var(--muted)}
+.side section{padding:22px 0 28px;border-top:1px solid var(--line)}.side section:first-child{border-top-color:var(--rule)}
+.side h2{font-size:20px}
+.side p{margin-top:6px;font-size:15px;line-height:1.8;color:var(--muted)}
+.side dl{margin:6px 0 0}.side dt{font-size:15px;line-height:1.7;color:var(--muted)}.side dd{margin:0 0 12px;font-size:17px}.side dd:last-child{margin-bottom:0}
+.side dd a{display:inline-flex;align-items:center;min-height:36px;overflow-wrap:anywhere}
+.side .bd{display:flex;justify-content:space-between;gap:20px}
+.side .lk{margin-top:6px}
+.dut{display:grid;grid-template-columns:200px minmax(0,1fr);margin:0}
+.dut dt,.dut dd{margin:0;padding:22px 0;font-size:16px;line-height:1.7;border-top:1px solid var(--line)}
+.dut dt{font-size:18px;font-weight:500;line-height:1.5}.dut dd{color:var(--muted)}
+.dut dt:first-of-type,.dut dd:first-of-type{padding-top:0;border-top:0}.dut dt:last-of-type,.dut dd:last-of-type{padding-bottom:0}
+.pow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 64px;margin:20px 0 0;padding:0;list-style:none}
+.pow b{display:block;font-size:18px;font-weight:500}.pow b i{margin-right:18px;font-style:normal}
+.pow span{display:block;margin-top:4px;font-size:16px;line-height:1.8;color:var(--muted)}
+.yrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;margin-bottom:32px}
+.yrs div{padding:16px 0;border-top:1px solid var(--line)}
+.yrs b{display:block;font-size:22px;font-weight:500}.yrs span{font-size:15px;line-height:1.7;color:var(--muted)}
+.trads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px}
+.trads article{display:flex;gap:24px}
+.trads h3{font-size:20px}.trads p{margin-top:4px!important;font-size:16px;color:var(--muted);white-space:pre-line}
+.hrow{display:flex;gap:32px;padding:32px 0;border-bottom:1px solid var(--line)}
+.hrow .av{--s:100px}
+.hrow .k{font-size:15px;color:var(--muted)}
+.hrow h3{font-size:24px}
+.hrow .bio{max-width:820px;margin-top:14px;font-size:16px;line-height:1.85;white-space:pre-line}
+.htbl{width:100%;border-collapse:collapse;font-size:16px}
+.htbl th{padding:14px 16px 12px 0;font-size:14px;font-weight:400;text-align:left;color:var(--muted);border-bottom:1px solid var(--rule)}
+.htbl td{padding:18px 16px 18px 0;color:var(--muted);border-bottom:1px solid var(--line)}
+.htbl td:first-child{width:34%;font-size:18px;font-weight:500;color:var(--ink)}.htbl td a{color:inherit}
+@media (max-width:1100px){.over{grid-template-columns:minmax(0,1fr)}.side{margin-top:48px}.entries{gap:24px}}
+@media (max-width:700px){
+  .over{padding-top:20px}.over .lead{font-size:15px;line-height:1.8}
+  .over h2,.side h2{font-size:17px}
+  .over main section,.over main section:first-child{margin-top:28px}
+  .next{margin-top:12px;padding:16px 18px;gap:4px}.next h3{font-size:17px}.next .k,.next .m{font-size:14px}
+  .news{margin-top:16px}.news li{grid-template-columns:78px minmax(0,1fr);gap:4px 14px;padding:16px 0}
+  .news .dt{font-size:14px}.news .t{font-size:16px}.news .m{font-size:14px}
+  .entries{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:14px}
+  .entry{display:flex;gap:16px}.entry b{margin-top:0;font-size:16px}.entry .tx>span{margin-top:2px;font-size:14px;line-height:1.7}
+  .side{margin-top:32px}.side section{padding:16px 0 20px}.side p,.side dt{font-size:14px}.side dd{font-size:15px;margin-bottom:8px}
+  .dut{display:block}.dut dt{padding:18px 0 0;font-size:16px}.dut dd,.dut dd:first-of-type{padding:2px 0 18px;border-top:0;font-size:15px}
+  .dut dt:first-of-type{padding-top:0}
+  .pow{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:14px}.pow b{font-size:16px}.pow span{margin-top:2px;font-size:15px;line-height:1.7}.pow b i{margin-right:12px}
+  .yrs{display:block;margin-bottom:20px}.yrs div{padding:12px 0}.yrs b{font-size:17px}.yrs span{font-size:14px}
+  .trads{grid-template-columns:minmax(0,1fr);gap:20px}.trads article{gap:16px}.trads h3{font-size:16px}.trads p{font-size:14px!important;line-height:1.7!important}
+  .hrow{gap:18px;padding:20px 0}.hrow .av{--s:80px}.hrow .k{font-size:13px}.hrow h3{font-size:17px}.hrow .bio{margin-top:8px;font-size:15px;line-height:1.75}
+  .htbl,.htbl tbody,.htbl tr,.htbl td{display:block;width:auto}.htbl thead{position:absolute;left:-9999px}
+  .htbl tr{padding:14px 0;border-bottom:1px solid var(--line)}
+  .htbl td,.htbl td:first-child{display:inline;width:auto;margin-right:14px;padding:0;border:0;font-size:14px}.htbl td:first-child{display:block;font-size:16px}
 }
-/* ====== 議長頁（speaker.html）：首頁、#duties 議長的職權、#tradition 議長制度與傳統、#history 歷任議長 ====== */
-:root{--gold:#B08D57;--gold2:#D9BE8C;--goldtx:#8A6A35;--goldbg:#F3EAD8;--navy:#1D2230;--onnavy:#F7F4EC;--onnavy2:#C9D3E6;--photo1:#6B7E9C;--photo2:#4F6283}
-html[data-theme="dark"]{--goldtx:#D9BE8C;--goldbg:#33291A;--navy:#232A3A;--photo1:#4C5A73;--photo2:#3A465C}
-.serif{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC','PMingLiU',serif}
-.spband{background:var(--navy);color:var(--onnavy)}
-.spband .bin{max-width:1120px;margin:0 auto;padding:22px clamp(16px,4vw,40px) 26px}
-.spband .crumb{font-size:14px;color:var(--onnavy2);margin-bottom:10px}
-.spband .crumb a{color:#E6E8EE;text-underline-offset:3px}
-.spband h1{color:var(--onnavy);font-weight:900;font-size:clamp(32px,5vw,44px);letter-spacing:.06em}
-.spband .lead{margin:12px 0 0;max-width:46em;font-size:17px;line-height:1.8;color:#E6E8EE}
-.goldline{height:4px;background:linear-gradient(90deg,var(--gold),var(--gold2) 50%,var(--gold))}
-.spwrap{max-width:1120px;margin:0 auto;padding:32px clamp(16px,4vw,40px) 88px}
-.eyebrow{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--gold2)}
-.eyebrow::before{content:"";width:30px;height:2px;background:var(--gold)}
-.eyebrow .en{font-family:'Noto Serif TC',Georgia,serif;font-weight:600;font-size:15px;letter-spacing:.08em;color:var(--onnavy)}
-/* 主視覺 */
-.sphero{position:relative;display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);min-height:420px;border-radius:4px;overflow:hidden;background:linear-gradient(135deg,#5B6E8B,#3E4E69 60%,#2A3448)}
-.sphero .pn{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:40px 44px;background:rgba(29,34,48,.94);color:var(--onnavy)}
-.sphero .pn .q{margin:0;font-size:44px;font-weight:900;line-height:1.25;letter-spacing:.08em}
-.sphero .pn .q .mp{margin-left:12px;font-size:24px;font-weight:700;letter-spacing:.1em;color:var(--onnavy2)}
-.sphero .pn p{margin:0;font-size:16px;line-height:1.85;color:#E6E8EE}
-.sphero .pt{display:flex;align-items:center;justify-content:center;padding:40px}
-.btn-cream{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:4px;background:#F7F4EC;color:#1D2230;font-size:15px;font-weight:700;text-decoration:none}
-.btn-cream:hover{background:#fff}
-.portrait{position:relative;width:272px;max-width:100%;aspect-ratio:4/5;margin:0 14px 14px 0}
-.portrait::before{content:"";position:absolute;left:14px;top:14px;right:-14px;bottom:-14px;border:2px solid var(--gold);border-radius:3px}
-.portrait .ph{position:absolute;inset:0;border-radius:3px;overflow:hidden;background:linear-gradient(160deg,var(--photo1),var(--photo2));color:var(--onnavy2);display:flex;align-items:flex-end;justify-content:center;box-shadow:0 18px 36px rgba(0,0,0,.35)}
-.ph svg{width:88%;height:auto}
-.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
-/* 兩欄 */
-.splay{display:flex;flex-wrap:wrap;gap:40px 48px;padding-top:44px}
-.splay>main{flex:999 1 600px;min-width:0;display:flex;flex-direction:column;gap:52px}
-.splay>aside{flex:1 1 280px;display:flex;flex-direction:column;gap:30px}
-.h2{margin:0;padding-top:12px;border-top:4px solid var(--ink);font-size:28px;font-weight:700;letter-spacing:.04em}
-.more{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-/* 最新消息 */
-.feat{display:grid;grid-template-columns:240px minmax(0,1fr);margin-top:16px;border-radius:4px;overflow:hidden;background:var(--paper)}
-.feat .d{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:24px;background:var(--navy);color:var(--onnavy);text-align:center}
-.feat .d small{font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--gold2)}
-.feat .d b{font-size:64px;line-height:1.1}
-.feat .d span{font-size:15px;color:var(--onnavy2)}
-.feat .d i{font-style:normal;margin-top:8px;font-size:22px;font-weight:700;letter-spacing:.06em}
-.feat .b{padding:26px 28px;display:flex;flex-direction:column;gap:10px}
-.feat h3{margin:0;font-size:26px}
-.feat p{margin:0;font-size:15px;color:var(--muted)}
-.btn-ink{align-self:flex-start;display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:4px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:700;text-decoration:none}
-.tag{align-self:flex-start;font-size:12px;font-weight:700;padding:2px 8px;border-radius:3px}
-.tag.mt{background:var(--navy);color:var(--onnavy)}
-.tag.pub{background:var(--goldbg);color:var(--goldtx)}
-.news{list-style:none;margin:8px 0 0;padding:0}
-.news li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:18px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
-.dbox{display:flex;flex-direction:column;align-items:center;justify-content:center;height:68px;border-radius:4px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
-.dbox small{font-size:11px;font-weight:700;color:var(--muted)}
-.dbox b{font-size:26px;line-height:1.15}
-.news .tx{display:flex;flex-direction:column;gap:4px;min-width:0}
-.news .t{font-size:18px;font-weight:700;line-height:1.45}
-.news .m{font-size:14px;color:var(--muted)}
-.none{padding:24px 0;font-size:16px;color:var(--muted);border-bottom:1px solid var(--line)}
-/* 角色與歷史入口卡 */
-.promos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
-.promo{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:4px;overflow:hidden;text-decoration:none;color:var(--ink);background:var(--bg)}
-.promo:hover{border-color:var(--ink)}
-.promo .top{height:120px;display:flex;align-items:center;justify-content:center;gap:10px}
-.promo .bd{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px}
-.promo b{font-size:19px}
-.promo .bd span{font-size:14px;line-height:1.7;color:var(--text2)}
-/* 側欄 */
-.side h2{margin:0 0 10px;padding-top:10px;border-top:3px solid var(--gold);font-size:20px}
-.curbox{display:flex;gap:14px;align-items:center}
-.mini{position:relative;flex:0 0 auto;width:72px;height:90px;border-radius:3px;overflow:hidden;background:linear-gradient(160deg,var(--photo1),var(--photo2));color:var(--onnavy2);display:flex;align-items:flex-end;justify-content:center;box-shadow:0 0 0 2px var(--gold)}
-.mini svg{width:82%;height:auto}
-.mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
-.promo .mini{width:52px;height:65px}
-.mini.pl{background:var(--paper);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
-.softbox{padding:20px;background:var(--paper);border-radius:4px}
-.softbox h2{border-top:0;padding-top:0}
-.softbox dl{margin:0 0 14px;display:flex;flex-direction:column;gap:10px}
-.softbox dt{font-size:13px;font-weight:700;color:var(--goldtx)}
-.softbox dt.g{color:var(--muted)}
-.softbox dd{margin:2px 0 0;word-break:break-all}
-.softbox dd a{color:var(--accent)}
-.bday{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:4px;background:var(--goldbg);color:var(--ink);text-decoration:none}
-.bday b{font-size:20px}
-.bday .go{font-size:15px;font-weight:700;color:var(--accent)}
-.bday svg.bg{position:absolute;right:-8px;bottom:-12px;opacity:.7}
-.links a{display:flex;align-items:center;justify-content:space-between;min-height:44px;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink);text-decoration:none}
-.links a:hover{color:var(--accent)}
-/* 子頁 */
-.sublay{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;align-items:start}
-.subnav{position:sticky;top:80px;display:flex;flex-direction:column;border-top:4px solid var(--ink)}
-.subnav .k{padding:12px 16px 8px;font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--goldtx)}
-.subnav a{display:flex;align-items:center;min-height:46px;padding:0 16px;border-left:4px solid transparent;font-size:16px;color:var(--ink);text-decoration:none}
-.subnav a:hover{background:var(--paper)}
-.subnav a[aria-current]{border-left-color:var(--gold);background:var(--paper);font-weight:700}
-.subm{min-width:0;display:flex;flex-direction:column;gap:48px}
-.p{margin:0;font-size:17px;line-height:1.9;color:var(--text2)}
-.duty{display:grid;grid-template-columns:72px minmax(0,1fr);gap:20px;padding:22px 0;border-bottom:1px solid var(--line)}
-.duty .n{font-size:52px;font-weight:900;line-height:1;color:var(--gold)}
-.duty h3{margin:0 0 6px;font-size:23px}
-.powers{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;border-top:1px solid var(--line)}
-.powers li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
-.powers .c{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
-.powers b{font-size:17px}.powers span span{display:block;margin-top:2px;font-size:15px;line-height:1.7;color:var(--text2)}
-.callout{display:flex;gap:20px;align-items:center;padding:20px 22px;background:var(--paper);border-radius:4px;border-left:4px solid var(--gold)}
-.callout b{font-size:30px;font-weight:900;color:var(--goldtx);white-space:nowrap}
-.boxlink{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:22px 24px;border:2px solid var(--ink);border-radius:4px}
-.boxlink h2{margin:0 0 4px;font-size:22px}.boxlink p{margin:0;font-size:15px;color:var(--text2)}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 20px;border:1px solid var(--line);border-radius:4px;overflow:hidden}
-.facts>div{padding:18px 20px;background:var(--paper)}
-.facts>div+div{border-left:1px solid var(--line)}
-.facts>div:first-child{background:var(--navy);color:var(--onnavy)}
-.facts b{display:block;font-size:40px;font-weight:900;line-height:1;color:var(--goldtx)}
-.facts>div:first-child b{color:var(--gold2)}
-.facts span{display:block;margin-top:8px;font-size:14px;line-height:1.6;color:var(--text2)}
-.facts>div:first-child span{color:var(--onnavy2)}
-.ntu{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px;align-items:start}
-.ntu aside{padding:18px 20px;background:var(--goldbg);border-radius:4px;border-top:3px solid var(--gold)}
-.ntu aside div{font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--goldtx)}
-.ntu aside p{margin:8px 0 0;font-size:15px;line-height:1.75}
-.trads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.trad{display:flex;gap:20px;padding:28px 28px 30px;min-height:200px;border-radius:4px;background:var(--paper);color:var(--ink)}
-.trad.dark{background:var(--navy);color:var(--onnavy)}
-.trad .ic{flex:0 0 auto;width:56px;height:56px;border-radius:50%;background:var(--goldbg);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
-.trad.dark .ic{background:rgba(176,141,87,.2)}
-.trad .ic.photo{width:88px;height:88px;border-radius:4px}
-.trad .ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
-.trad h3{margin:0 0 10px;font-size:22px}
-.trad p{margin:0;font-size:16px;line-height:1.85;color:var(--text2);white-space:pre-line}
-.trad.dark p{color:var(--onnavy2)}
-.trad a{color:var(--accent);font-weight:700}
-.trad.dark a{color:var(--gold2)}
-.histcur{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;padding:24px;background:var(--paper);border-radius:4px;border-top:4px solid var(--gold)}
-.histcur .portrait{width:auto;margin:0 10px 10px 0}
-.histcur .tx{display:flex;flex-direction:column;gap:8px;justify-content:center}
-.histcur h2{margin:0;font-size:34px;font-weight:900;letter-spacing:.06em}
-.hcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.hcard{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:4px;overflow:hidden}
-.hcard .pp{position:relative;aspect-ratio:4/5;background:var(--grbg);color:var(--muted);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
-.hcard .pp svg{width:70%;height:auto}
-.hcard .pp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
-.hcard .tm{position:absolute;left:10px;top:10px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:3px;background:var(--navy);color:var(--onnavy)}
-.hcard .bd{padding:12px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
-.hcard h3{margin:0;font-size:20px;letter-spacing:.04em}
-.pd{font-size:12px;font-weight:700;color:var(--goldtx)}
-.hrow{display:grid;grid-template-columns:180px minmax(0,1fr);gap:28px;padding:28px 0;border-bottom:1px solid var(--line)}
-.hrow .pp{position:relative;aspect-ratio:4/5;border-radius:4px;overflow:hidden;background:var(--grbg);color:var(--muted);display:flex;align-items:flex-end;justify-content:center}
-.hrow .pp svg{width:70%;height:auto}
-.hrow .pp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
-.hrow .bd{display:flex;flex-direction:column;gap:4px;min-width:0}
-.hrow h3{margin:2px 0 0;font-size:26px;letter-spacing:.04em}
-.hrow .st{font-size:14px;color:var(--muted)}
-.bio{margin-top:10px;font-size:17px;line-height:1.95;color:var(--text2);white-space:pre-line;max-width:40em}
-.htbl{width:100%;border-collapse:collapse;font-size:15px}
-.htbl th{text-align:left;padding:10px;font-size:13px;color:var(--muted);border-bottom:2px solid var(--ink)}
-.htbl td{padding:12px 10px;border-bottom:1px solid var(--line)}
-.back{display:none}
-/* 手機版：議長首頁改成分頁（App 式）；子頁單欄 */
-.mb{display:none}
-@media (max-width:820px){.promos,.hcards{grid-template-columns:repeat(2,minmax(0,1fr))}.sublay{grid-template-columns:1fr}.subnav{display:none}.back{display:flex}}
-@media (max-width:640px){
-  .dk{display:none!important}
-  .mb{display:block}
-  .back{align-items:center;min-height:48px;padding:0 8px;border-bottom:1px solid var(--line)}
-  .back a{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;font-size:16px;font-weight:700;color:var(--ink);text-decoration:none}
-  .spband .bin{padding:18px 16px 22px}
-  .spwrap{padding:20px 16px 40px}
-  .trads,.powers,.promos,.hcards,.facts,.ntu{grid-template-columns:1fr}
-  .facts>div+div{border-left:0;border-top:1px solid var(--line)}
-  .trad{min-height:0;padding:20px 18px 22px;flex-direction:column;gap:10px}
-  .trad .ic{width:44px;height:44px}
-  .histcur{grid-template-columns:1fr}
-  .histcur .portrait{width:200px}
-  .hrow{display:block;overflow:hidden;padding:20px 0}
-  .hrow .pp{float:left;width:96px;margin:0 16px 8px 0}
-  .hrow .bd{display:block}.hrow .bd>*{display:block}
-  .hrow h3{font-size:21px}
-  .bio{font-size:16px}
-  .feat{grid-template-columns:84px minmax(0,1fr)}
-  .feat .d{padding:12px 6px}.feat .d b{font-size:32px}.feat .d small{font-size:11px;letter-spacing:.05em}.feat .d span{display:none}.feat .d i{font-size:13px;margin-top:2px}
-  .feat .b{padding:12px 14px;gap:4px}.feat h3{font-size:18px}
-  .duty{grid-template-columns:44px minmax(0,1fr);gap:12px}.duty .n{font-size:30px}
-  .callout{flex-direction:column;align-items:flex-start;gap:6px}
-}
-/* 手機版議長首頁 */
-.mhead{position:relative;background:var(--navy);color:var(--onnavy);padding:20px 16px 24px;display:flex;align-items:center;gap:18px}
-.mhead::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gold),var(--gold2) 50%,var(--gold))}
-.mhead .tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:7px}
-.mhead .eyebrow{font-size:12px;letter-spacing:.14em}.mhead .eyebrow::before{width:20px}.mhead .eyebrow .en{font-size:13px}
-.mhead h1{color:var(--onnavy);font-size:34px;font-weight:900;letter-spacing:.06em}
-.mhead p{margin:0;font-size:14px;line-height:1.6;color:#E6E8EE}
-.mhead .btn-cream{min-height:40px;font-size:14px;padding:0 14px}
-.mhead .portrait{width:108px;margin:0 8px 8px 0}
-.mhead .portrait::before{left:8px;top:8px;right:-8px;bottom:-8px;border-width:1.5px}
-.mtabs{display:flex;gap:2px;padding:0 8px;overflow-x:auto;white-space:nowrap;background:var(--paper);border-bottom:3px double var(--ink);scrollbar-width:none}
-.mtabs::-webkit-scrollbar{display:none}
-.mtabs button{flex:0 0 auto;min-height:48px;padding:0 12px;border:0;border-bottom:4px solid transparent;background:transparent;color:var(--text2);font:inherit;font-size:15px;cursor:pointer}
-.mtabs button[aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink);font-weight:700}
-.mbody{padding:0 16px 24px}
-.ksec{display:flex;align-items:center;gap:8px;margin:0;padding:16px 0 10px;font-size:20px;font-weight:700}
-.ksec::before{content:"";width:4px;height:20px;border-radius:2px;background:var(--gold)}
-.mduty{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.mduty li{display:flex;gap:14px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.6}
-.mduty li>b{flex:0 0 28px;font-size:22px;font-weight:900;color:var(--gold)}
-.mrow{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
-.mrow .mini{width:64px;height:80px}
-.mrow .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.mrow .nm{font-size:19px;font-weight:700;letter-spacing:.04em}
-.mcard{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 14px;border-radius:6px;background:var(--bg);color:var(--ink);text-decoration:none;box-shadow:inset 0 0 0 1px var(--line)}
-.mcard.dark{background:var(--navy);color:var(--onnavy);box-shadow:none}
-.mcard .ci{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:var(--goldbg);display:flex;align-items:center;justify-content:center}
-.mcard.dark .ci{background:rgba(176,141,87,.2)}
-.mcard .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.mcard .tx b{font-size:17px}.mcard .tx span{font-size:13px;color:var(--muted)}.mcard.dark .tx span{color:var(--onnavy2)}
-.mcard .ar{font-size:20px;color:var(--gold)}
-.mbtns{display:flex;gap:8px}
-.mbtns a{flex:1;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:4px;border:2px solid var(--ink);font-size:15px;font-weight:700;color:var(--ink);text-decoration:none}
-.mbtns a.solid{background:var(--ink);color:var(--bg)}
-
-/* 沒有照片時的示意圖（flork.png／夜間 flork-dark.png，去背；底色同照片框的米黃色） */
-.nf{position:absolute;inset:0;background:var(--paper) url(https://ntpusp.github.io/Parliamentspage/flork.png) 50% 100%/86% auto no-repeat;pointer-events:none}
-html[data-theme="dark"] .nf{background-image:url(https://ntpusp.github.io/Parliamentspage/flork-dark.png)}
-.av .nf{background-size:72% auto;background-position:50% 100%}
-
-/* 電腦螢幕：整體縮小到 85%，字、按鈕、卡片、間距一起變小，一個畫面看得到更多內容（手機版不受影響） */
-@media (min-width:900px){html{zoom:.85}}
-</style>
-<style>
-/* Inherit the parliament's original light and dark color tokens. */
-:root {
- --surface:var(--bg);--hero:var(--bg);--white:var(--bg);--sun:var(--mk1);--mint:var(--infobg);
- --wash:var(--paper);--brand:var(--ink);--deep:var(--mk3);
- --portal:min(1180px,86%);--serif:'Noto Serif TC','Noto Serif CJK TC','Songti TC','PMingLiU',serif
-}
-:root{--review-bg:#FFF2CA;--review-fg:#804A00;--review-mark:#A56406;--veto-bg:#FCE6EA;--veto-fg:#99233A;--veto-mark:#B32A42}
-html[data-theme="dark"]{--review-bg:#41311B;--review-fg:#FFD589;--review-mark:#F7C36A;--veto-bg:#47232D;--veto-fg:#FFAFBA;--veto-mark:#FF94A7}
-body{-webkit-font-smoothing:antialiased}
-.appbar{background:var(--bg);border:0;box-shadow:0 1px 0 #1D223010;backdrop-filter:none}
-.appbar .ab-in,.portal-in{width:var(--portal);margin:auto;max-width:none;padding:0}
-.ab-in{min-height:80px;gap:12px;justify-content:space-between}
-.ab-brand{margin:0}
-.ab-links{display:flex;gap:clamp(14px,2vw,34px);align-self:stretch}
-.ab-links a{border-radius:0;padding:0;font-size:16px;letter-spacing:.025em;font-weight:500;position:relative}
-.ab-links a:hover,.ab-links a[aria-current]{color:var(--accent);background:none}
-.ab-links a[aria-current]::after{content:'';position:absolute;height:3px;border-radius:2px;left:0;right:0;bottom:14px;background:currentColor}
-.utilities{display:flex;align-items:center;gap:17px}
-#themeBtn,#menuToggle {position:static;box-shadow:none;color:var(--text2);border:0;display:grid;place-items:center;width:38px;height:38px;cursor:pointer;border-radius:50%;background:transparent;padding:0}
-#themeBtn:hover,#menuToggle:hover{background:var(--paper)}
-#menuToggle,.ab-links .smallmenu{display:none}
-.ab-sec{background:var(--brand);color:var(--onsolid);border:0;border-radius:9px;padding:0 18px;min-height:42px;gap:8px;letter-spacing:.04em}
-.ab-sec:hover,.hsearch button:hover{color:var(--onsolid);background:var(--accent)}
-.tabbar{border-top:1px solid var(--line)}
-.tabbar [aria-current]{color:var(--accent)}
-.wrap header{border-bottom:1px solid var(--line);padding-top:36px}
-.wrap :is(.secbtn,.primary,.chip,.form input,.tools input,.agenda input,.agenda textarea){border-radius:8px;border-width:1px}
-
-
-@media(max-width:1230px){
- :root{--portal:90%}
- .ab-links{gap:18px}.ab-links a{font-size:15px}.utilities{gap:10px}
- .updates{gap:4%}
-}
-@media(max-width:1080px){
- #menuToggle,.ab-links.open .smallmenu{display:flex;align-items:center;justify-content:center}
- .ab-in{min-height:70px}.ab-links{display:none}
- .ab-links.open{display:grid;position:absolute;left:0;right:0;top:100%;padding:10px 5% 20px;grid-template-columns:1fr 1fr;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 15px 20px #1D223014;gap:0 16px;max-height:72vh;overflow:auto}
- .ab-links.open a,.ab-links.open .smallmenu{justify-content:start;min-height:48px;border-bottom:1px solid var(--line)}
- .ab-links a[aria-current]::after{display:none}
- .updates{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
- .record{gap:10px}.record time{font-size:13px}
-}
-@media(max-width:850px){
- .updates{grid-template-columns:100%;gap:36px}
- .hsearch label{padding:0 8px}.hsearch button{padding:0 14px}
- .shortcuts{padding:16px 0}.shortcuts a{font-size:15px;gap:6px}.shortcuts svg{width:48px;height:48px}
-}
-@media(max-width:720px){
- .campus>.portal-in{padding:36px 0 58px}
- .ab-in{min-height:66px}
- .utilities{gap:4px}.ab-sec{padding:0 10px;min-height:36px;font-size:14px}
- .campus h1{font-size:clamp(26px,9.25vw,46px);letter-spacing:.035em;margin:9px 0 8px}
- .campus p{font-size:clamp(12px,3.7vw,16px);line-height:1.7;letter-spacing:0}
- 
- .hsearch{margin-top:20px;width:100%;padding:5px;border-radius:11px}
- .hsearch input{min-height:42px;font-size:16px}.hsearch input::placeholder{font-size:14px}.hsearch label{gap:6px}.hsearch button{font-size:14px;padding:0 12px}
- .shortcuts{grid-template-columns:repeat(3,1fr);row-gap:16px;padding:18px 0;margin-top:-24px;border-radius:14px}
- .shortcuts a:nth-child(4)::before{display:none}.shortcuts a{min-height:76px;gap:5px}
- .shortcuts svg{width:45px;height:45px}
- .section-head{padding-bottom:12px}.section-head h2{font-size:22px;gap:8px}.section-head h2 svg{width:23px}
- .section-head a{font-size:14px;gap:5px}
- .updates,.portal-news,.nextmt:not([hidden]){margin-top:32px}
- #recentBills .record{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;padding:16px 0}
- #recentBills .record .summary{grid-row:2;grid-column:1/4}
- #recentBills .record .summary>span{white-space:normal}
- .record .status{font-size:13px;grid-row:1;padding:2px 7px}
- .record time{grid-row:1;grid-column:2}
- .portal-foot{margin-top:40px}
- .portal-foot .portal-in>div{gap:8px 16px}
-}
-@media(max-width:490px){.ab-sec{display:none}.ab-links.open a{font-size:15px}}
-@media(max-width:370px){.hsearch label svg{display:none}.hsearch input::placeholder{font-size:12px}.hsearch label{padding:0 4px}.campus p{font-size:12px}}
-@media(prefers-reduced-motion:reduce){.shortcuts svg{transition:none}}
-
-/* 議會服務共用內頁 */
-:root{--edge:#D7DDE7;--soft:#F5F7FB;--inner-shadow:0 4px 18px #1D223009;--ui:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}
-html[data-theme=dark]{--edge:#394252;--soft:#1C222F;--inner-shadow:none}
-body>.wrap,#viewBill>.wrap,#viewBill .bp-in,#app>.wrap{width:var(--portal);max-width:none;padding-inline:0;margin-inline:auto}
-body>.wrap>header{padding:32px 0 26px;gap:12px;border-bottom:1px solid var(--edge);text-align:left}
-.wrap>header h1,.clband h1{font:700 clamp(36px,3.55vw,50px)/1.32 var(--serif);letter-spacing:.045em;color:var(--ink);margin:0}
-.wrap header .intro,.clband .clb-l>p{max-width:49em;line-height:1.85;font-size:17px;color:var(--text2);opacity:1}
-.appbar~.wrap .topbar,.appbar~.wrap .topbar:has(.trail){display:flex;justify-content:space-between;gap:10px;margin-bottom:5px}
-.trail,.bp-crumb{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.5;color:var(--muted);min-height:32px}
-.trail a,.bp-crumb a{color:var(--accent);text-decoration:none}
-.trail a:hover,.bp-crumb a:hover{text-decoration:underline}
-.trail span{color:var(--mk1);font:20px Arial}
-.wrap .secbtn,#viewBill .bp-back{border:1px solid var(--edge);border-radius:8px;color:var(--text2);min-height:40px;padding-inline:15px;font-size:15px;background:var(--bg);text-decoration:none;cursor:pointer}
-.wrap .secbtn:hover,#viewBill .bp-back:hover,.wrap .chip:hover:not([aria-pressed=true]){background:var(--soft);color:var(--accent);border-color:var(--mk1)}
-.wrap .secbtn.del{color:var(--orange)}
-.wrap .topbtns:empty{display:none}
-.wrap .primary,.wrap button.primary{border-radius:9px;border:1px solid var(--ink);color:var(--bg);background:var(--ink);cursor:pointer}
-.wrap .primary:hover:not(:disabled){background:var(--accent);border-color:var(--accent)}
-.wrap :is(input.in,select.in,textarea.in,.form input,.agenda input,.agenda textarea,.tools input[type=search]){background:var(--bg);border:1px solid var(--mk1);border-radius:9px;min-width:0;font-size:16px;color:var(--ink);box-shadow:0 2px 4px #1d223006}
-.wrap :is(input,select,textarea):focus-visible,#viewBill button:focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-color:var(--accent)}
-.wrap .tools{padding:0;margin:26px 0 0;gap:16px}
-.wrap .tools>div:first-child{max-width:680px;position:relative}
-.tools>div:first-child .q{font-size:16px;display:flex;align-items:center;gap:8px}
-.tools .q svg{color:var(--accent);width:20px}
-.wrap .tools input[type=search]{min-height:52px;padding-inline:16px;width:100%;border-color:var(--edge);box-shadow:var(--inner-shadow)}
-.tools .row,.tools .row .row{gap:8px}
-.wrap .tools .row>.tag{flex-basis:48px;line-height:36px;color:var(--text2);font-size:15px}
-.wrap .tools .chip,.wrap .row .chip{font-size:14px;min-height:36px;border:1px solid var(--edge);border-radius:8px;padding:0 14px;line-height:1.4}
-.wrap .chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
-.wrap .tools .count{padding:10px 0 7px;font-weight:500}
-.wrap .brow{padding:23px 4px;border-color:var(--edge);gap:14px 26px}
-.wrap .brow:hover,.wrap .clcard:hover,.wrap .cmrow:hover{background:var(--soft)}
-.wrap .brow .bt{font-size:21px;line-height:1.55}
-.wrap .brow .head{gap:8px 14px}
-.wrap .brow .id,.wrap .brow .meta,.wrap .brow .cat{font-size:14px;color:var(--muted)}
-.wrap .badge{font-size:14px;border-radius:6px;padding:4px 10px;font-weight:500;white-space:nowrap}
-.wrap .brow .cur{font-size:14px}
-.wrap .brow .br{min-width:0}
-.wrap .empty,#newsMsg:not(:empty){text-align:left;padding:24px;color:var(--muted);border:1px solid var(--edge);border-radius:12px;background:var(--soft);font-size:16px}
-#newsMsg:empty,#newsAll:empty{display:none}
-#newsAll li{padding:19px 0;border-color:var(--edge)}
-#newsAll .tg,#homeNewsList .tg{border-radius:6px;padding:3px 9px}
-#viewBill{--bpbg:var(--bg);--bpfg:var(--ink);--bpsub:var(--text2);--bpcrumb:var(--muted)}
-#viewBill .bp-head{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--edge)}
-#viewBill .bp-in{padding-top:28px}
-#viewBill .bp-head h1{font-size:clamp(27px,3.1vw,42px);margin:19px 0 12px;line-height:1.5;letter-spacing:.025em}
-#viewBill .bp-bar{border-color:var(--edge)}
-#viewBill .bp-sec h2,#viewBill .ppl .pt{font-size:23px}
-#viewBill .bp-side .bp-card,.wrap .pp,.wrap .bp-pn{border:1px solid var(--edge);border-radius:13px;background:var(--bg);box-shadow:var(--inner-shadow)}
-#viewBill .bp-side .bp-card{padding:22px}
-#viewBill .bp-tabs button{border-radius:0;border-bottom:3px solid transparent;color:var(--muted)}
-#viewBill .bp-tabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent)}
-#viewBill .bp-tabs button:hover{background:var(--soft)}
-#viewBill .bp-main,#viewBill .bp-side{min-width:0;overflow-wrap:anywhere}
-#viewBill .bp-crumb a:focus-visible{outline-color:var(--accent)}
-.wrap .form{max-width:440px;padding-top:24px}
-.wrap .form .err:empty{display:none}
-.wrap .form label{margin-top:10px}
-.wrap .form .primary{margin-top:20px}
-.wrap .fgrid{gap:36px 52px}
-.wrap .fgrid>*{min-width:0}
-.wrap .notice,.wrap .side,.wrap .note{background:var(--soft);color:var(--text2);border-radius:10px;line-height:1.85}
-.wrap .notice{padding:18px 22px}
-.wrap .rad button{border-radius:8px;border-width:1px}
-.wrap .card,.wrap .clsecard,.wrap .secopt{border:1px solid var(--edge);border-radius:14px;box-shadow:var(--inner-shadow)}
-.wrap .card{min-height:230px;padding:25px}
-.wrap .card h2{font-size:24px}
-.wrap .card .ic{width:46px;height:46px;background:var(--soft);color:var(--mk3);border-radius:10px}
-.wrap .card:hover{border-color:var(--mk1);background:var(--soft)}
-#viewPetition .mqbar{position:static;padding:0;margin:24px 0 0}
-#viewPetition .marquee{background:var(--soft);color:var(--text2);border-radius:8px;font-weight:500;font-size:15px;white-space:normal}
-#viewPetition .marquee span{animation:none;display:block;padding:14px 18px;line-height:1.75;white-space:normal}
-#viewPetition .side{position:static;align-self:start}
-.wrap .clband{margin:0;padding:42px 0 32px;border-radius:0;background:var(--bg);color:var(--ink);border-bottom:1px solid var(--edge);align-items:center}
-.wrap .clband .clb-k,.wrap .clband .en,.wrap .clband .crumb,.wrap .clband .crumb a{color:var(--accent);opacity:1}
-.wrap .clband .clb-l>p{max-width:38em}
-.wrap .clband .clfind{border-radius:13px;background:var(--bg);border:1px solid var(--edge);max-width:460px;box-shadow:var(--inner-shadow);min-width:0}
-.wrap .clfind .r select{width:0}
-.wrap .clfind .res:empty{display:none}
-.wrap .clhead,.wrap .cmgrp>h2{border-bottom:1px solid var(--edge)}
-.wrap .clhead h2,.wrap .cmgrp>h2{font-size:24px}
-.wrap .clside{max-width:260px}
-.wrap .clph{border-radius:9px}
-.wrap .clcard,.wrap .cmrow{border-color:var(--edge)}
-.wrap .clband .tags>*{color:var(--text2);background:var(--soft);border-color:var(--edge)}
-.wrap .clband .clb-l a{color:var(--accent)}
-.wrap .clband .clb-l .tags a{color:var(--accent)}
-.wrap .clband .clb-l *{text-shadow:none}
-@media(min-width:900px){
- .wrap .fgrid:has(>.side){grid-template-columns:minmax(0,1.85fr) minmax(270px,1fr)}
- .wrap .tools{gap:12px}
- .wrap .tools>div:first-child{margin-bottom:7px}
-}
-@media(max-width:880px){
- .wrap .clside{max-width:100%}
- .wrap .clband .clfind{max-width:none}
- .wrap .brow .bt{font-size:19px}
- #viewBill .bp-grid{display:flex;flex-direction:column;gap:0}
- #viewBill .bp-main,#viewBill .bp-side{flex:auto;width:100%}
- #viewBill .bp-side{order:1}
- .wrap .fgrid{grid-template-columns:minmax(0,1fr)}
-}
-@media(max-width:720px){
- body>.wrap>header,.wrap .clband{padding:23px 0 22px;gap:12px}
- .wrap>header h1,.clband h1{font-size:32px}
- .wrap header .intro,.clband .clb-l>p{font-size:15px;line-height:1.75}
- .wrap .clband .clfind{padding:16px;margin-top:5px}
- .wrap .clfind label{font-size:19px}
- .wrap .clband .clfind .hint{font-size:14px}
- .wrap .tools{margin-top:20px}
- .wrap .tools .row>.tag{flex-basis:34px;font-size:14px}
- .wrap .tools .row .chip{padding:0 10px;min-height:36px;font-size:14px}
- .wrap .brow{grid-template-columns:minmax(0,1fr);gap:12px;padding:20px 0}
- .wrap .brow .chev{display:none}
- .wrap .brow .br{width:100%;max-width:none}
- .wrap .brow .meta{gap:3px 12px}
- .wrap .brow .id{font-size:13px}
- .wrap .brow .bt{font-size:18px}
- .wrap .notice{padding:16px}
- .wrap .secbtn,#viewBill .bp-back{font-size:14px;padding-inline:11px;min-height:38px}
- .wrap .fgrid{padding-top:22px}
- #viewBill .bp-in{padding-top:20px}
- #viewBill .bp-head h1{font-size:25px}
- #viewBill .bp-bar .sbtns{flex-wrap:wrap}
- .wrap .form{padding-top:15px}
- .wrap .topbtns{gap:8px}
- .wrap .clband .r{min-width:0}
-}
-
-html{zoom:1}
-.appbar~.wrap>header>.topbar:has(.trail){display:flex!important}
-.wrap #q,.wrap #hq{min-height:52px;font-size:16px;padding-inline:16px;border:1px solid var(--mk1);border-radius:10px;box-shadow:var(--inner-shadow)}
-.wrap #q:focus,.wrap #hq:focus{outline:3px solid var(--ring);border-color:var(--accent)}
-.wrap #q::placeholder,.wrap #hq::placeholder{font-size:16px}
-.clband :is(.clb-k,.tags,.en,.crumb) a{color:var(--accent)}
-@media(max-width:720px){.wrap #q::placeholder,.wrap #hq::placeholder{font-size:14px}.wrap .clside{width:100%;min-width:0}.wrap .topbar .trail{font-size:13px;gap:5px}}
-
-#viewList .clside{max-width:100%;border-bottom:1px solid var(--edge)}
-#viewList .cmcard{border-width:1px;border-color:var(--edge);border-radius:12px;box-shadow:var(--inner-shadow)}
-#viewList .cmcard:hover{background:var(--soft);border-color:var(--mk1)}
-#viewList .cmcard .nm{font-size:23px}
-#viewCouncillors .clph,.clband .av.person{display:flex}
-#viewCouncillors .clph{width:78px;height:98px;flex-shrink:0;border:1px solid var(--edge);box-shadow:none;border-radius:8px}
-.clph img,.av.person img{object-position:center 20%}
-#viewCouncillors .cllead a .tx{min-width:0}
-#viewCouncillors .cllead a{gap:14px}
-#viewCouncillors .cllead .sp .clph{box-shadow:none}
-@media(max-width:1100px){#viewCouncillors .cllead{grid-template-columns:1fr}}
-@media(max-width:720px){#viewCouncillors .clph{width:68px;height:85px}.wrap .cvband .av.person{--s:116px!important}}
-@media(max-width:420px){#viewCouncillors .cllead a{padding:12px;gap:10px}#viewCouncillors .cllead .k em{display:none}#viewCouncillors .cllead .go{font-size:13px;padding:0 8px}}
-#viewCouncillors .cllead a{background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:12px}
-#viewCouncillors .cllead a :is(.nm,.go,.ps,.seat,.st,.kd,.en,.tx,.name,span){color:var(--ink)}
-#viewCouncillors .cllead a .go{color:var(--accent);background:var(--soft)}
-#viewCouncillors .clcard{padding:20px 0}
-#viewCouncillors .cllead a:hover{background:var(--soft)}
-#viewCouncillors .cllead .sp:after{display:none}
-
-#viewCouncillors .cllead .k em{color:var(--text2)}
-.wrap .fgrid>.f{grid-column:auto}
-.wrap .fgrid:not(:has(>.side))>.f{grid-column:1/-1}
-.wrap .fgrid>.side{background:var(--soft);border:1px solid var(--edge);border-radius:12px}
-.wrap .fgrid>.side>ol{padding-left:1.6em}
-
-.spband,.mhead{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--edge)}
-.spband .bin{width:var(--portal);padding:30px 0;max-width:none}
-.spband .crumb,.spband .lead,.mhead .tx,.mhead .tx p{color:var(--text2)}
-.spband .crumb a,.mhead .eyebrow,.mhead .eyebrow .en{color:var(--accent)}
-.spband h1,.mhead h1{color:var(--ink)}
-.mhead::after{display:none}
-.spwrap{max-width:none;width:var(--portal);padding-inline:0}
-.sphero{min-height:0;background:var(--bg);border-radius:12px;border:1px solid var(--edge)}
-.sphero .pn,.sphero .pt{background:var(--bg);color:var(--ink)}
-.sphero .pn .q,.sphero .pn .q .mp,.sphero .pn p,.sphero .eyebrow .en,.mhead .tx .nm{color:var(--ink)}
-.sphero .eyebrow,.mhead .tx .eyebrow{color:var(--accent)}
-.sphero .pt{background:var(--soft)}
-.sphero .portrait{width:200px}
-.sphero .pn a{color:var(--ink);background:var(--soft)}
-
-.sphero{display:grid;max-width:100%;grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr)}
-.sphero .pt{display:flex;padding:28px}
-.sphero .portrait .ph{border-radius:8px;box-shadow:var(--inner-shadow)}
-.sphero .portrait::before{border-color:var(--mk1);border-width:1px;border-radius:8px}
-.mhead .portrait{flex-shrink:0}
-@media(max-width:620px){.sphero{grid-template-columns:1fr}.mhead .portrait{width:88px}}
-.sphero .pn{padding:28px}
-.sphero .pn .q{font-size:36px}
-.sphero .pn p{max-width:46em}
-.sphero .pn a{align-self:flex-start}
-.mhead h1.serif,.mhead .tx p{color:var(--ink)}
-
 </style>
 </head>
 <body class="tabbed">
@@ -609,14 +123,15 @@ html{zoom:1}
     <div class="utilities">
       <button type="button" class="themebtn" id="themeBtn" aria-label="切換夜間模式" aria-pressed="false"></button>
       <a class="ab-sec" href="index.html#member" data-ab="member" aria-label="會內系統"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.2" r="3.7"/><path d="M4.7 20c0-3.8 2.9-6 7.3-6s7.3 2.2 7.3 6z"/></svg><span>會內系統</span></a>
-      <button type="button" id="menuToggle" aria-expanded="false" aria-controls="menuLinks" aria-label="開啟選單"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <button type="button" id="menuToggle" aria-expanded="false" aria-controls="menuLinks" aria-label="開啟選單"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>選單</button>
     </div>
   </div>
 </nav>
-<nav class="tabbar" id="tabbar" aria-label="分頁"><a href="index.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>首頁</a><a href="index.html#bills"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>議案</a><a href="mp.html" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg>議員</a><a href="index.html#calendar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>會議期程</a><a href="index.html#member"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>會內系統</a></nav>
+<nav class="tabbar" id="tabbar" aria-label="分頁"><a href="index.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>首頁</a><a href="index.html#bills"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>議案</a><a href="mp.html" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg>議員</a><a href="index.html#calendar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>會議期程</a><a href="index.html#member"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>會內系統</a></nav>
 
 
-<div id="app"></div>
+<div class="wrap" id="app"></div>
+<footer class="foot"><span>國立臺北大學三峽校區學生議會</span><span class="r"><a href="mailto:ntpuscs@gmail.com">秘書處 ntpuscs@gmail.com</a></span></footer>
 <script>
 /* ====== 議長頁（speaker.html）
    資料：Apps Script ?type=speaker（議員名單＋議長行程＋議會傳統＋議長簡介）、?type=meetings（議長主持的會議＝常會、臨時會） ====== */
@@ -641,10 +156,8 @@ const ICON_PATHS = {
   '建築': '<path d="M2 10 12 4l10 6z"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21h18"/>',
   '星星': '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'
 };
-const LOGO_MARK = '<svg width="28" height="36" viewBox="170 45 760 995" aria-hidden="true"><polygon points="182,295 494,313 494,918 182,1010" fill="var(--gold)"/><polygon points="437,104 808,56 808,800 437,786" fill="var(--gold2)"/><polygon points="615,414 907,395 907,1020 615,921" fill="none" stroke="var(--gold2)" stroke-width="14"/></svg>';
-const icon = (name, size) => ICON_PATHS[name] ? '<svg width="' + (size || 28) + '" height="' + (size || 28) + '" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON_PATHS[name] + '</svg>' : LOGO_MARK;
-const short = (s, n) => { const a = [...String(s || '').replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n).join('') + '…' : a.join(''); };
-const ARROW = '<span aria-hidden="true">›</span>';
+const icon = (name) => '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON_PATHS[name] || ICON_PATHS['星星']) + '</svg>';
+const ibox = (name, photo) => '<span class="ibox" aria-hidden="true">' + (photo ? imgTag(photo) : icon(name)) + '</span>';
 const WD = ['日', '一', '二', '三', '四', '五', '六'];
 const pad2 = (n) => String(n).padStart(2, '0');
 const now = new Date(), TODAY = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
@@ -653,7 +166,7 @@ const slash = (s) => { const p = dParts(s); return p.y + '/' + p.m + '/' + p.d; 
 
 /* ---------- 資料 ---------- */
 const D = { sp: null, err: '', meets: null };
-const SP = { mtab: 'overview', allNews: false };
+const SP = { allNews: false };
 async function getJSON(q) { const r = await fetch(SHEET_API_URL + q); return r.json(); }
 function loadAll() {
   getJSON('?type=speaker').then((o) => { if (o && o.ok) D.sp = o; else D.err = (o && o.error) || '讀取失敗'; })
@@ -676,181 +189,109 @@ function newsData() {
   return { next: next, items: items };
 }
 
-/* ---------- 共用片段 ---------- */
-const portrait = (sp, src) => '<div class="portrait"><div class="ph" role="img" aria-label="' + esc(sp ? sp.name + '議員肖像' : '議長肖像') + '">' + PERSON_SVG + imgTag(src != null ? src : sp && sp.photo) + '</div></div>';
+/* ---------- 標題區與分頁 ---------- */
 /** 議長頁最上面的議長照片：會內系統上傳的優先，沒有就用議員名單照片 */
 const heroSrc = () => (D.sp && D.sp.hero) || (speaker() && speaker().photo) || '';
-const mini = (photo, cur) => '<span class="mini' + (cur ? '' : ' pl') + '" aria-hidden="true">' + PERSON_SVG + imgTag(photo) + '</span>';
-const eyebrow = () => '<div class="eyebrow">' + (term() ? '第 ' + esc(term()) + ' 屆議長' : '議長') + '<span class="en">The Speaker</span></div>';
-function band(title, lead, crumbs) {
-  return '<header class="spband"><div class="bin"><nav class="crumb" aria-label="導覽路徑"><a href="mp.html">學生議員</a>' +
-    (crumbs ? ' › <a href="speaker.html">議長</a> › ' + esc(title) : ' › 議長') + '</nav><h1 class="serif">' + esc(crumbs ? title : '學生議會議長') + '</h1>' +
-    (lead ? '<p class="lead">' + esc(lead) + '</p>' : '') + '</div><div class="goldline"></div></header>';
+const avTag = (src, label) => '<span class="av"' + (label ? ' role="img" aria-label="' + esc(label) + '"' : ' aria-hidden="true"') + '>' + PERSON_SVG + imgTag(src) + '</span>';
+/* 分頁：網址 # 後面的字、名稱、手機上的短名稱 */
+const TABS = [['', '概覽'], ['duties', '議長的職權', '職權'], ['tradition', '制度與傳統', '傳統'], ['history', '歷任議長', '歷任']];
+function head(key) {
+  const sp = speaker(), seat = sp && sp.seat ? sp.seat + (/學院$|學生$/.test(sp.seat) ? '議員' : '') : '';
+  const meta = [term() ? '第 ' + term() + ' 屆議長' : '', seat, sp && since() ? since().replace(/ 起$/, '') + (/起$/.test(since()) ? ' 起擔任' : '') : ''].filter(Boolean);
+  return '<section class="band pband">' + avTag(heroSrc(), sp ? sp.name + '議員肖像' : '議長肖像') + '<div class="txt"><nav aria-label="導覽路徑"><ol class="crumb"><li><a href="mp.html">學生議員</a></li><li aria-hidden="true">›</li><li>議長</li></ol></nav>' +
+    '<h1>' + esc(sp ? sp.name : '學生議會議長') + '</h1><div class="meta">' + (sp ? meta.map((x) => '<span>' + esc(x) + '</span>').join('') : '<span>' + (D.err ? '暫時讀不到議長資料。' : '載入中…') + '</span>') + '</div></div>' +
+    '<a class="wbtn" href="index.html#petition">向議長陳情</a></section>' +
+    '<nav class="cvtabs ptabs" aria-label="議長">' + TABS.map((t) => '<a href="#' + t[0] + '"' + (t[0] === key ? ' aria-current="page"' : '') + (t[2] ? ' aria-label="' + t[1] + '"' : '') + '>' + (t[2] ? '<span class="l">' + t[1] + '</span><span class="s">' + t[2] + '</span>' : t[1]) + '</a>').join('') + '</nav>';
 }
-const dbox = (date) => { const p = dParts(date); return '<span class="dbox"><small>' + p.m + ' 月・' + p.wd + '</small><b class="serif">' + p.d + '</b></span>'; };
+const sec = (id, title, body, cls) => '<section class="sec2' + (cls || '') + '" aria-labelledby="' + id + '"><div class="l"><h2 id="' + id + '">' + title + '</h2></div><div class="r">' + body + '</div></section>';
+
+/* ---------- 概覽 ---------- */
 function newsLi(x) {
-  const meta = x.k === 'mt' ? [x.time, x.place].filter(Boolean).join('・') || x.type : [x.time, x.place].filter(Boolean).join('・');
-  return '<li>' + dbox(x.date) + '<span class="tx"><span class="tag ' + x.k + '">' + (x.k === 'mt' ? '主持會議' : '公開行程') + '</span>' +
-    '<span class="t serif">' + esc(x.title) + '</span>' + (meta ? '<span class="m">' + esc(meta) + '</span>' : '') + '</span></li>';
+  const meta = [x.time, x.place].filter(Boolean).join('・');
+  return '<li><span class="dt">' + slash(x.date) + '</span><div><div class="t">' + esc(x.title) + '</div><div class="m"><span class="badge' + (x.k === 'mt' ? '' : ' pub') + '">' + (x.k === 'mt' ? '主持會議' : '公開行程') + '</span>' +
+    (meta ? '<span>' + esc(meta) + '</span>' : '') + '</div></div></li>';
 }
-function featCard(m) {
+function nextBox(m) {
   if (!m) return '';
   const p = dParts(m.date);
-  return '<article class="feat"><div class="d"><small>下一場・議長主持</small><b class="serif">' + p.d + '</b><span>' + p.y + ' 年 ' + p.m + ' 月・星期' + p.wd + '</span>' +
-    (m.start ? '<i>' + esc(m.start) + '</i>' : '') + '</div><div class="b"><span class="tag mt">主持會議・即將召開</span><h3 class="serif">' + esc(m.name) + '</h3>' +
-    '<p>' + esc([m.place, '開放同學旁聽'].filter(Boolean).join('・')) + '</p><a class="btn-ink" href="index.html#calendar">看會議期程 ›</a></div></article>';
+  return '<article class="next"><div><div class="k">下一場・議長主持</div><h3>' + esc(m.name) + '</h3><div class="m">' + p.y + ' 年 ' + p.m + ' 月 ' + p.d + ' 日（' + p.wd + '）' + esc([(m.start || '') + (m.start && m.end ? '–' + m.end : ''), m.place, '開放同學旁聽'].filter(Boolean).join('・')) + '</div></div>' +
+    '<a class="lk1" href="index.html#calendar">看會議期程</a></article>';
 }
-function tradCards(list, mobile) {
-  if (!list.length) return '<p class="p">議會的傳統陸續整理中。</p>';
-  return '<div class="trads">' + list.map((t, i) => {
-    const ic = t.photo ? '<span class="ic photo" aria-hidden="true">' + imgTag(t.photo) + '</span>' : '<span class="ic" aria-hidden="true">' + icon(t.icon, mobile ? 24 : 30) + '</span>';
-    const link = t.link ? ' <a href="' + esc(t.link) + '" target="_blank" rel="noopener">' + (/forms|docs\.google/.test(t.link) ? '前往申請' : '相關連結') + ' ↗</a>' : '';
-    return '<article class="trad' + (i === 0 ? ' dark' : '') + '">' + ic + '<div><h3 class="serif">' + esc(t.title) + '</h3><p>' + esc(t.desc) + link + '</p></div></article>';
-  }).join('') + '</div>';
-}
-const CAKE = '<svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="bg">' + ICON_PATHS['蛋糕'] + '</svg>';
-
-/* ---------- 議長首頁（電腦） ---------- */
-function homeDesk() {
-  const sp = speaker(), nd = newsData();
-  const list = SP.allNews ? nd.items : nd.items.slice(0, 5);
-  return band('學生議會議長') + '<div class="spwrap">' +
-    '<section class="sphero" aria-label="議長介紹"><div class="pn">' + eyebrow() +
-    '<p class="q serif">' + (sp ? esc(sp.name) + '<span class="mp">議員</span>' : '議長') + '</p><p>議長由議員互選產生，主持學生議會的會議，維持議場秩序並點名議員發言；對外代表學生議會，並責成議會秘書處處理行政庶務。</p>' +
-    '<a class="btn-cream" href="#duties">認識議長的角色 ›</a></div><div class="pt">' + portrait(sp, heroSrc()) + '</div></section>' +
-    '<div class="splay"><main>' +
-    '<section aria-labelledby="news"><h2 id="news" class="h2 serif">議長最新消息</h2>' + featCard(nd.next) +
-    (nd.items.length ? '<ul class="news">' + list.map(newsLi).join('') + '</ul>' : (nd.next ? '' : '<p class="none">' + (D.meets === null ? '載入中…' : '目前沒有消息。') + '</p>')) +
-    (nd.items.length > 5 ? '<button type="button" class="more" id="moreNews">' + (SP.allNews ? '收合' : '全部消息（' + nd.items.length + '）') + ' ›</button>' : '') + '</section>' +
-    '<section aria-labelledby="role"><h2 id="role" class="h2 serif">議長的角色與歷史</h2><div class="promos">' +
-    '<a class="promo" href="#duties"><span class="top" style="background:var(--navy)"><b class="serif" style="font-weight:900;font-size:40px;letter-spacing:.2em;color:var(--gold)">壹貳參</b></span><span class="bd"><b class="serif">議長的職權</b><span>主持會議、對外代表、責成秘書處，以及議場上的六項權力。</span></span></a>' +
-    '<a class="promo" href="#tradition"><span class="top" style="background:var(--goldbg)">' + icon('建築', 64) + '</span><span class="bd"><b class="serif">議長制度與傳統</b><span>議長制度的由來、在臺北大學的角色與議會的傳統。</span></span></a>' +
-    '<a class="promo" href="#history"><span class="top" style="background:var(--paper)">' + pastHist().slice(0, 3).map((h) => mini(h.photo, !!h.photo)).join('') + (!pastHist().length ? icon('獎盃', 64) : '') + '</span><span class="bd"><b class="serif">歷任議長</b><span>各屆議長的照片、任期與簡介。</span></span></a>' +
-    '</div></section></main>' +
-    '<aside class="side">' +
-    (sp ? '<section aria-labelledby="cur"><h2 id="cur" class="serif">現任議長</h2><div class="curbox">' + mini(sp.photo, true) +
-      '<span style="display:flex;flex-direction:column;gap:2px"><b class="serif" style="font-size:22px;letter-spacing:.06em">' + esc(sp.name) + '</b><span style="font-size:14px;color:var(--text2)">' + esc(sp.seat) + '</span><span style="font-size:13px;color:var(--muted)">' + esc(since()) + '擔任議長</span></span></div>' +
-      '<a class="more" href="mp.html#' + encodeURIComponent(sp.name) + '">議員個人頁（提案、表決、出席） ›</a></section>' : '') +
-    contactBox() +
-    '<a class="bday" href="' + BDAY_FORM + '" target="_blank" rel="noopener">' + CAKE + '<b class="serif">生日賀電</b><span style="font-size:14px;color:var(--text2);max-width:12em">申請議長的生日賀電。</span><span class="go">前往申請 ↗</span></a>' +
-    '<section aria-labelledby="rel"><h2 id="rel" class="serif">相關資訊</h2><div class="links"><a href="index.html#calendar">會議期程' + ARROW + '</a><a href="Law/index.html">法規資料庫' + ARROW + '</a><a href="committees.html">委員會' + ARROW + '</a><a href="mp.html">全部學生議員' + ARROW + '</a></div></section>' +
-    '</aside></div></div>';
-}
-function contactBox() {
-  return '<section class="softbox" aria-labelledby="ct"><h2 id="ct" class="serif">聯絡議長</h2><dl>' +
-    '<div><dt>議長官方信箱</dt><dd><a href="mailto:' + SPEAKER_MAIL + '" style="font-size:16px;font-weight:700">' + SPEAKER_MAIL + '</a></dd></div>' +
-    '<div><dt class="g">正式行文（議會秘書處）</dt><dd><a href="mailto:' + SEC_MAIL + '" style="font-size:15px">' + SEC_MAIL + '</a></dd></div></dl>' +
-    '<p style="margin:0 0 12px;font-size:14px;line-height:1.7;color:var(--text2)">要反映學生會或學校的問題，可以向議長陳情。</p>' +
-    '<a class="btn-ink" href="index.html#petition">向議長陳情</a></section>';
+function pageHome() {
+  const sp = speaker(), nd = newsData(), list = SP.allNews ? nd.items : nd.items.slice(0, 5);
+  const entry = (go, ic, t, d) => '<a class="entry" href="#' + go + '">' + ibox(ic) + '<span class="tx"><b>' + t + '</b><span>' + d + '</span></span></a>';
+  return head('') + '<div class="over"><main><p class="lead">議長由議員互選產生，主持學生議會的會議，維持議場秩序並點名議員發言；對外代表學生議會，並責成議會秘書處處理行政庶務。</p>' +
+    '<section aria-labelledby="news"><h2 id="news">議長最新消息</h2>' + nextBox(nd.next) +
+    (nd.items.length ? '<ul class="news">' + list.map(newsLi).join('') + '</ul>' : (nd.next ? '' : '<p class="empty">' + (D.meets === null ? '載入中…' : '目前沒有消息。') + '</p>')) +
+    (nd.items.length > 5 ? '<button type="button" class="more" id="moreNews" aria-expanded="' + SP.allNews + '" style="margin-top:12px">' + (SP.allNews ? '收合' : '全部消息（' + nd.items.length + '）') + '</button>' : '') + '</section>' +
+    '<section aria-labelledby="role"><h2 id="role">議長的角色與歷史</h2><div class="entries">' +
+    entry('duties', '議事槌', '議長的職權', '主持會議、對外代表、責成秘書處，以及議場上的六項權力。') +
+    entry('tradition', '建築', '制度與傳統', '議長制度的由來、在臺北大學的角色與議會的傳統。') +
+    entry('history', '獎盃', '歷任議長', '各屆議長的照片、任期與簡介。') + '</div></section></main>' +
+    '<aside class="side" aria-label="聯絡與相關資訊">' +
+    '<section aria-labelledby="ct"><h2 id="ct">聯絡議長</h2><dl><dt>議長官方信箱</dt><dd><a href="mailto:' + SPEAKER_MAIL + '">' + SPEAKER_MAIL + '</a></dd>' +
+    '<dt>正式行文（議會秘書處）</dt><dd><a href="mailto:' + SEC_MAIL + '">' + SEC_MAIL + '</a></dd></dl></section>' +
+    '<section class="bd" aria-labelledby="bday"><div><h2 id="bday">生日賀電</h2><p>申請議長的生日賀電。</p><a class="lk1" href="' + BDAY_FORM + '" target="_blank" rel="noopener">前往申請 ↗</a></div>' + ibox('蛋糕') + '</section>' +
+    (sp ? '<section aria-labelledby="cur"><h2 id="cur">議員個人頁</h2><p>議長同時是議員，提案、表決與出席紀錄都在個人頁。</p><a class="lk1" href="mp.html#' + encodeURIComponent(sp.name) + '">看' + esc(sp.name) + '的個人頁</a></section>' : '') +
+    '<section aria-labelledby="rel"><h2 id="rel">相關資訊</h2><div class="lk"><a href="index.html#calendar">會議期程</a><a href="Law/index.html">法規資料庫</a><a href="committees.html">委員會</a><a href="mp.html">全部學生議員</a></div></section>' +
+    '</aside></div>';
 }
 
-/* ---------- 議長首頁（手機：分頁） ---------- */
-const MTABS = [['overview', '概覽'], ['news', '最新消息'], ['history', '歷任議長'], ['contact', '聯絡與申請']];
-function homeMobile() {
-  const sp = speaker();
-  const head = '<div class="back"><a href="mp.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>學生議員</a></div>' +
-    '<section class="mhead"><div class="tx">' + eyebrow() + '<h1 class="serif">' + esc(sp ? sp.name : '議長') + '</h1>' +
-    (sp ? '<p>' + esc(sp.seat) + '議員，' + esc(since().replace(' 起', '')) + ' 起擔任議長。</p><a class="btn-cream" href="mp.html#' + encodeURIComponent(sp.name) + '">議員個人頁 ›</a>' : '<p>' + (D.err ? '暫時讀不到議長資料。' : '載入中…') + '</p>') +
-    '</div>' + portrait(sp, heroSrc()) + '</section>' +
-    '<div class="mtabs" role="tablist" aria-label="議長">' + MTABS.map((t) => '<button type="button" role="tab" data-mtab="' + t[0] + '" aria-selected="' + (SP.mtab === t[0]) + '">' + t[1] + '</button>').join('') + '</div>';
-  return head + '<div class="mbody" role="tabpanel">' + mPanel() + '</div>';
-}
-function mPanel() {
-  const nd = newsData(), hist = pastHist();
-  if (SP.mtab === 'news') {
-    return '<h2 class="ksec serif">最新消息</h2>' + (nd.next ? featCard(nd.next) : '') +
-      (nd.items.length ? '<ul class="news">' + nd.items.slice(0, SP.allNews ? 999 : 10).map(newsLi).join('') + '</ul>' : '<p class="none">' + (D.meets === null ? '載入中…' : '目前沒有消息。') + '</p>') +
-      (nd.items.length > 10 && !SP.allNews ? '<button type="button" class="more" id="moreNews">全部消息（' + nd.items.length + '） ›</button>' : '');
-  }
-  if (SP.mtab === 'history') {
-    return '<div style="display:flex;align-items:baseline;justify-content:space-between"><h2 class="ksec serif">歷任議長</h2><span style="font-size:13px;color:var(--muted)">由新到舊</span></div>' +
-      (hist.length ? '<div style="border-top:1px solid var(--line)">' + hist.slice(0, 8).map((h) => '<div class="mrow">' + mini(h.photo, !!h.photo) +
-        '<span class="tx"><span class="pd">第 ' + esc(h.term) + ' 屆' + (h.period ? '・' + esc(h.period) : '') + '</span><span class="nm serif">' + esc(h.name) + '</span>' +
-        (h.seat ? '<span style="font-size:13px;color:var(--muted)">' + esc(h.seat) + '</span>' : '') + (h.bio ? '<span style="font-size:14px;line-height:1.6;color:var(--text2)">' + esc(short(h.bio, 48)) + '</span>' : '') + '</span></div>').join('') + '</div>'
-        : '<p class="none">' + (D.sp ? '歷任議長資料整理中。' : '載入中…') + '</p>') +
-      '<a class="more" href="#history">看歷任議長的完整介紹 ›</a>';
-  }
-  if (SP.mtab === 'contact') {
-    return '<h2 class="ksec serif">聯絡議長</h2><div class="softbox" style="padding:12px 14px;margin-bottom:12px"><dl style="margin:0"><div><dt>議長官方信箱</dt><dd><a href="mailto:' + SPEAKER_MAIL + '" style="font-weight:700">' + SPEAKER_MAIL + '</a></dd></div>' +
-      '<div><dt class="g">正式行文（議會秘書處）</dt><dd><a href="mailto:' + SEC_MAIL + '">' + SEC_MAIL + '</a></dd></div></dl></div>' +
-      '<p style="margin:0 0 10px;font-size:14px;line-height:1.7;color:var(--text2)">要反映學生會或學校的問題，可以向議長陳情。</p>' +
-      '<div class="mbtns"><a class="solid" href="index.html#petition">向議長陳情</a><a href="mailto:' + SPEAKER_MAIL + '">寫信給議長</a></div>' +
-      '<h2 class="ksec serif" style="margin-top:6px">更多</h2><div style="display:flex;flex-direction:column;gap:10px">' +
-      '<a class="mcard dark" href="#tradition"><span class="ci">' + icon('建築', 24) + '</span><span class="tx"><b class="serif">議長制度與傳統</b><span>議長制度的由來與議會的傳統</span></span><span class="ar">›</span></a>' +
-      '<a class="mcard" href="' + BDAY_FORM + '" target="_blank" rel="noopener"><span class="ci">' + icon('蛋糕', 24) + '</span><span class="tx"><b class="serif">生日賀電</b><span>申請議長的生日賀電</span></span><span class="ar">↗</span></a></div>';
-  }
-  return (nd.next ? featCard(nd.next) : '') +
-    '<h2 class="ksec serif"' + (nd.next ? ' style="margin-top:6px"' : '') + '>議長的職權</h2><ol class="mduty">' +
-    DUTIES.map((x) => '<li><b class="serif">' + x[0] + '</b><span><b>' + x[1] + '</b>　' + x[2] + '</span></li>').join('') + '</ol>' +
-    '<a class="more" href="#duties">議長的職權與議場上的權力 ›</a>';
-}
-
-/* ---------- 子頁 ---------- */
-const DUTIES = [['壹', '主持會議', '主持學生議會的會議，維持議場秩序，並點名議員發言。'], ['貳', '對外代表', '代表學生議會出席校內外場合、對外發言。'], ['參', '督導秘書處', '責成學生議會秘書處處理行政庶務。']];
+/* ---------- 職權、制度與傳統、歷任議長 ---------- */
+const DUTIES = [['主持會議', '主持學生議會的會議，維持議場秩序，並點名議員發言。'], ['對外代表', '代表學生議會出席校內外場合、對外發言。'], ['督導秘書處', '責成學生議會秘書處處理行政庶務。']];
 const POWERS = [['發言許可', '議員發言須經議長許可，發言順序由議長決定。'], ['制止違規發言', '違反議事規則或妨礙秩序者，議長可禁止其發言；情節重大者交紀律委員會懲戒。'],
   ['審理中案件', '發言涉及學生法院審理中的案件，議長可命其停止。'], ['不當言論', '遇人身攻擊或侮辱性言論，議長可要求撤回；不撤回者可請其離開議場。'],
   ['暫停會議', '議場發生嚴重騷亂時，議長可宣布暫停會議。'], ['維持安靜', '議長可要求與會者保持安靜，讓發言者被聽見。']];
-const SUBPAGES = [['', '議長首頁'], ['duties', '議長的職權'], ['tradition', '議長制度與傳統'], ['history', '歷任議長']];
-function subpage(key, title, lead, body) {
-  const nav = '<nav class="subnav" aria-label="議長"><span class="k">議長 The Speaker</span>' +
-    SUBPAGES.map((p) => '<a href="' + (p[0] ? '#' + p[0] : 'speaker.html') + '"' + (p[0] === key ? ' aria-current="page"' : '') + '>' + p[1] + '</a>').join('') +
-    '<a href="' + BDAY_FORM + '" target="_blank" rel="noopener">生日賀電 ↗</a></nav>';
-  return '<div class="back"><a href="speaker.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>議長</a></div>' +
-    band(title, lead, true) + '<div class="spwrap"><div class="sublay">' + nav + '<main class="subm">' + body + '</main></div></div>';
-}
 function pageDuties() {
-  return subpage('duties', '議長的職權', '議長主持會議、維持秩序並點名議員發言；對外代表學生議會，並責成秘書處處理行政庶務。',
-    '<section aria-labelledby="d1"><h2 id="d1" class="h2 serif">議長做什麼</h2>' + DUTIES.map((x) => '<article class="duty"><span class="n serif" aria-hidden="true">' + x[0] + '</span><div><h3 class="serif">' + x[1] + '</h3><p class="p">' + x[2] + '</p></div></article>').join('') + '</section>' +
-    '<section aria-labelledby="d2"><h2 id="d2" class="h2 serif">議長在議場上的權力</h2><p style="margin:6px 0 8px;font-size:15px;color:var(--muted)">開會時，議長為了維持議事順利，可以行使以下權力。</p><ol class="powers">' +
-    POWERS.map((x, i) => '<li><span class="c" aria-hidden="true">' + (i + 1) + '</span><span><b>' + x[0] + '</b><span>' + x[1] + '</span></span></li>').join('') + '</ol></section>' +
-    '<section aria-labelledby="d3"><h2 id="d3" class="h2 serif" style="margin-bottom:14px">議長怎麼產生</h2><div class="callout"><b class="serif">互選</b><p class="p" style="margin:0">議長由學生議員互相選舉產生。</p></div></section>' +
-    '<section class="boxlink" aria-labelledby="d4"><div><h2 id="d4" class="serif">完整條文</h2><p>議長的職權以法規原文為準。</p></div><a class="btn-ink" style="align-self:center" href="Law/index.html">到法規資料庫查詢 ›</a></section>');
+  return head('duties') + '<main>' +
+    sec('d1', '議長做什麼', '<dl class="dut">' + DUTIES.map((x) => '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>').join('') + '</dl>', ' nb') +
+    sec('d2', '議場上的權力', '<p class="mu">開會時，議長為了維持議事順利，可以行使以下權力。</p><ol class="pow">' + POWERS.map((x, i) => '<li><b><i aria-hidden="true">' + (i + 1) + '</i>' + x[0] + '</b><span>' + x[1] + '</span></li>').join('') + '</ol>') +
+    sec('d3', '議長怎麼產生', '<p>議長由學生議員互相選舉產生。</p>') +
+    sec('d4', '完整條文', '<p>議長的職權以法規原文為準。</p><a class="lk1" href="Law/index.html">到法規資料庫查詢</a>') + '</main>';
+}
+/** 議會的傳統：有上傳照片就放照片，沒有就放秘書處選的圖示 */
+function tradCards(list) {
+  if (!list.length) return '<p class="mu">議會的傳統陸續整理中。</p>';
+  return '<div class="trads">' + list.map((t) => '<article>' + ibox(t.icon, t.photo) + '<div><h3>' + esc(t.title) + '</h3><p>' + esc(t.desc) + '</p>' +
+    (t.link ? '<a class="lk1" href="' + esc(t.link) + '" target="_blank" rel="noopener">' + (/forms|docs\.google/.test(t.link) ? '前往申請' : '相關連結') + ' ↗</a>' : '') + '</div></article>').join('') + '</div>';
 }
 function pageTradition() {
   const trads = (D.sp && D.sp.traditions) || [];
-  return subpage('tradition', '議長制度與傳統', '議長制度的由來、議長在臺北大學學生自治裡的角色，以及議會的傳統。',
-    '<section aria-labelledby="t1"><h2 id="t1" class="h2 serif" style="margin-bottom:14px">議長的歷史</h2><div class="facts">' +
-    '<div><b class="serif">1258</b><span>英國已出現類似議長的角色</span></div><div><b class="serif">1377</b><span>已知最早的議長：托馬斯・亨格福德</span></div><div><b class="serif">中立</b><span>除非平票，議長一般不投票</span></div></div>' +
-    '<p class="p">議長制度跟議會制度一樣源自英國。在西敏制、內閣制國家，議長通常保持政治中立、脫離黨派；在總統制國家，議長的權力較大，可以制衡總統。我國的立法院長也被視為國會議長。</p>' +
-    '<p class="p" style="margin-top:12px">議長的主要工作是主持會議、調解議員之間的糾紛、對外代表議會。</p></section>' +
-    '<section aria-labelledby="t2"><h2 id="t2" class="h2 serif" style="margin-bottom:14px">議長在臺北大學</h2><div class="ntu"><div>' +
-    '<p class="p">臺北大學學生自治會成立時就設有議長，作為學生議會的首長。</p><p class="p" style="margin-top:12px">議長也關心學生權益，歷任議長多半是學生權益的推動者。議長雖然要保持中立，仍然跟其他議員一樣，代表自己的選區處理問題。</p></div>' +
-    '<aside><div>2022 年組織章程</div><p>通過後，三峽、臺北兩個校區各有學生議會與議長，地位對等。</p></aside></div></section>' +
-    '<section aria-labelledby="t5"><h2 id="t5" class="h2 serif" style="margin-bottom:14px">議會的傳統</h2>' + (D.sp ? tradCards(trads) : '<p class="p">載入中…</p>') + '</section>' +
-    '<section class="boxlink" aria-labelledby="t3"><div><h2 id="t3" class="serif">議長在議場上的權力</h2><p>發言許可、維持秩序、暫停會議等六項權力，整理在「議長的職權」。</p></div><a class="btn-ink" style="align-self:center" href="#duties">議長的職權 ›</a></section>' +
-    '<section class="softbox" aria-labelledby="t4"><h2 id="t4" class="serif" style="margin-bottom:6px">會史徵集中</h2><p class="p" style="font-size:15px">學生議會的會史還在整理。如果你有早期議會的資料、照片或歷任議長的資訊，歡迎寄到議會秘書處 <a href="mailto:' + SEC_MAIL + '" style="color:var(--accent);font-weight:700">' + SEC_MAIL + '</a>。</p></section>' +
-    '<a class="more" href="#history">看歷任議長 ›</a>');
+  return head('tradition') + '<main>' +
+    sec('t1', '議長的歷史', '<div class="yrs"><div><b>1258 年</b><span>英國已出現類似議長的角色</span></div><div><b>1377 年</b><span>已知最早的議長：托馬斯・亨格福德</span></div><div><b>中立</b><span>除非平票，議長一般不投票</span></div></div>' +
+      '<p>議長制度跟議會制度一樣源自英國。在西敏制、內閣制國家，議長通常保持政治中立、脫離黨派；在總統制國家，議長的權力較大，可以制衡總統。我國的立法院長也被視為國會議長。</p>' +
+      '<p>議長的主要工作是主持會議、調解議員之間的糾紛、對外代表議會。</p>', ' nb') +
+    sec('t2', '議長在臺北大學', '<p>臺北大學學生自治會成立時就設有議長，作為學生議會的首長。</p><p>議長也關心學生權益，歷任議長多半是學生權益的推動者。議長雖然要保持中立，仍然跟其他議員一樣，代表自己的選區處理問題。</p>' +
+      '<div class="notice" style="margin-top:20px"><b>2022 年組織章程</b>　通過後，三峽、臺北兩個校區各有學生議會與議長，地位對等。</div>') +
+    sec('t5', '議會的傳統', D.sp ? tradCards(trads) : '<p class="mu">' + (D.err ? '暫時讀不到議會傳統，請稍後再試。' : '載入中…') + '</p>') +
+    sec('t4', '會史徵集中', '<p>學生議會的會史還在整理。如果你有早期議會的資料、照片或歷任議長的資訊，歡迎寄到議會秘書處。</p><a class="lk1" href="mailto:' + SEC_MAIL + '">' + SEC_MAIL + '</a>') + '</main>';
 }
 function pageHistory() {
   const hist = pastHist();
   const cards = hist.filter((h) => h.photo || h.bio), table = hist.filter((h) => !(h.photo || h.bio));
-  const body = !D.sp ? '<p class="p">' + (D.err ? '暫時讀不到議長資料，請稍後再試。' : '載入中…') + '</p>' :
-    (cards.length ? '<section aria-labelledby="h1x"><h2 id="h1x" class="h2 serif" style="margin-bottom:6px">歷任議長</h2>' + cards.map((h) => '<article class="hrow">' +
-      '<div class="pp">' + PERSON_SVG + imgTag(h.photo) + '</div><div class="bd"><span class="pd">第 ' + esc(h.term) + ' 屆' + (h.period ? '・' + esc(h.period) : '') + '</span>' +
-      '<h3 class="serif">' + esc(h.name) + '</h3>' + (h.seat ? '<span class="st">' + esc(h.seat) + '</span>' : '') +
-      (h.bio ? '<div class="bio">' + esc(h.bio) + '</div>' : '') +
-      (h.inRoster ? '<a class="more" style="font-size:14px;min-height:36px" href="mp.html#' + encodeURIComponent(h.name) + '">議員個人頁 ›</a>' : '') + '</div></article>').join('') + '</section>' : '') +
-    (table.length ? '<section aria-labelledby="h2x"><h2 id="h2x" class="h2 serif">' + (cards.length ? '更早的議長' : '歷任議長') + '</h2><div style="overflow-x:auto"><table class="htbl"><thead><tr><th scope="col">屆次</th><th scope="col">議長</th><th scope="col">選區</th><th scope="col">任期</th></tr></thead><tbody>' +
-      table.map((h) => '<tr><td style="font-weight:700">第 ' + esc(h.term) + ' 屆</td><td class="serif" style="font-size:17px;font-weight:700">' + (h.inRoster ? '<a href="mp.html#' + encodeURIComponent(h.name) + '" style="color:var(--ink)">' + esc(h.name) + '</a>' : esc(h.name)) + '</td><td style="color:var(--text2)">' + esc(h.seat) + '</td><td style="color:var(--text2)">' + esc(h.period) + '</td></tr>').join('') +
-      '</tbody></table></div></section>' : '') +
-    (!hist.length ? '<p class="p">歷任議長資料整理中。</p>' : '') +
-    '<p style="margin:0;font-size:15px;color:var(--muted)">資料有缺漏或錯誤，請寄信到議會秘書處 <a href="mailto:' + SEC_MAIL + '" style="color:var(--accent)">' + SEC_MAIL + '</a>。</p>';
-  return subpage('history', '歷任議長', '學生議會歷任議長，依屆次由新到舊；現任議長請見議長首頁。照片、任期與簡介由議會秘書處維護。', body);
+  const mp = (h) => 'mp.html#' + encodeURIComponent(h.name);
+  return head('history') + '<main><div class="vhead"><div class="t"><h2>歷任議長</h2><p>依屆次由新到舊；現任議長請見概覽。</p></div></div>' +
+    (!D.sp ? '<div class="empty">' + (D.err ? '暫時讀不到議長資料，請稍後再試。' : '載入中…') + '</div>' :
+    cards.map((h) => '<article class="hrow">' + avTag(h.photo) + '<div><div class="k">第 ' + esc(h.term) + ' 屆' + (h.period ? '・' + esc(h.period) : '') + '</div><h3>' + esc(h.name) + '</h3>' +
+      (h.seat ? '<div class="k">' + esc(h.seat) + '</div>' : '') + (h.bio ? '<div class="bio">' + esc(h.bio) + '</div>' : '') +
+      (h.inRoster ? '<a class="lk1" style="margin-top:8px" href="' + mp(h) + '">議員個人頁</a>' : '') + '</div></article>').join('') +
+    (table.length ? (cards.length ? '<h3 class="h2" style="margin-top:52px">更早的議長</h3>' : '') + '<table class="htbl"><thead><tr><th scope="col">議長</th><th scope="col">屆次</th><th scope="col">選區</th><th scope="col">任期</th></tr></thead><tbody>' +
+      table.map((h) => '<tr><td>' + (h.inRoster ? '<a href="' + mp(h) + '">' + esc(h.name) + '</a>' : esc(h.name)) + '</td><td>第 ' + esc(h.term) + ' 屆</td><td>' + esc(h.seat) + '</td><td>' + esc(h.period) + '</td></tr>').join('') + '</tbody></table>' : '') +
+    (!hist.length ? '<div class="empty">歷任議長資料整理中。</div>' : '')) +
+    '<p class="pnote">照片、任期與簡介由議會秘書處維護。資料有缺漏或錯誤，請寄信到 <a href="mailto:' + SEC_MAIL + '">' + SEC_MAIL + '</a>。</p></main>';
 }
 
 /* ---------- 切換頁面 ---------- */
-const TITLES = { '': '議長', duties: '議長的職權', tradition: '議長制度與傳統', history: '歷任議長' };
+const TITLES = { '': '議長', duties: '議長的職權', tradition: '制度與傳統', history: '歷任議長' };
 function page() { const h = location.hash.replace(/^#\/?/, ''); return TITLES[h] ? h : ''; }
 function render() {
   const p = page();
   document.title = TITLES[p] + '｜國立臺北大學三峽校區學生議會';
   $('app').innerHTML = p === 'duties' ? pageDuties() : p === 'tradition' ? pageTradition() : p === 'history' ? pageHistory()
-    : '<div class="dk">' + homeDesk() + '</div><div class="mb">' + homeMobile() + '</div>';
+    : pageHome();
 }
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-mtab]');
-  if (t) { SP.mtab = t.dataset.mtab; SP.allNews = false; render(); const b = document.querySelector('[data-mtab="' + SP.mtab + '"]'); if (b) b.focus(); return; }
-  if (e.target.closest('#moreNews')) { SP.allNews = !SP.allNews; render(); }
+  if (e.target.closest('#moreNews')) { SP.allNews = !SP.allNews; render(); const b = $('moreNews'); if (b) b.focus(); }
 });
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 
@@ -862,7 +303,7 @@ function applyTheme(t, save) {
   const dark = t === 'dark', b = $('themeBtn');
   b.innerHTML = dark ? SUN : MOON; b.setAttribute('aria-pressed', String(dark));
   b.setAttribute('aria-label', dark ? '切換為日間模式' : '切換為夜間模式'); b.title = dark ? '日間模式' : '夜間模式';
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? '#13161D' : '#1D2230';
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? '#1C2740' : '#2B3C5A';
   if (save) { try { localStorage.setItem('theme', t); } catch (e) {} }
 }
 applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
