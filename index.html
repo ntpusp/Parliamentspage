@@ -326,7 +326,6 @@ html[data-theme="dark"] .prof img.lg.su{filter:none}
 .nlist .off{opacity:.62}
 .nlist .t .meta{display:block;font-size:14px;font-weight:400;color:var(--muted)}
 .nlist .ad{display:flex;gap:8px}
-@media (max-width:560px){.prow{grid-template-columns:minmax(0,1fr) 44px}.prow .no{display:none}.prow .fld{grid-column:1}.prow .xbtn{grid-column:2;grid-row:1/3;align-self:center}}
 .prow .no{line-height:44px;color:var(--muted)}
 .msg.pad{padding-top:40px}.msg.pad:empty{padding:0}
 @media (max-width:700px){
@@ -393,6 +392,8 @@ input[type=file]{max-width:100%;font-size:15px;color:var(--ink)}
   .fsend .primary{width:100%}
 }
 
+@media (max-width:560px){.prow{grid-template-columns:minmax(0,1fr) 44px}.prow .no{display:none}.prow .fld{grid-column:1}.prow .xbtn{grid-column:2;grid-row:1/3;align-self:center}}
+
 /* ====== 會內系統：版面 ====== */
 .inbar,.snav{display:none}
 body.inner .appbar,body.inner .foot{display:none}
@@ -442,6 +443,256 @@ body.inhome>.wrap{grid-column:1/-1;padding-left:var(--ig)}
   .mg{display:block;padding:18px 0}.mg>h2{font-size:13px;color:var(--muted)}
   .mg>div{gap:14px;margin-top:8px}.card b{font-size:16px}.card span{margin-top:0;font-size:13px}
 }
+
+/* ====== 會內系統：共用零件 ====== */
+.opt,.req{margin-left:6px;font-size:13px;font-weight:400;color:var(--muted)}
+.ibar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 28px;padding-bottom:20px}
+.ibar>.hint{flex:1 1 420px}
+.ibar.left{justify-content:flex-start}
+.ibar.lhead{align-items:center;margin-top:44px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.ibar.tabrow{align-items:center;padding-bottom:0;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.ibar.tabrow .sptabs{border:0;margin-bottom:-1px}
+.fselx{display:inline-flex;align-items:center;gap:10px;margin-bottom:8px;font-size:15px;color:var(--muted);white-space:nowrap}
+.rstools .in{flex:0 1 320px;min-height:44px}
+.short{max-width:160px}.gw{flex:1 1 320px}
+.pane{display:flex;flex-direction:column;gap:22px;padding:28px;background:var(--pale)}
+.pane h3{font-size:16px;font-weight:700}
+.g3,.g4{display:grid;gap:22px 24px;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.stack{min-width:0}.stack.lg{gap:22px;padding-top:22px;border-top:1px solid var(--line)}
+.stack>.addbtn,.stack>.secbtn{align-self:flex-start}
+.no{list-style:none;color:var(--muted)}
+/* 儲存列：有變更才變色 */
+.cfgbar:has(.primary:not(:disabled)){position:sticky;bottom:0;z-index:5;border-top-color:var(--accent)}
+.cfgbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:20px;padding:14px 20px;background:var(--pale);border-top:1px solid var(--line)}
+.cfgbar .sp{flex:1 1 0}.cfgbar .chg{font-size:15px;font-weight:700}.cfgbar .chg:empty{display:none}
+.cfgbar .primary{min-height:44px;padding:0 22px;font-size:15px}
+/* 直接修改的表格 */
+.cfgwrap{overflow-x:auto}
+.cfgtbl{width:100%;border-collapse:collapse;font-size:15px}
+.cfgtbl th{padding:0 12px 10px 0;font-size:14px;font-weight:400;text-align:left;color:var(--muted);white-space:nowrap;border-bottom:1px solid var(--rule)}
+.cfgtbl td{padding:12px 12px 12px 0;vertical-align:middle;border-bottom:1px solid var(--line)}
+.cfgtbl td.act{padding-right:0;text-align:right;white-space:nowrap}
+.cfgtbl .in,.rtbl .in{min-height:44px;padding-left:12px;font-size:15px}
+.cfgtbl textarea.in{min-height:88px}
+.cfgtbl input[type=checkbox]{width:20px;height:20px;margin:0;vertical-align:middle}
+.cfged tr.dirty>*,.cfged tr.new>*{background:var(--pale)}
+.cfged tr.del>*{background:var(--gone)}.cfged tr.del .in{text-decoration:line-through;opacity:.6}
+.cfged tr.off .in{color:var(--muted)}
+.cfgtbl .pw{display:flex;gap:8px;align-items:center}.cfgtbl .pw .in{min-width:120px}.cfgtbl .pw .secbtn{flex:none;padding:0 14px}
+.cfgtbl small.me{display:block;font-size:13px;color:var(--muted)}
+.cfgsec{padding-top:24px}.cfgsec>.pane{margin-bottom:28px}
+.cfgsec>.hint{margin-bottom:18px;max-width:760px}
+.cfgnav{border-bottom:1px solid var(--line)}.cfgnav small{margin-left:6px;font-size:13px;font-weight:400;color:var(--muted)}
+.orgform{display:flex;flex-direction:column;gap:28px;padding-top:8px}
+.tnote{margin-top:16px}
+/* 照片按鈕 */
+.phbtn{display:flex;flex-direction:column;align-items:center;gap:2px;width:58px;padding:0;font-size:13px;line-height:1.5;text-align:center;color:var(--accent);background:none;border:0;cursor:pointer}
+.phbtn span:last-child{text-decoration:underline;text-underline-offset:3px}
+.phbtn .av{text-decoration:none}
+.phbtn.new{justify-content:center;min-height:72px;color:var(--muted);background:var(--box);cursor:default}
+/* 議員名單：每位兩行 */
+.rtbl{display:block}.rtbl thead,.rtbl tbody{display:block}
+.rtbl tr{display:grid;grid-template-columns:62px minmax(0,1.15fr) minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1.1fr);gap:0 14px}
+.rtbl thead tr{padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.rtbl th{padding:0;font-size:14px;font-weight:400;text-align:left;color:var(--muted)}
+.rtbl tbody tr{padding:16px 0;border-bottom:1px solid var(--line)}
+.rtbl td{display:flex;flex-direction:column;gap:8px;min-width:0;padding:0}
+.rtbl tr.none{display:block;color:var(--muted)}.rtbl tr.none td{display:block}
+.rtbl td.ph{gap:4px;align-items:flex-start}
+.rtbl .st:empty{display:none}.rtbl .st{font-size:13px;color:var(--infofg)}
+.rtbl tr.dirty .st::before{content:'已修改'}.rtbl tr.new .st::before{content:'新增'}.rtbl tr.del .st::before{content:'將刪除';color:var(--veto-fg)}
+.rtbl tr.dirty .st,.rtbl tr.new .st,.rtbl tr.del .st{display:block}
+.rtbl tr.dirty,.rtbl tr.new{background:var(--pale);box-shadow:-14px 0 0 var(--pale),14px 0 0 var(--pale)}
+.rtbl tr.del{background:var(--gone);box-shadow:-14px 0 0 var(--gone),14px 0 0 var(--gone)}
+.rtbl.cfged tr>*{background:none!important;box-shadow:none!important}
+.rtbl .last{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px}
+.rtbl .cfgchk{gap:8px;font-size:14px}.rtbl .cfgchk input{width:18px;height:18px}
+.linkbtn{min-height:44px;font-size:14px;cursor:pointer}
+.mvb{display:inline-flex;gap:6px}.mvb .secbtn{width:44px;padding:0;border-color:var(--ctl)}
+
+/* 出缺席 */
+.atm{flex:0 1 460px}
+.atall{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.atall span{margin-right:4px;font-size:15px;color:var(--muted)}.atall .more{margin-left:6px}
+.atinfo{justify-content:space-between;padding-bottom:6px}
+.atlist{border-top:1px solid var(--rule)}
+.atlist .no{padding:28px 0}
+.atrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:12px 0;border-bottom:1px solid var(--line)}
+.atrow .who{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;font-size:14px;color:var(--muted)}
+.atrow .who b{font-size:17px;font-weight:500;color:var(--ink)}.atrow .who em{font-style:normal;font-weight:700;color:var(--infofg)}
+.atrow.dirty{background:var(--pale);box-shadow:-14px 0 0 var(--pale),14px 0 0 var(--pale)}
+.atseg{display:grid;grid-template-columns:repeat(3,72px)}
+.atseg button{min-height:44px;margin-left:-1px;padding:0;font-size:15px;color:var(--ink);background:var(--fld);border:1px solid var(--ctl);cursor:pointer}
+.atseg button:first-child{margin-left:0}
+.atseg button:hover{background:var(--box)}
+.atseg button[aria-pressed="true"]{position:relative;font-weight:700}
+.atseg [aria-pressed="true"][data-v="出席"]{color:var(--onbtn);background:var(--btn);border-color:var(--btn)}
+.atseg [aria-pressed="true"][data-v="請假"]{color:#1A2232;background:#C6D0E2;border-color:#8792A6}
+.atseg [aria-pressed="true"][data-v="缺席"]{color:#FFFFFF;background:#99233A;border-color:#99233A}
+
+/* 議案進度 */
+.pgq{flex:0 1 420px}
+.pgr{display:grid;grid-template-columns:72px minmax(0,1fr) 104px 72px 208px;gap:4px 20px;align-items:center;padding:14px 0;font-size:15px}
+.pgh{padding:8px 0 10px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--rule)}
+.pglist{margin:0;padding:0;list-style:none}
+.pglist li{border-bottom:1px solid var(--line)}.pglist li.no{padding:28px 0}
+.pgr .id{color:var(--muted)}.pgr .t{font-size:16px;font-weight:500;line-height:1.6}.pgr .t small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.pgr .s{color:var(--muted)}.pgr .s.on{font-weight:700;color:var(--ink)}
+.pgr .acts{display:flex;align-items:center;justify-content:flex-end;gap:14px}
+.pglist .pane{margin-bottom:20px}
+
+/* 議事作業、會議期程 */
+.agw{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:32px 56px;align-items:start}
+.agl{display:flex;flex-direction:column;gap:24px}.agl .primary{align-self:flex-start}
+.secopt{display:flex;flex-direction:column;margin:0;padding:0;border:0}.secopt legend{margin-bottom:4px;padding:0;font-size:15px;font-weight:700}
+.agr{min-width:0}.agr .ibar{align-items:center;padding-bottom:0;margin-bottom:18px;border-bottom:1px solid var(--line)}.agr .ibar .btnrow{padding-bottom:8px}
+.agta{display:block;min-height:560px;font-size:15px;line-height:1.9}
+.agr .hint,.agr .msg{margin-top:12px}
+.mth{margin-top:44px}
+.mlist{margin:0;padding:0;list-style:none}
+.mlist.adm li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:18px 0;border-bottom:1px solid var(--line)}
+.mlist.adm .dt{font-size:14px;color:var(--muted)}.mlist.adm .nm{font-size:18px;font-weight:500;line-height:1.6}.mlist.adm .mt{font-size:14px;color:var(--muted)}
+.mlist.adm .ad{display:flex;align-items:center;gap:14px}
+.mlist+.secbtn{margin-top:20px}
+
+/* 索資回覆、建議報告回覆 */
+.rlist{border-top:1px solid var(--rule)}
+.tabs+.rlist,.tabs+.count+.rlist{margin-top:14px}
+.rlist article{padding:22px 0;border-bottom:1px solid var(--line)}
+.rh{display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px}
+.rh .tx{flex:1 1 420px;min-width:0}
+.rlist .head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:14px;color:var(--muted)}
+.rlist .head .od{font-weight:700;color:var(--veto-fg)}
+.rlist .rh h2{margin-top:6px;font-size:19px;line-height:1.5}
+.rlist .rh h2 button{padding:0;font:inherit;color:inherit;text-align:left;background:none;border:0;cursor:pointer}
+.rlist .rh h2 button:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.rlist .meta{margin-top:4px;font-size:14px;line-height:1.7;color:var(--muted)}.rlist .meta strong{color:var(--ink)}
+.rlist .pane{margin-top:20px}
+.rlist .pane ol{margin:8px 0 0;padding-left:22px;line-height:1.8}.rlist .pane p{line-height:1.8}
+.pre{white-space:pre-line}
+.rlist dl{display:grid;grid-template-columns:6em minmax(0,1fr);gap:6px 16px;margin:0;font-size:15px}.rlist dt{color:var(--muted)}.rlist dd{margin:0}
+.srit{display:flex;flex-direction:column;gap:12px;padding-top:20px;border-top:1px solid var(--line)}
+.srit>h3{font-size:18px;font-weight:500}
+.srans{margin-left:20px;padding-left:16px;border-left:3px solid var(--line)}.srans p{margin-top:4px}
+.sgpt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start}.sgpt b{padding-top:10px}.sgpt b:empty{display:none}
+.sgans{display:flex;flex-direction:column;gap:16px;padding:18px 0 6px 18px;border-left:3px solid var(--line)}
+.sgans-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px 24px}
+.sgadopt{display:flex;flex-wrap:wrap;gap:8px}
+.sgrec .l{font-size:14px;color:var(--muted)}.sgrec p{margin-top:2px;font-weight:500;line-height:1.8}
+.sgwhy summary{display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.sgwhy .sgdoc{padding:14px 18px;background:var(--bg);border:1px solid var(--line)}
+.sgbf-in{display:flex;flex-direction:column;gap:20px;width:100%;padding:24px;background:var(--pale)}
+
+/* 建議報告（秘書處）*/
+.sgform{display:flex;flex-direction:column;gap:24px;padding-top:28px}
+.sgpaste{min-height:110px;max-height:320px;overflow:auto;padding:12px 14px;line-height:1.8;color:var(--ink);background:var(--fld);border:1px solid var(--ctl)}
+.sgpaste:empty::before{content:attr(data-ph);color:var(--muted)}
+.sgh{margin-top:56px}
+.sgrep{padding:22px 0;border-bottom:1px solid var(--line)}
+.sgrep .h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:18px;font-weight:500}
+.sglist{margin:10px 0 0;padding:0;list-style:none}.sglist li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.sglist .t{flex:1 1 260px;font-weight:500}.sglist .sgbadge{align-self:center}.sglist .m{font-size:14px;color:var(--muted)}
+.sgrep .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sgch{border:1px solid var(--ctl)}
+.sgch-h{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px;padding:18px 20px;background:var(--pale)}.sgch-h .fld{flex:1 1 220px}.sgch-h>.no,.sgch-h>.btnrow{margin-top:32px;min-height:44px;line-height:44px}
+.sgch-h .no,.sgit-h .no{font-weight:700;color:var(--ink)}
+.sgch-b{display:flex;flex-direction:column;gap:22px;padding:20px}
+.sgit{display:flex;flex-direction:column;gap:18px;padding:18px 20px;border:1px solid var(--line)}
+.sgit-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sgit-h .in{flex:1 1 260px;width:auto}
+.sgmini{min-width:44px;padding:0 12px;border-color:var(--ctl);background:var(--fld)}
+.sgrich-w{border:1px solid var(--ctl);background:var(--fld)}
+.sgtb{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--line)}
+.sgtb button{min-height:40px;padding:0 14px;font-size:14px;color:var(--ink);background:none;border:0;border-right:1px solid var(--line);cursor:pointer}.sgtb button:hover{background:var(--box)}
+.sgtb [data-sgcmd="bold"]{font-weight:700}
+.sgrich{min-height:110px;padding:12px 14px;line-height:1.8;outline-offset:-3px}
+.sgrich:empty::before{content:attr(data-ph);color:var(--muted)}
+.sgrich img,.sgdoc img{display:block;max-width:100%;margin:12px 0}
+.sgdoc{line-height:1.8}.sgdoc p{margin:0 0 10px}
+.sgbf{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+
+/* 議長頁資料 */
+#spBody{padding-top:28px}.viewless{display:none}
+.sptabs{border-bottom:1px solid var(--line)}
+.sphero{display:flex;flex-wrap:wrap;align-items:flex-start;gap:28px 40px}.sphero .stack{flex:1 1 320px}
+.spheroimg{flex:none;width:220px}.spheroimg img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 0;background:var(--box)}.spheroimg span{display:block;margin-top:8px;font-size:14px;color:var(--muted)}
+.sphead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:12px}
+.spnote{margin-bottom:24px}
+.spauh{margin:28px 0 0;font-size:16px;font-weight:700}
+.spauto,.sptl{margin:0;padding:0;list-style:none}
+.spauto li{display:flex;flex-wrap:wrap;gap:4px 20px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.spauto li span:first-child{min-width:100px;color:var(--muted)}.spauto li span:last-child{margin-left:auto;font-size:14px;color:var(--muted)}
+.sptr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:28px 40px;align-items:start}
+.sptl{margin-top:12px;border-top:1px solid var(--rule)}
+.sptl li{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:16px 0;border-bottom:1px solid var(--line)}.sptl li.no{padding:24px 0}
+.sptl li.on{background:var(--pale);box-shadow:-14px 0 0 var(--pale),14px 0 0 var(--pale)}
+.sptl .mv{display:flex;flex-direction:column}
+.sptl .mv button{width:32px;min-height:28px;padding:0;font-size:11px;color:var(--accent);background:none;border:0;cursor:pointer}.sptl .mv button:disabled{opacity:.35}
+.sptl .tx{flex:1 1 200px;min-width:0}.sptl b{font-size:17px;font-weight:500}.sptl .d{display:block;font-size:14px;line-height:1.7;color:var(--muted)}
+.sptl .acts{display:flex;gap:8px;align-items:center}
+.spic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;color:var(--accent);background:var(--box)}
+.spic img{width:100%;height:100%;object-fit:cover}
+.spform{display:flex;flex-direction:column;gap:22px;padding:28px;background:var(--pale)}.spform .cnt{display:flex;justify-content:space-between;gap:12px;font-size:13px;font-weight:400;color:var(--muted)}
+.spicons{display:flex;flex-wrap:wrap;gap:8px}
+.spicons button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:76px;min-height:72px;padding:8px 0;font-size:13px;color:var(--ink);background:var(--fld);border:1px solid var(--ctl);cursor:pointer}
+.spicons button[aria-pressed="true"],.spicons button[aria-checked="true"]{border-color:var(--btn);box-shadow:inset 0 0 0 1px var(--btn);font-weight:700}
+.spphoto{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.spprev{display:flex;align-items:center;gap:18px;margin-top:8px;padding:18px;background:var(--bg);border:1px solid var(--line)}
+.spbio td{vertical-align:top}.spbph{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.spbio .av,.spbph img{width:64px}
+
+/* 照片裁切視窗、議員照片裁切 */
+.rsph{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px 24px;align-items:center}.rsph canvas{width:240px;height:auto;touch-action:none;cursor:grab;background:var(--box)}
+.rszoom{display:flex;align-items:center;gap:12px}.rszoom input{flex:1 1 auto}
+.phdrop{display:flex;align-items:center;justify-content:center;min-height:140px;margin:20px 0;padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--ctl);cursor:pointer}.phdrop input{position:absolute;opacity:0;width:1px;height:1px}.phdrop strong{color:var(--accent)}
+.phset{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;font-size:15px}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px;margin-top:24px}
+.phc{display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid var(--line)}.phc canvas{width:100%;height:auto;touch-action:none;cursor:grab}.phc .btns{display:flex;flex-wrap:wrap;gap:6px}.phc .btns .secbtn{padding:0 10px;font-size:14px}
+
+@media (max-width:1180px){
+  .rtbl tr{grid-template-columns:62px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 14px}
+  .rtbl td:nth-child(5){grid-column:2/4}.rtbl td:nth-child(6){grid-column:4}
+  .rtbl thead{display:none}.rtbl{border-top:1px solid var(--rule)}
+  .agw{grid-template-columns:minmax(0,1fr)}.agta{min-height:420px}
+}
+@media (max-width:860px){
+  .pane,.spform{gap:16px;padding:18px var(--gut);margin-left:calc(-1*var(--gut));margin-right:calc(-1*var(--gut))}
+  .rlist .pane .pane,.sgch .pane{margin:0}
+  .g3,.g4,.two{gap:16px}
+  .ibar{gap:10px 16px;padding-bottom:14px}.ibar>.hint{flex-basis:100%}
+  .cfgbar{margin:16px calc(-1*var(--gut)) 0;padding:10px var(--gut) calc(10px + env(safe-area-inset-bottom,0px));gap:8px 10px}
+  .cfgbar .chg,.cfgbar .msg{flex:1 0 100%;font-size:14px}.cfgbar .sp{display:none}.cfgbar .primary,.cfgbar .secbtn{flex:1 1 0;padding:0 10px}
+  .atrow{padding:10px 0;flex-wrap:nowrap}.atrow .who{flex-direction:column;gap:0;font-size:13px}.atrow .who b{font-size:16px}
+  .atseg{grid-template-columns:repeat(3,54px)}.atseg button{font-size:14px}
+  .atall span{flex:0 0 auto}.atall .secbtn{padding:0 14px}
+  .pgh{display:none}.pglist{border-top:1px solid var(--rule)}
+  .pgr{grid-template-columns:auto auto 1fr;gap:4px 12px;font-size:13px}
+  .pgr .t{grid-column:1/-1;grid-row:2;font-size:15px}.pgr .g::before{content:'目前關卡：'}.pgr .acts{grid-column:1/-1;justify-content:flex-start}
+  .mlist.adm li{padding:12px 0}.mlist.adm .nm{font-size:16px}.mlist.adm .dt,.mlist.adm .mt{font-size:13px}
+  .rlist article{padding:16px 0}.rlist .rh h2{font-size:16px}.rlist .head,.rlist .meta{font-size:13px}.rh .tx{flex-basis:100%}
+  .rstools .in{flex:1 1 100%}.fselx{width:100%;justify-content:space-between;font-size:14px}.ibar.tabrow{gap:0;border:0;margin-bottom:12px}.ibar.tabrow .sptabs{border-bottom:1px solid var(--line);flex:1 0 calc(100% + 2*var(--gut));margin-bottom:12px}
+  .srans{margin-left:0;padding-left:12px}
+  .agta{min-height:320px;font-size:14px}
+  .sgch-h{gap:12px;padding:14px}.sgch-h .fld{flex:1 0 100%}.sgch-h>.no,.sgch-h>.btnrow{margin-top:0}.sgch-h>.btnrow{order:-1;margin-left:auto}.sgch-h>.no{order:-2}.sgch-b,.sgit{padding:14px}.sgbf-in{padding:16px}
+  .sphead{margin-bottom:8px}.sptl li{gap:8px 12px;padding:14px 0}.sptl .tx{flex-basis:180px}.sptl .acts{flex:1 0 100%}.sptl b{font-size:16px}
+}
+@media (max-width:700px){
+  /* 手機：每位、每筆一張卡 */
+  .rtbl tr{grid-template-columns:62px minmax(0,1fr) minmax(0,1fr);gap:8px 12px}
+  .rtbl td:nth-child(2){grid-column:2/4;grid-row:1}.rtbl td.ph{grid-row:1}
+  .rtbl td:nth-child(3){grid-column:1/3}.rtbl td:nth-child(4){grid-column:3}
+  .rtbl td:nth-child(3),.rtbl td:nth-child(4){grid-row:2}
+  .rtbl td:nth-child(5),.rtbl td:nth-child(6){grid-column:1/-1}
+  .rtbl tbody tr{padding:14px 0}
+  .cards,.cards tbody{display:block}.cards thead{display:none}.cards tbody{border-top:1px solid var(--rule)}
+  .cards tr{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .cfgtbl.cards td{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:10px;padding:0;border:0}
+  .cfgtbl.cards td[data-l]::before{content:attr(data-l);font-size:13px;color:var(--muted)}
+  .cfgtbl.cards td:not([data-l]){display:block}.cfgtbl.cards td.act{text-align:left}
+  .cfged.cards tr.dirty,.cfged.cards tr.new{background:var(--pale);box-shadow:-20px 0 0 var(--pale),20px 0 0 var(--pale)}.cfged.cards tr.dirty>*,.cfged.cards tr.new>*{background:none;box-shadow:none!important}
+  .cfgtbl .in,.rtbl .in{font-size:16px}
+  .rsph{grid-template-columns:minmax(0,1fr);justify-items:center}
+}
+#rsPhDel{margin-right:auto}
+@media (max-width:700px){.cfgbar:has(.primary:not(:disabled)){bottom:calc(57px + env(safe-area-inset-bottom,0px))}.cfgtbl.cards td small.me{grid-column:2}.cfgtbl.cards td.ph,.cfgtbl.cards td:not([data-l]) small.me{grid-column:auto}}
+html[data-theme="dark"] .atseg [aria-pressed="true"][data-v="請假"]{color:#FFFFFF;background:#3A4A6B;border-color:#707C92}
 </style>
 </head>
 <body>
@@ -1200,7 +1451,7 @@ body.inhome>.wrap{grid-column:1/-1;padding-left:var(--ig)}
     <p class="hint">拖曳照片調整位置，臉放在圓圈中間。照片會存成 512×512 的 JPG；上傳後約 1 分鐘網站就會顯示新照片。</p>
     <p class="err" id="rsPhErr" role="alert"></p>
   </div>
-  <div class="ft"><button type="button" class="secbtn" id="rsPhDel" style="margin-right:auto">刪除照片</button><button type="button" class="secbtn" id="rsPhNo">取消</button><button type="button" class="primary" id="rsPhOk" disabled>儲存照片</button></div>
+  <div class="ft"><button type="button" class="secbtn" id="rsPhDel">刪除照片</button><button type="button" class="secbtn" id="rsPhNo">取消</button><button type="button" class="primary" id="rsPhOk" disabled>儲存照片</button></div>
 </dialog>
 
 <!-- 送出前確認視窗 -->
@@ -1874,7 +2125,7 @@ async function load() {
   } catch (err) {
     const why = err && err.headers ? err.message : '無法連到試算表（' + (err && err.message ? err.message : '未知原因') + '）。請稍後再試，或聯絡議會秘書處。';
     S.err = why; portalRecent(previewBills,true); if(!views.bill.hidden)renderBill();
-    $('list').innerHTML = '<div class="empty">暫時讀不到議案資料。<br><span style="font-size:15px;color:var(--muted)">' + esc(why) + '</span></div>';
+    $('list').innerHTML = '<div class="empty">暫時讀不到議案資料。<br><span class="hint">' + esc(why) + '</span></div>';
     console.error(err);
   }
 }
@@ -3022,19 +3273,19 @@ function sgBfForm(r, dept) {
   const ch = r.content.chapters.find((c) => c.dept === dept); if (!ch) return '';
   let n = 0;
   return '<div class="sgbf-in"><div class="hint">替' + esc(dept) + '補登已經回覆過的內容（書面回覆或舊系統的回覆）。沒有回覆的點留空就好；公開頁會顯示你填的回覆日期，不會寄通知信。</div>' +
-    '<div class="sgans-g"><div class="fld"><label for="sgbfD">回覆日期 <span class="req">*</span></label><input class="in" id="sgbfD" type="date" value="' + esc(SGB.date) + '"></div></div>' +
+    '<div class="sgans-g"><div class="fld"><label for="sgbfD">回覆日期 <span class="req">必填</span></label><input class="in" id="sgbfD" type="date" value="' + esc(SGB.date) + '"></div></div>' +
     '<div class="fld"><label for="sgbfO">整體回應（選填）</label><textarea class="in" id="sgbfO" rows="2" maxlength="3000">' + esc(SGB.overall) + '</textarea></div>' +
-    ch.items.map((it, j) => '<section style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px"><b style="font-size:17px">（' + SG_NUM[j] + '）' + esc(it.title) + '</b>' +
+    ch.items.map((it, j) => '<section class="srit"><h3>（' + SG_NUM[j] + '）' + esc(it.title) + '</h3>' +
       it.points.map((p, i) => {
         const f = SGB.form[p.k] || {}, keep = f.adopt === '採納' || f.adopt === '部分採納'; n++;
-        return '<div class="sgans" data-bk="' + esc(p.k) + '" style="padding-bottom:12px">' + srRec(it, p, i) +
-          '<div class="row" role="group" aria-label="第 ' + n + ' 點採納情形">' + SG_ADOPTS.map((a) => '<button type="button" class="chip pill" data-bfa="' + a + '" aria-pressed="' + (f.adopt === a) + '">' + a + '</button>').join('') +
-            (f.adopt ? '<button type="button" class="more" data-bfa="" style="min-height:44px">清除</button>' : '') + '</div>' +
+        return '<div class="sgans" data-bk="' + esc(p.k) + '">' + srRec(it, p, i) +
+          '<div class="row" role="group" aria-label="第 ' + n + ' 點採納情形">' + SG_ADOPTS.map((a) => '<button type="button" class="chip" data-bfa="' + a + '" aria-pressed="' + (f.adopt === a) + '">' + a + '</button>').join('') +
+            (f.adopt ? '<button type="button" class="more" data-bfa="">清除</button>' : '') + '</div>' +
           '<textarea class="in" rows="2" maxlength="3000" data-bff="text" aria-label="第 ' + n + ' 點回覆說明" placeholder="回覆說明（沒有回覆就留空）">' + esc(f.text || '') + '</textarea>' +
           (keep ? '<div class="sgans-g"><div class="fld"><label>預計完成（選填）</label><input class="in" type="month" data-bff="when" value="' + esc(f.when || '') + '"></div>' +
             '<div class="fld"><label>辦理情形</label><select class="in" data-bff="progress">' + ['', '尚未開始', '執行中', '已完成'].map((o) => '<option value="' + o + '"' + ((f.progress || '') === o ? ' selected' : '') + '>' + (o || '（不填）') + '</option>').join('') + '</select></div></div>' : '') + '</div>';
       }).join('') + '</section>').join('') +
-    '<p class="err" id="sgbfErr" role="alert"></p><div class="btnrow"><button type="button" class="secbtn" data-sgbf="' + esc(r.id + '|' + dept) + '">取消</button><button type="button" class="primary" style="margin-top:0" data-bfsave="' + esc(r.id + '|' + dept) + '">儲存補登</button></div></div>';
+    '<p class="err" id="sgbfErr" role="alert"></p><div class="btnrow"><button type="button" class="secbtn" data-sgbf="' + esc(r.id + '|' + dept) + '">取消</button><button type="button" class="primary" data-bfsave="' + esc(r.id + '|' + dept) + '">儲存補登</button></div></div>';
 }
 function sgFail(er) { $('sgMsg').textContent = er.message; }
 function sgMeetFill() {   // 表決通過的會議：會議期程裡名稱有這個委員會的會議（新的在前）
@@ -3087,8 +3338,8 @@ function sgDraw() {
   $('sgChs').innerHTML = SGA.chs.length ? SGA.chs.map((ch, ci) => {
     const chLock = ch.items.some((it) => lockedIn(it.points));
     return '<div class="sgch" data-ci="' + ci + '"><div class="sgch-h"><span class="no">' + SG_NUM[ci] + '、</span>' +
-      '<div class="fld" style="flex:1 1 180px"><label for="sgChN' + ci + '">報告上的名稱</label><input class="in" id="sgChN' + ci + '" data-f="chName" value="' + esc(ch.name) + '" maxlength="60" placeholder="例如：學生權益部"></div>' +
-      '<div class="fld" style="flex:1 1 220px"><label for="sgChD' + ci + '">由誰回覆 <span class="req">必填</span></label><select class="in" id="sgChD' + ci + '" data-f="chDept"' + (chLock ? ' disabled' : '') + '><option value="">請選擇</option>' +
+      '<div class="fld"><label for="sgChN' + ci + '">報告上的名稱</label><input class="in" id="sgChN' + ci + '" data-f="chName" value="' + esc(ch.name) + '" maxlength="60" placeholder="例如：學生權益部"></div>' +
+      '<div class="fld"><label for="sgChD' + ci + '">由誰回覆 <span class="req">必填</span></label><select class="in" id="sgChD' + ci + '" data-f="chDept"' + (chLock ? ' disabled' : '') + '><option value="">請選擇</option>' +
         depts.map((x) => '<option value="' + esc(x) + '"' + (x === ch.dept ? ' selected' : '') + '>' + esc(sgDeptName(x)) + (x === '學生法院' ? '（無回覆義務）' : '') + '</option>').join('') +
       '</select><div class="sub">只列' + esc(SGA.com) + '負責的部門' + (chLock ? '；已經回覆，不能更換' : '') + '</div></div>' +
       '<div class="btnrow">' + btn('data-sgmv="ch:' + ci + ':-1"', '↑', '上移這一章', ci === 0) + btn('data-sgmv="ch:' + ci + ':1"', '↓', '下移這一章', ci === SGA.chs.length - 1) + btn('data-sgrm="ch:' + ci + '"', '刪除', '刪除這一章', chLock) + '</div></div>' +
@@ -4491,7 +4742,7 @@ function spTradHtml() {
   return '<div class="sptr"><div><div class="sphead"><h2 class="h2">議會傳統（' + list.length + '）</h2><button type="button" class="secbtn" id="spAddTrad">新增傳統</button></div>' +
     '<p class="hint">用 ▲▼ 調整在議長頁上的順序。</p>' +
     '<ol class="sptl">' + (list.length ? list.map((x, i) => '<li' + (f && f.i === i ? ' class="on"' : '') + '><span class="mv"><button type="button" data-trmv="' + i + ',-1" aria-label="往上"' + (i === 0 ? ' disabled' : '') + '>▲</button><button type="button" data-trmv="' + i + ',1" aria-label="往下"' + (i === list.length - 1 ? ' disabled' : '') + '>▼</button></span>' +
-      pic(x, 28) + '<span style="min-width:0"><b>' + esc(x.title) + '</b><span class="d">' + esc(x.desc) + '</span>' + (x.link ? '<span class="d">連結：' + esc(x.link) + '</span>' : '') + '</span>' +
+      pic(x, 28) + '<span class="tx"><b>' + esc(x.title) + '</b><span class="d">' + esc(x.desc) + '</span>' + (x.link ? '<span class="d">連結：' + esc(x.link) + '</span>' : '') + '</span>' +
       '<span class="acts"><button type="button" class="secbtn" data-tred="' + i + '">編輯</button><button type="button" class="secbtn" data-trdel="' + i + '">刪除</button></span></li>').join('')
       : '<li class="no">還沒有傳統。按「新增傳統」加一個。</li>') + '</ol></div>' +
     (f ? spFormHtml(f) : '<div class="spform"><h3>新增或編輯</h3><p class="hint">按「新增傳統」或某個傳統的「編輯」。</p></div>') + '</div>';
