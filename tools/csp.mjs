@@ -3,6 +3,8 @@
 // - GitHub Pages 不能設定 HTTP 標頭，所以用 <meta>（frame-ancestors、report-uri 在 <meta> 裡無效，不寫）。
 // - 頁內 <script> 不用 'unsafe-inline'：部署時逐段算 SHA-256 指紋，只放行這些程式。
 //   以後改了網頁，下次部署會自動重算，不用手動維護。
+// - 指紋只從「可信的原始碼」算：repo 裡有同名原始檔的頁面用原始檔，自動產生的頁面用空白樣板。
+//   絕不從塞好資料的成品算，不然資料裡混進的程式也會被一起放行。
 // - onclick="…" 這類寫在屬性裡的小程式（包括 JS 字串裡產生的）也逐一算指紋，配合 'unsafe-hashes'。
 // - 每一頁另外需要的外部服務寫在 EXTRA；沒寫到的外部網站一律被瀏覽器擋下。
 //
@@ -80,28 +82,31 @@ function handlers(html) {
   return [...out];
 }
 
-export function policyFor(rel, html) {
+/** trusted：這一頁可信的原始碼（原始檔或空白樣板），裡面的程式才會放行 */
+export function policyFor(rel, trusted) {
   const p = {};
   for (const [k, v] of Object.entries(BASE)) p[k] = v.slice();
   for (const [k, v] of Object.entries(EXTRA[rel] || {})) {
     p[k] = (p[k] || []).filter((x) => x !== "'none'").concat(v);
   }
-  const hs = inlineScripts(html).map(sha);
-  const ev = handlers(html).map(sha);
+  const hs = inlineScripts(trusted).map(sha);
+  const ev = handlers(trusted).map(sha);
   if (hs.length || ev.length) p['script-src'] = p['script-src'].concat([...new Set(hs)], ev.length ? ["'unsafe-hashes'", ...new Set(ev)] : []);
   return Object.entries(p).map(([k, v]) => k + ' ' + [...new Set(v)].join(' ')).join('; ');
 }
 
 /** 放在 <head> 最前面（<meta charset> 之後），讓後面所有資源都受管 */
-export function injectCsp(rel, html) {
-  if (/http-equiv=["']Content-Security-Policy["']/i.test(html)) return html;
+export function injectCsp(rel, html, trusted) {
+  // 只看 <head>：內文剛好寫到這串字時，不能當成已經有 CSP
+  if (/http-equiv=["']Content-Security-Policy["']/i.test(html.split(/<\/head>/i)[0])) return html;
   if (!/<head[^>]*>/i.test(html)) return html;
-  const meta = '<meta http-equiv="Content-Security-Policy" content="' + policyFor(rel, html).replace(/"/g, '&quot;') + '">';
+  const meta = '<meta http-equiv="Content-Security-Policy" content="' + policyFor(rel, trusted).replace(/"/g, '&quot;') + '">';
   if (/<meta charset[^>]*>/i.test(html)) return html.replace(/<meta charset[^>]*>/i, (x) => x + '\n' + meta);
   return html.replace(/<head[^>]*>/i, (x) => x + '\n' + meta);
 }
 
-export function applyCsp(outDir) {
+/** srcDir：repo 原始檔的資料夾；template：自動產生的頁面共用的空白樣板 */
+export function applyCsp(outDir, srcDir, template = '') {
   let n = 0;
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -111,7 +116,8 @@ export function applyCsp(outDir) {
         const rel = path.relative(outDir, f).split(path.sep).join('/');
         if (rel.startsWith('google') && rel.length < 40) continue; // Search Console 驗證檔
         const html = fs.readFileSync(f, 'utf8');
-        const out = injectCsp(rel, html);
+        const src = path.join(srcDir, rel);
+        const out = injectCsp(rel, html, fs.existsSync(src) ? fs.readFileSync(src, 'utf8') : template);
         if (out !== html) { fs.writeFileSync(f, out); n++; }
       }
     }
@@ -120,8 +126,8 @@ export function applyCsp(outDir) {
   return n;
 }
 
-// 直接執行：node tools/csp.mjs <資料夾>（測試用）
+// 直接執行：在 repo 根目錄執行 node tools/csp.mjs <資料夾>（測試用；沒有原始檔的頁面不放行任何頁內程式）
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
   const dir = process.argv[2] || '_site';
-  console.log('CSP：' + applyCsp(dir) + ' 個網頁');
+  console.log('CSP：' + applyCsp(dir, process.cwd()) + ' 個網頁');
 }
