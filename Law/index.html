@@ -31,7 +31,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..700&family=Noto+Serif+TC:wght@600..900&display=swap">
 <style>
 :root{
   /* 配色：黑白文書 */
@@ -1580,7 +1580,7 @@ function canEdit(region, agency) {
 function renderLogin(msg) {
   return `<div class="login"><form data-form="login">
     <a href="#/" style="display:flex;align-items:center;gap:12px;text-decoration:none">${LOGO('#A8322D', '#FFFFFF', '#FFFFFF', 40)}<span class="brand-text"><span class="brand-org">國立臺北大學學生自治會</span><span class="brand-name">三峽校區法規資料庫</span></span></a>
-    <h1 style="margin:0;font-family:var(--serif);font-size:28px">管理後台登入</h1>
+    <h1 style="margin:0;font-family:var(--serif);font-weight:900;font-size:28px">管理後台登入</h1>
     <div class="field"><label for="pw">密碼</label><input id="pw" name="pw" class="input" type="password" autocomplete="current-password" required></div>
     ${msg ? `<div class="err" role="alert">${esc(msg)}</div>` : ''}
     ${state.demo ? '<div class="hint">示範模式：任何密碼都能以管理員身分登入。</div>' : '<div class="hint">學生會、學生議會、管理員各有一組密碼，登入後只能管理所屬主管機關的法規。</div>'}
