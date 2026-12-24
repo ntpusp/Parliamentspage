@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>直播控制（秘書處）</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="control.css?v=2">
+<link rel="stylesheet" href="control.css?v=3">
 </head>
 <body>
 <header><span id="link" role="status"></span><button type="button" id="flip"></button></header>
@@ -23,7 +23,7 @@
       <div class="row"><label class="hp" for="moW">提案人</label><input id="moW" list="names" placeholder="提案人" maxlength="40" autocomplete="off"><datalist id="names"></datalist><button type="submit" class="pri">加入並播出</button></div></form></section>
   <section id="spkBox"><h2>發言人（再按一次收起）</h2><div id="people"></div>
     <form class="row" id="otherF"><label class="hp" for="oN">姓名</label><input id="oN" placeholder="其他人姓名" maxlength="60" autocomplete="off"><label class="hp" for="oU">單位或職稱</label><input id="oU" placeholder="單位或職稱" maxlength="40" autocomplete="off"><button type="submit">顯示</button></form></section>
-  <section><h2>表決</h2><div class="row"><button type="button" class="big pri grow" id="goVote">切到表決投影幕</button><button type="button" class="big" id="goRes">顯示結果</button></div></section>
+  <section><h2>表決</h2><div class="row"><button type="button" class="big pri grow" id="goVote">切到表決投影幕</button><button type="button" class="big" id="goRes">顯示結果</button></div><p class="hint">先在表決系統開始表決，再切到投影幕，不然會看到上一案的結果。</p></section>
 </main>
 
 <main id="vote" hidden>
@@ -66,7 +66,7 @@
     <li>左上角出現「直播畫面已連線」就完成了。控制頁一定要開在 OBS 裡，開在 Chrome 不會連上。</li>
     <li>線上會議：另開一個場景，加入「現有的」同一個瀏覽器來源，把會議視窗放在它下面、對齊左上角的空框（1520×855），再勾選上面的「線上會議用外框」。</li></ol></details>
 </main>
-<script src="stage.js?v=2"></script>
-<script src="control.js?v=2"></script>
+<script src="stage.js?v=3"></script>
+<script src="control.js?v=3"></script>
 </body>
 </html>

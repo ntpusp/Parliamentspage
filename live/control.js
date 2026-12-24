@@ -4,7 +4,7 @@ const VOTE_API = 'https://script.google.com/macros/s/AKfycbyoa_fyerMNlSjxzfpj4qs
 const $ = (id) => document.getElementById(id);
 let S = loadState();
 const U = { set: !S.agenda.length, edit: false, res: null, busy: false, arm: 0 };   // 只在控制頁用的狀態
-const D = { bills: null, people: [], meets: [] };
+const D = { bills: null, people: [], meets: null };
 
 /* ---------- 送到直播畫面 ---------- */
 const ch = 'BroadcastChannel' in window ? new BroadcastChannel(CH) : null;
@@ -38,7 +38,7 @@ async function loadMeets() {
   D.meets = ((await getJSON('?type=meetings')).items || []).filter((x) => x.date >= key).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)).slice(0, 12);
 }
 const bg = (p) => p.then(draw, draw);
-bg(loadPeople()); bg(loadMeets()); bg(loadBills());
+bg(loadPeople()); loadMeets().catch(() => { D.meets = []; }).then(draw); bg(loadBills());
 
 /* ---------- 建立議程 ---------- */
 const OPTS = [['chair', '主席致詞'], ['report', '報告事項'], ['qa', '答問時段'], ['disc', '討論事項'], ['query', '會務質詢'], ['motion', '臨時動議']];
@@ -70,6 +70,9 @@ async function getVote() {
   const r = await fetch(VOTE_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'screen' }) }), o = await r.json();
   if (!o.ok) throw new Error(o.error || '讀取失敗'); return o.vote;
 }
+const voteKey = (v) => [v.billId, v.title, v.endsAt].join('|');
+/* 走到沒有編號的案子時，先記下表決系統裡現在是哪一筆已結束的表決 */
+function noteBase() { const at = S.cur; U.base = ''; if (!cur().id) getVote().then((v) => { if (at === S.cur && v && v.status !== 'voting') U.base = voteKey(v); }).catch(() => {}); }
 const blank = () => ({ title: cur().title, kind: cur().cat === '人事案' ? '人事案' : '', rule: '', named: true, yes: '', no: '', abs: '', text: '', tone: '' });
 /* 帶入結果；資料完整而且就是這一案才直接播出，不確定的一律先讓人看過 */
 async function openRes(auto) {
@@ -79,9 +82,9 @@ async function openRes(auto) {
     if (!v) { U.msg = '表決系統目前沒有表決，請手動填。'; U.warn = true; }
     else if (v.status === 'voting' || !v.result) { U.msg = '表決還沒結束，請先在表決系統結束表決，再按「重新帶入」。'; U.warn = true; }
     else {
-      const t = v.tallies || {}, vid = normId(v.billId), key = [v.billId, v.title, v.endsAt].join('|'), used = S.votes[key],
-        // 沒有編號的（臨時動議）不比對案由；只擋「已經在別案播過」或「明明是議程上另一案」的舊結果
-        old = (used && used !== c.title) || (!c.id && vid && S.agenda.some((x) => x.id === vid)), same = c.id && vid ? vid === c.id : !old;
+      const t = v.tallies || {}, vid = normId(v.billId), key = voteKey(v), used = S.votes[key],
+        // 沒有編號的（臨時動議）不比對案由；只擋舊結果：已在別案播過、掛著別案的編號，或走到這一案時就已經在那裡的
+        old = (used && used !== c.title) || (!c.id && (!!vid || key === U.base)), same = c.id && vid ? vid === c.id : !old;
       U.res = { key: key, title: c.no && (same || !c.id) ? c.title : v.title || c.title, kind: v.kind || '', rule: v.rule || '', named: !!v.named, yes: +t.yes || 0, no: +t.no || 0, abs: +t.abs || 0, text: v.result.text || '', tone: v.result.tone || 'pass' };
       U.msg = same ? '票數已從表決系統帶入，也可以手動改。' : old ? '這是前一案的表決結果，這一案還沒有新的表決。' : '表決系統裡是 ' + vid + '，不是現在的 ' + c.id + '。確認後再播出。'; U.warn = !same;
       if (auto && same) { U.busy = false; return airRes(); }
@@ -93,7 +96,7 @@ function airRes() { const r = U.res; if (r.key) S.votes[r.key] = cur().title; pu
 const same = () => { const r = U.res, a = S.result; return r && ['yes', 'no', 'abs'].every((k) => (+r[k] || 0) === +a[k]) && r.text === a.text && r.title === a.title; };
 
 /* ---------- 換場景 ---------- */
-const go = (i) => { U.res = null; put({ scene: 'live', cur: Math.max(0, Math.min(S.agenda.length - 1, i)), speaker: null }); };
+const go = (i) => { U.res = null; put({ scene: 'live', cur: Math.max(0, Math.min(S.agenda.length - 1, i)), speaker: null }); noteBase(); };
 const rest = (m) => put({ scene: 'break', until: Math.round((Date.now() + m * 6e4) / 6e4) * 6e4, mins: m, speaker: null });
 const SC = [['waiting', '即將開始'], ['live', '會議中'], ['break', '休息中'], ['end', '會議結束']];
 
@@ -133,8 +136,8 @@ function draw() {
     $('resNext').hidden = !air; $('resNext').textContent = nx ? '下一項：' + nt : '議程結束'; $('resNext').disabled = !nx; $('resNext').classList.toggle('pri', air && same());
   }
   if (mode === 'set') {
-    const q = S.setup, sel = D.meets.findIndex((x) => x.name === S.meeting && x.date + 'T' + (x.start || '') === S.startAt);
-    html('mt', '<option value="">' + (D.meets.length ? '請選擇' : '目前讀不到會議期程，請手動填') + '</option>' + D.meets.map((x, i) => { const d = x.date.split('-').map(Number); return '<option value="' + i + '">' + d[1] + '/' + d[2] + '（' + WD[new Date(Date.UTC(d[0], d[1] - 1, d[2])).getUTCDay()] + '）' + esc(x.start || '') + '　' + esc(x.name) + '</option>'; }).join(''));
+    const q = S.setup, M = D.meets || [], sel = M.findIndex((x) => x.name === S.meeting && x.date + 'T' + (x.start || '') === S.startAt);
+    html('mt', '<option value="">' + (!D.meets ? '載入會議期程中…' : M.length ? '請選擇' : '沒有接下來的會議，或暫時讀不到，請手動填') + '</option>' + M.map((x, i) => { const d = x.date.split('-').map(Number); return '<option value="' + i + '">' + d[1] + '/' + d[2] + '（' + WD[new Date(Date.UTC(d[0], d[1] - 1, d[2])).getUTCDay()] + '）' + esc(x.start || '') + '　' + esc(x.name) + '</option>'; }).join(''));
     $('mt').value = sel < 0 ? '' : sel;
     [['mName', S.meeting], ['mAt', S.startAt], ['rp', q.rp], ['ds', q.ds]].forEach(([i, v]) => { if (document.activeElement !== $(i)) $(i).value = v; });
     html('opts', OPTS.map(([k, t]) => '<label class="ck"><input type="checkbox" data-opt="' + k + '"> ' + t + '</label>').join(''));
@@ -175,7 +178,7 @@ $('moF').addEventListener('submit', (e) => {
   e.preventDefault(); const v = $('moT').value.trim(); if (!v) { $('moT').focus(); return; }
   const id = /^[\d\s-]+$/.test(v.normalize('NFKC').replace(/^NTPUSP-/i, '')) ? normId(v) : '', b = id && (D.bills || {})[id], a = S.agenda.slice(), at = a.map((x) => x.sec).lastIndexOf(MO) + 1;
   a.splice(at, 0, { sec: MO, no: '第一案', id: b ? id : '', title: b ? b.title : v, who: $('moW').value.trim() || (b ? b.who : ''), cat: b ? b.cat : '' });
-  renum(a); U.res = null; put({ agenda: a, cur: at, scene: 'live', speaker: null }); $('moT').value = $('moW').value = '';
+  renum(a); U.res = null; put({ agenda: a, cur: at, scene: 'live', speaker: null }); noteBase(); $('moT').value = $('moW').value = '';
 });
 document.addEventListener('input', (e) => {
   const t = e.target, r = U.res;
@@ -192,4 +195,4 @@ document.addEventListener('change', (e) => {
 });
 $('u1').value = new URL('./', location.href).href.split(/[?#]/)[0]; $('u2').value = location.href.split(/[?#]/)[0];
 if (S.scene === 'result') { U.res = Object.assign({}, S.result); U.set = false; }
-draw(); send(); if (ch) ch.postMessage({ t: 'hello' });
+draw(); send(); if (ch) ch.postMessage({ t: 'hello' }); noteBase();
