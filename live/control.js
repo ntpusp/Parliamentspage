@@ -16,9 +16,26 @@ setInterval(link, 1000);
 
 /* ---------- 資料 ---------- */
 const COL = { id: ['編號', '議案編號', '案號', '提案編號', '議案號碼', 'ID', 'id'], title: ['標題', '議案名稱', '案名', '提案名稱', '名稱'], cat: ['分類', '類別', '議案類別', '案別'], name: ['提案人姓名', '姓名', '提案人', '提案者'], unit: ['提案單位', '所屬單位', '單位', '提案機關'] };
-const getJSON = async (q) => { const r = await fetch(SHEET_API + q, { cache: 'no-store' }), o = await r.json(); if (!o || !o.ok) throw new Error((o && o.error) || '讀取失敗'); return o; };
-async function loadBills() {
-  const v = (await getJSON('')).values || [], head = (v[0] || []).map((h) => String(h).replace(/^\ufeff/, '').trim()), at = {};
+const getJSON = async (q) => {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 20000);
+  try { const r = await fetch(SHEET_API + q, { cache: 'no-store', signal: c.signal }), o = await r.json(); if (!o || !o.ok) throw new Error((o && o.error) || '讀取失敗'); return o; } finally { clearTimeout(t); }
+};
+/* 讀取資料：先用上次讀到的，再讀最新的；失敗就自動重試，直到讀到為止 */
+const KEEP = 'ntpusp-live-data', WAIT = [2, 5, 10, 20, 30];
+function source(q, use) {
+  const o = { ok: false, bad: false, busy: null, at: 0, n: 0, t: 0 };
+  try { const c = JSON.parse(localStorage.getItem(KEEP + q)); if (c) { use(c); o.old = true; } } catch (e) { /* 沒有上次的資料 */ }
+  o.load = () => {
+    if (o.busy) return o.busy;
+    clearTimeout(o.t);
+    o.busy = getJSON(q).then((d) => { use(d); o.ok = true; o.old = o.bad = false; o.n = 0; o.at = Date.now(); try { localStorage.setItem(KEEP + q, JSON.stringify(d)); } catch (e) { /* 存不下就算了 */ } },
+      (e) => { o.bad = true; o.t = setTimeout(() => o.load().catch(() => {}), WAIT[Math.min(o.n++, WAIT.length - 1)] * 1000); throw e; }).finally(() => { o.busy = null; draw(); });
+    return o.busy;
+  };
+  return o;
+}
+function useBills(o) {
+  const v = o.values || [], head = (v[0] || []).map((h) => String(h).replace(/^\ufeff/, '').trim()), at = {};
   Object.keys(COL).forEach((k) => { at[k] = head.findIndex((h) => COL[k].indexOf(h) !== -1); });
   const get = (r, k) => (at[k] < 0 ? '' : String(r[at[k]] == null ? '' : r[at[k]]).trim());
   D.bills = {};
@@ -27,20 +44,26 @@ async function loadBills() {
 }
 function normId(s) { const m = String(s || '').normalize('NFKC').match(/(\d{2,3})\s*-\s*(\d{1,4})\s*$/); return m ? +m[1] + '-' + m[2].padStart(3, '0') : ''; }
 const SEAT = ['法律學院', '商學院', '公共事務學院', '社會科學學院', '人文學院', '電機資訊學院', '永續創新國際學院', '國際學生'];
-async function loadPeople() {
-  const o = await getJSON('?type=people'), T = o.terms || {}, t = String(o.term || Object.keys(T).sort((a, b) => b - a)[0] || '');
+function usePeople(o) {
+  const T = o.terms || {}, t = String(o.term || Object.keys(T).sort((a, b) => b - a)[0] || '');
   const seat = (p) => String(p.seat || '').replace(/選舉?區$/, '').trim(), pos = (p) => (p.role === '議長' ? 0 : p.role === '副議長' ? 1 : 2), rk = (p) => { const i = SEAT.indexOf(seat(p)); return i < 0 ? 99 : i; };
   D.people = (T[t] || []).filter((p) => p.name && p.on !== false).sort((a, b) => pos(a) - pos(b) || rk(a) - rk(b)).map((p) => ({ name: p.name, unit: pos(p) < 2 ? p.role : seat(p), role: String(p.role || '') }));
   if (S.meeting && !S.chair) { S.chair = chairOf(S.meeting); send(); }
 }
 /* 主席：委員會開會帶該委員會主席，其他帶議長 */
 function chairOf(m) { const c = (String(m).match(/[^\d屆第次\s]{2,8}委員會/) || [''])[0], p = D.people.find((x) => c && x.role === c + '主席') || (c ? null : D.people.find((x) => x.role === '議長')); return p ? p.name + (c ? '主席' : '議長') : ''; }
-async function loadMeets() {
+/* 接下來的會議：畫面更新時才挑，OBS 開著過夜也不會留著舊會議 */
+function nextMeets() {
   const now = tw(), key = now.getUTCFullYear() + '-' + p2(now.getUTCMonth() + 1) + '-' + p2(now.getUTCDate());
-  D.meets = ((await getJSON('?type=meetings')).items || []).filter((x) => x.date >= key).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)).slice(0, 12);
+  return (D.meets || []).filter((x) => x.date >= key).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)).slice(0, 12);
 }
-const bg = (p) => p.then(draw, draw);
-bg(loadPeople()); loadMeets().catch(() => { D.meets = []; }).then(draw); bg(loadBills());
+const R = {};
+function start() {
+  R.people = source('?type=people', usePeople); R.meets = source('?type=meetings', (o) => { D.meets = o.items || []; }); R.bills = source('', useBills);
+  Object.values(R).forEach((x) => x.load().catch(() => {}));
+}
+/* 打開會前設定時重讀，才看得到剛新增的會議 */
+const fresh = () => ['meets', 'people'].forEach((k) => { if (!R[k].ok || Date.now() - R[k].at > 30000) R[k].load().catch(() => {}); });
 
 /* ---------- 建立議程 ---------- */
 const OPTS = [['chair', '主席致詞'], ['report', '報告事項'], ['qa', '答問時段'], ['disc', '討論事項'], ['query', '會務質詢'], ['motion', '臨時動議']];
@@ -52,7 +75,7 @@ async function make() {
   if (past && Date.now() - U.arm > 6000) { U.arm = Date.now(); $('make').textContent = '會重排現在的議程，再按一次確定'; setTimeout(draw, 6100); return; }
   U.arm = 0; const q = S.setup, ids = (s) => String(s || '').split(/[、，,;；\s]+/).filter(Boolean);
   $('make').disabled = true; setMsg('讀取議案中…');
-  let fail = ''; try { await loadBills(); } catch (e) { if (!D.bills) { D.bills = null; fail = '目前讀不到議案資料，案名請在「修改議程」手動填。'; } }
+  let fail = ''; try { await R.bills.load(); } catch (e) { if (!D.bills) { D.bills = null; fail = '目前讀不到議案資料，案名請在「修改議程」手動填。'; } }
   const miss = [], bad = [];
   const bills = (sec, raw) => ids(raw).map((x) => normId(x) || (bad.push(x), '')).filter(Boolean).map((id, i) => { const b = (D.bills || {})[id]; if (!b && D.bills) miss.push(id); return { sec: sec, no: '第' + cn(i + 1) + '案', id: id, title: b ? b.title : '（請填案名）', who: b ? b.who : '', cat: b ? b.cat : '' }; });
   const out = [];
@@ -100,9 +123,12 @@ function draw() {
   html('people', (S.speaker && !known ? btn(S.speaker.name, 'on' + wide(S.speaker.name), 'data-sp="-1"') : '') + D.people.map((p, i) => btn(p.name, (S.speaker && S.speaker.name === p.name ? 'on' : '') + wide(p.name), 'data-sp="' + i + '" title="' + esc(p.unit) + '"')).join(''));
   $('voteNext').hidden = !nx; $('voteNext').textContent = '下一項：' + nt;
   if (mode === 'set') {
-    const q = S.setup, M = D.meets || [], sel = M.findIndex((x) => x.name === S.meeting && x.date + 'T' + (x.start || '') === S.startAt);
-    html('mt', '<option value="">' + (!D.meets ? '載入會議期程中…' : M.length ? '請選擇' : '沒有接下來的會議，或暫時讀不到，請手動填') + '</option>' + M.map((x, i) => { const d = x.date.split('-').map(Number); return '<option value="' + i + '">' + d[1] + '/' + d[2] + '（' + WD[new Date(Date.UTC(d[0], d[1] - 1, d[2])).getUTCDay()] + '）' + esc(x.start || '') + '　' + esc(x.name) + '</option>'; }).join(''));
+    const q = S.setup, M = nextMeets(), rm = R.meets, sel = M.findIndex((x) => x.name === S.meeting && x.date + 'T' + (x.start || '') === S.startAt);
+    html('mt', '<option value="">' + (M.length ? '請選擇' : rm.ok ? '會議期程裡沒有接下來的會議' : rm.bad ? '讀不到會議期程' : '載入會議期程中…') + '</option>' + M.map((x, i) => { const d = x.date.split('-').map(Number); return '<option value="' + i + '">' + d[1] + '/' + d[2] + '（' + WD[new Date(Date.UTC(d[0], d[1] - 1, d[2])).getUTCDay()] + '）' + esc(x.start || '') + '　' + esc(x.name) + '</option>'; }).join(''));
     $('mt').value = sel < 0 ? '' : sel;
+    $('mtRe').disabled = !!rm.busy; $('mtRe').textContent = rm.busy ? '讀取中…' : '重新讀取';
+    const mm = !rm.bad ? '' : (M.length ? '現在連不上議會服務，先列出上次讀到的期程。' : '連不上議會服務，會自動再試。急的話可以直接填下面的欄位。');
+    if ($('mtMsg').textContent !== mm) $('mtMsg').textContent = mm;
     [['mName', S.meeting], ['mAt', S.startAt], ['mPl', S.place], ['mCh', S.chair], ['rp', q.rp], ['ds', q.ds]].forEach(([i, v]) => { if (document.activeElement !== $(i)) $(i).value = v; });
     html('opts', OPTS.map(([k, t]) => '<label class="ck"><input type="checkbox" data-opt="' + k + '"> ' + t + '</label>').join(''));
     $('opts').querySelectorAll('input').forEach((e) => { e.checked = !!q.opt[e.dataset.opt]; });
@@ -123,7 +149,7 @@ document.addEventListener('click', (e) => {
   else if (d.mv) { const i = +d.mv, j = i + +d.d, a = S.agenda.slice(), c = a[S.cur]; [a[i], a[j]] = [a[j], a[i]]; renum(a); put({ agenda: a, cur: a.indexOf(c) }); }
   else if (d.copy) { const i = $(d.copy); i.select(); try { navigator.clipboard.writeText(i.value).catch(() => document.execCommand('copy')); } catch (x) { document.execCommand('copy'); } b.textContent = '已複製'; setTimeout(() => { b.textContent = '複製'; }, 1500); }
   else ({
-    flip() { U.set = !U.set; setMsg(''); draw(); }, edit() { U.edit = !U.edit; draw(); },
+    flip() { U.set = !U.set; if (U.set) fresh(); setMsg(''); draw(); }, mtRe() { R.meets.load().catch(() => {}); draw(); }, edit() { U.edit = !U.edit; draw(); },
     addItem() { put({ agenda: S.agenda.concat({ sec: '新議程', no: '', id: '', title: '新議程', who: '', cat: '' }) }); },
     prev() { go(S.cur - 1); }, next() { go(S.scene === 'live' ? S.cur + 1 : S.cur); },
     goVote() { put({ scene: 'vote', speaker: null }); }, voteBack() { put({ scene: 'live' }); },
@@ -150,9 +176,9 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('change', (e) => {
   const t = e.target;
-  if (t.id === 'mt' && t.value !== '') { const x = D.meets[+t.value]; put({ meeting: x.name, startAt: x.date + 'T' + (x.start || ''), place: x.place || '', chair: chairOf(x.name) }); }
+  if (t.id === 'mt' && t.value !== '') { const x = nextMeets()[+t.value]; put({ meeting: x.name, startAt: x.date + 'T' + (x.start || ''), place: x.place || '', chair: chairOf(x.name) }); }
   else if (t.dataset.opt) { S.setup.opt[t.dataset.opt] = t.checked; saveState(S); draw(); }
   else if (t.id === 'oFrame') put({ frame: t.checked }); else if (t.id === 'oSec') put({ sec: t.checked }); else if (t.id === 'oAir') put({ onair: t.checked });
 });
 $('u1').value = new URL('./', location.href).href.split(/[?#]/)[0]; $('u2').value = location.href.split(/[?#]/)[0];
-draw(); send(); if (ch) ch.postMessage({ t: 'hello' });
+start(); draw(); send(); if (ch) ch.postMessage({ t: 'hello' });
