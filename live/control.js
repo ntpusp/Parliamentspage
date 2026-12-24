@@ -7,11 +7,13 @@ const D = { bills: null, people: [], meets: null };
 
 /* ---------- 送到直播畫面 ---------- */
 const ch = 'BroadcastChannel' in window ? new BroadcastChannel(CH) : null;
-let beat = 0;
-if (ch) ch.onmessage = (e) => { if (e.data && e.data.t === 'beat') { if (Date.now() - beat > 5000) send(); beat = Date.now(); link(); } };
+let beat = 0, proj = '';
+if (ch) ch.onmessage = (e) => { if (e.data && e.data.t === 'beat') { if (Date.now() - beat > 5000) send(); beat = Date.now(); proj = e.data.v || ''; link(); } };
 function send() { saveState(S); if (ch) ch.postMessage({ t: 'state', s: S }); }
 function put(o) { Object.assign(S, o); send(); draw(); }
-function link() { const ok = Date.now() - beat < 5000, el = $('link'); el.className = ok ? '' : 'off'; el.textContent = ok ? '直播畫面已連線' : '還沒連到直播畫面'; }
+function link() { const ok = Date.now() - beat < 5000, el = $('link'); el.className = ok ? '' : 'off'; el.textContent = ok ? '直播畫面已連線' : '還沒連到直播畫面';
+  const wait = ok && (proj === 'load' || proj === 'bad'); $('voteAir').className = wait ? 'air wait' : 'air';
+  $('voteAir').textContent = !wait ? '播出中：表決投影幕' : proj === 'load' ? '投影幕載入中，直播還停在上一個畫面' : '投影幕讀不到，正在重試，直播還停在上一個畫面'; }
 setInterval(link, 1000);
 
 /* ---------- 資料 ---------- */

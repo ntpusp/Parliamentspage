@@ -82,7 +82,7 @@ function mainHTML(s) {
     '<div class="main"><h1 class="ttl srf" data-fit>' + titleHTML(x.title) + '</h1>' + meta + '</div>' + footHTML(s) + '</div>';
 }
 
-/* 建立一個舞台。opt.vote(el, ready)：把表決投影幕放進 el，載入好呼叫 ready */
+/* 建立一個舞台。opt.prep(el, s)：先在背景把表決投影幕開在 el；opt.vote(el, ready)：投影幕有內容了就呼叫 ready */
 class Stage {
   constructor(host, opt) {
     this.opt = opt || {}; this.sig = ''; this.s = null;
@@ -99,6 +99,7 @@ class Stage {
     this.s = s;
     this.el.classList.toggle('framed', !!s.frame);
     const sig = JSON.stringify(Object.assign({}, s, { setup: 0 })); if (sig === this.sig) return; this.sig = sig;
+    if (this.opt.prep) this.opt.prep(this.v.querySelector('[data-vb]'), s);
     if (s.scene === 'vote') return this.showVote(s);   // 投影幕載入好才換，避免中間空白
     this.voteOff();
     const h = mainHTML(s).replace(/data-clk>[^<]*/g, 'data-clk>');
@@ -116,10 +117,10 @@ class Stage {
   showVote(s) {
     const b = this.v.querySelector('[data-vb]');
     this.v.querySelector('[data-vf]').innerHTML = footHTML(s);
-    if (!b.firstChild) this.opt.vote(b, () => { if (this.s.scene === 'vote') this.v.classList.add('on'); });
+    this.opt.vote(b, () => { if (this.s.scene === 'vote') { this.v.classList.add('on'); this.was = 'vote'; } });
     this.tick();
   }
-  voteOff() { if (!this.v.classList.contains('on') && !this.v.querySelector('[data-vb]').firstChild) return; this.v.classList.remove('on'); const b = this.v.querySelector('[data-vb]'); setTimeout(() => { if (this.s.scene !== 'vote') b.innerHTML = ''; }, 500); }
+  voteOff() { this.v.classList.remove('on'); }
   fit() {
     this.m.querySelectorAll('[data-one]').forEach((h) => { for (let px = +h.dataset.one; px >= 60; px -= 6) { h.style.fontSize = px + 'px'; if (h.scrollWidth <= h.clientWidth + 1) break; } });
     // 發言人名字太長：先縮字到 30px，再不夠先省略單位，最後才省略名字

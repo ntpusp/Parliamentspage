@@ -45,3 +45,4 @@ ol{margin:0;padding-left:22px;line-height:1.7;font-weight:400}ol li+li{margin-to
 .g5{grid-template-columns:repeat(5,minmax(0,1fr))}.g5 button{padding:0 2px;font-size:15px}@media(max-width:380px){.g5{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .note{display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#FFE3A3;color:#2A1E00;border-radius:6px}.note b{font-size:19px}#sec .pri{min-height:64px}
 .hint:empty{display:none}#mtRe{white-space:nowrap}#mtMsg{margin-top:6px}
+.air.wait{background:#FFE1A0;color:#2A1D00}.air.wait::before{background:#B36B00}
