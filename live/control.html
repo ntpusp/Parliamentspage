@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>直播控制（秘書處）</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="control.css?v=4">
+<link rel="stylesheet" href="control.css?v=5">
 </head>
 <body>
 <header><span id="link" role="status"></span><button type="button" id="flip"></button></header>
@@ -23,26 +23,15 @@
       <div class="row"><label class="hp" for="moW">提案人</label><input id="moW" list="names" placeholder="提案人" maxlength="40" autocomplete="off"><datalist id="names"></datalist><button type="submit" class="pri">加入並播出</button></div></form></section>
   <section id="spkBox"><h2>發言人（再按一次收起）</h2><div id="people"></div>
     <form class="row" id="otherF"><label class="hp" for="oN">姓名</label><input id="oN" placeholder="其他人姓名" maxlength="60" autocomplete="off"><label class="hp" for="oU">單位或職稱</label><input id="oU" placeholder="單位或職稱" maxlength="40" autocomplete="off"><button type="submit">顯示</button></form></section>
-  <section><h2>表決</h2><div class="row"><button type="button" class="big pri grow" id="goVote">切到表決投影幕</button><button type="button" class="big" id="goRes">顯示結果</button></div><p class="hint">先在表決系統開始表決，再切到投影幕，不然會看到上一案的結果。</p></section>
+  <section><h2>表決</h2><button type="button" class="big pri" id="goVote">切到表決投影幕</button><p class="hint">先在表決系統開始表決，再切到投影幕，不然會看到上一案的結果。</p></section>
 </main>
 
 <main id="vote" hidden>
   <p class="air">播出中：表決投影幕</p>
   <div class="cur"><span data-cno></span><b data-ct></b></div>
-  <p class="hint">表決照常在表決系統操作，投影幕會自己更新。</p>
-  <button type="button" class="big pri" id="voteEnd">表決結束，顯示結果</button>
-  <button type="button" class="big" id="voteBack">不顯示結果，回到議案</button>
-</main>
-
-<main id="res" hidden>
-  <p id="resAir"></p>
-  <div class="cur"><span data-cno></span><b id="resT"></b></div>
-  <div class="g3"><div><label for="fy" id="ly"></label><input id="fy" type="number" min="0" inputmode="numeric"></div><div><label for="fn" id="ln"></label><input id="fn" type="number" min="0" inputmode="numeric"></div><div id="ba"><label for="fa">棄權</label><input id="fa" type="number" min="0" inputmode="numeric"></div></div>
-  <div class="g2" id="verd"></div>
-  <div class="row"><span class="hint grow" id="resMsg" role="status"></span><button type="button" id="reget">重新帶入</button></div>
-  <button type="button" class="big pri" id="resShow"></button>
-  <button type="button" class="big" id="resNext"></button>
-  <button type="button" class="big" id="resBack">回到這個議案</button>
+  <p class="hint">表決照常在表決系統操作。投影幕會自己更新，表決結束就會顯示結果。</p>
+  <button type="button" class="big pri" id="voteNext"></button>
+  <button type="button" class="big" id="voteBack">回到這個議案</button>
 </main>
 
 <main id="sec" hidden>
@@ -65,8 +54,7 @@
     <div><label for="ds">討論事項的議案編號</label><input id="ds" placeholder="例如 27-049、27-050" autocomplete="off"></div>
     <p class="hint" id="setMsg" role="status"></p>
     <button type="button" class="big pri" id="make">建立議程</button></section>
-  <section><h2>直播畫面</h2><div class="g2" id="themes"></div>
-    <label class="ck"><input type="checkbox" id="oFrame"> 線上會議用外框</label>
+  <section><h2>直播畫面</h2><label class="ck"><input type="checkbox" id="oFrame"> 線上會議用外框</label>
     <label class="ck"><input type="checkbox" id="oSec"> 時鐘顯示秒數</label>
     <label class="ck"><input type="checkbox" id="oAir"> 顯示「直播中」</label></section>
   <details><summary>第一次設定 OBS</summary>
@@ -76,7 +64,7 @@
     <li>左上角出現「直播畫面已連線」就完成了。控制頁一定要開在 OBS 裡，開在 Chrome 不會連上。</li>
     <li>線上會議：另開一個場景，加入「現有的」同一個瀏覽器來源，把會議視窗放在它下面、對齊左上角的空框（1520×855），再勾選上面的「線上會議用外框」。</li></ol></details>
 </main>
-<script src="stage.js?v=4"></script>
-<script src="control.js?v=4"></script>
+<script src="stage.js?v=5"></script>
+<script src="control.js?v=5"></script>
 </body>
 </html>

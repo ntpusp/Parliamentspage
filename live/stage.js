@@ -1,14 +1,13 @@
 /* ===== 共用：狀態、頻道、畫面產生 ===== */
 const KEY = 'ntpusp-live-v1', CH = 'ntpusp-live';
 const LIVE_DEFAULT = {
-  scene: 'waiting', theme: 'light', frame: false, onair: true, sec: false,
+  scene: 'waiting', frame: false, onair: true, sec: false,
   meeting: '', startAt: '', place: '', chair: '', until: '',
   agenda: [], cur: -1, speaker: null,
-  setup: { rp: '', ds: '', opt: { chair: true, report: true, qa: true, disc: true, query: true, motion: true } },
-  result: { title: '', kind: '', rule: '', named: true, yes: 0, no: 0, abs: 0, text: '通過', tone: 'pass' }
+  setup: { rp: '', ds: '', opt: { chair: true, report: true, qa: true, disc: true, query: true, motion: true } }
 };
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const mergeState = (o) => { const s = Object.assign({}, LIVE_DEFAULT, o || {}); s.result = Object.assign({}, LIVE_DEFAULT.result, (o || {}).result); s.votes = Object.assign({}, (o || {}).votes); s.setup = Object.assign({}, LIVE_DEFAULT.setup, (o || {}).setup); s.setup.opt = Object.assign({}, LIVE_DEFAULT.setup.opt, s.setup.opt); if (!Array.isArray(s.agenda)) s.agenda = []; return s; };
+const mergeState = (o) => { const s = Object.assign({}, LIVE_DEFAULT, o || {}); if (s.scene === 'result') s.scene = 'live'; s.setup = Object.assign({}, LIVE_DEFAULT.setup, (o || {}).setup); s.setup.opt = Object.assign({}, LIVE_DEFAULT.setup.opt, s.setup.opt); if (!Array.isArray(s.agenda)) s.agenda = []; return s; };
 const loadState = () => { try { return mergeState(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return mergeState(null); } };
 const saveState = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
 const p2 = (n) => String(n).padStart(2, '0');
@@ -38,16 +37,6 @@ function sideHTML(s) {
     if (x.no && x.sec === sec && Math.abs(i - curAt) <= near) h += li(x.no, x.id, 'sub ' + (i === curAt ? 'cur' : i < curAt ? 'done' : ''));
   });
   return '<div class="under"></div><div class="side">' + LOGO_W(76) + '<span class="srf nm">三峽校區<br>學生議會</span><span class="mt">' + esc(s.meeting) + '</span><ol>' + h + '</ol></div>';
-}
-function resultHTML(s) {
-  const r = s.result, two = r.kind === '人事案', n = [+r.yes || 0, +r.no || 0, two ? 0 : +r.abs || 0], tot = n[0] + n[1] + n[2], dk = s.theme === 'dark';
-  const col = dk ? ['#4FA07A', '#DE6A5A', '#A9B3C3'] : ['#2E6B4F', '#B23A2B', '#A9B3C3'];
-  const seats = tot > 60 ? n.map((v, i) => v ? '<i style="flex-grow:' + v + ';background:' + col[i] + '"></i>' : '').join('') : n.map((v, i) => ('<i style="background:' + col[i] + '"></i>').repeat(v)).join('');
-  const cnt = (m, l, v, st) => '<div class="cnt"><span style="' + st + '"><i style="font-style:normal">' + m + '</i>' + l + '</span><b class="num">' + v + '</b></div>';
-  const text = r.text || '';
-  return '<span class="res srf' + (text.length > 2 ? ' long' : '') + '">' + esc(text) + '</span><div class="rbox"><h1 class="ttl srf" data-fit="46">' + titleHTML(r.title) + '</h1><div class="seats">' + seats + '</div><div class="cnts">' +
-    cnt('✓', two ? '同意' : '贊成', n[0], 'background:#2E6B4F') + cnt('✕', two ? '不同意' : '反對', n[1], 'background:#B23A2B') + (two ? '' : cnt('－', '棄權', n[2], 'background:#DAD8D0;color:#3D4350')) +
-    '<em>' + esc([r.named ? '記名表決' : '不記名表決', r.rule].filter(Boolean).join('　')) + '</em></div></div>';
 }
 /* 全螢幕字卡：開場與結束是半透明藍底（後面透出會場），休息與秘密會議是不透明暖灰底加插圖 */
 const PIC = 'meeting.png?v=4';
@@ -82,15 +71,14 @@ function fullHTML(s) {
 function mainHTML(s) {
   if (s.scene === 'clear' || s.scene === 'vote') return '';
   if (['waiting', 'break', 'secret', 'end'].indexOf(s.scene) !== -1) return fullHTML(s);
-  const side = s.frame ? sideHTML(s) : '', dk = s.theme === 'dark';
-  if (s.scene === 'mini') return side + (dk ? '<div class="scrim" style="height:220px"></div>' : '') + '<div class="band">' + footHTML(s) + '</div>';
-  if (s.scene === 'result') return side + (dk ? '<div class="scrim lg"></div>' : '') + '<div class="band"><div class="tabs"><span class="tab ' + (s.result.tone || 'pass') + '">表決結果</span></div><div class="main">' + resultHTML(s) + '</div>' + footHTML(s) + '</div>';
+  const side = s.frame ? sideHTML(s) : '';
+  if (s.scene === 'mini') return side + '<div class="band">' + footHTML(s) + '</div>';
   const x = s.agenda[s.cur];
   if (!x) return side + '<div class="band">' + footHTML(s) + '</div>';
   const spk = s.speaker ? '<span class="spk"><small>發言</small><b class="srf">' + esc(s.speaker.name) + '</b>' + (s.speaker.unit ? '<small class="u">' + esc(s.speaker.unit) + '</small>' : '') + '</span>' : '';
   const who = x.who ? '提案人　' + shortNames(x.who) : esc(x.cat || '');
   const meta = x.no && (x.id || who) ? '<div class="meta">' + (x.id ? '<b class="num">' + esc(x.id) + '</b>' : '') + '<span>' + who + '</span></div>' : '';
-  return side + (dk ? '<div class="scrim"></div>' : '') + '<div class="band"><div class="tabs"><span class="tab">' + (x.no ? esc(x.sec + '　' + x.no) : '議程') + '</span>' + spk + '</div>' +
+  return side + '<div class="band"><div class="tabs"><span class="tab">' + (x.no ? esc(x.sec + '　' + x.no) : '議程') + '</span>' + spk + '</div>' +
     '<div class="main"><h1 class="ttl srf" data-fit>' + titleHTML(x.title) + '</h1>' + meta + '</div>' + footHTML(s) + '</div>';
 }
 
@@ -109,13 +97,13 @@ class Stage {
   scale(w) { this.el.style.transform = 'scale(' + w / 1920 + ')'; }
   render(s) {
     this.s = s;
-    this.el.classList.toggle('dark', s.theme === 'dark'); this.el.classList.toggle('framed', !!s.frame);
-    const sig = JSON.stringify(Object.assign({}, s, { setup: 0, votes: 0 })); if (sig === this.sig) return; this.sig = sig;
+    this.el.classList.toggle('framed', !!s.frame);
+    const sig = JSON.stringify(Object.assign({}, s, { setup: 0 })); if (sig === this.sig) return; this.sig = sig;
     if (s.scene === 'vote') return this.showVote(s);   // 投影幕載入好才換，避免中間空白
     this.voteOff();
     const h = mainHTML(s).replace(/data-clk>[^<]*/g, 'data-clk>');
     if (h !== this.html) {
-      const kind = s.scene + '|' + s.theme + '|' + s.frame + '|' + (s.scene === 'live' ? s.cur : '');
+      const kind = s.scene + '|' + s.frame + '|' + (s.scene === 'live' ? s.cur : '');
       this.m.innerHTML = h; this.html = h;
       this.m.classList.remove('fade');
       // 進出秘密會議一律瞬間切換，不淡入，免得會場露出來
@@ -141,7 +129,7 @@ class Stage {
       if (u && (cut(b) || cut(u))) { u.style.display = 'none'; for (const px of [42, 38, 34, 30]) { b.style.fontSize = px + 'px'; if (!cut(b)) break; } } }
     // 案名太長時：先縮成兩行，再縮字
     this.m.querySelectorAll('[data-fit]').forEach((t) => {
-      const one = +t.dataset.fit || (this.s.theme === 'dark' ? 72 : 66), steps = t.dataset.fit ? [[one, 1], [40, 1], [36, 2]] : [[one, 1], [58, 1], [50, 2], [44, 2], [40, 3]];
+      const steps = [[66, 1], [58, 1], [50, 2], [44, 2], [40, 3]];
       t.classList.remove('cut');
       let ok = false;
       for (const [px, n] of steps) { t.style.fontSize = px + 'px'; if (t.scrollHeight <= px * 1.3 * n + 4 && t.scrollWidth <= t.clientWidth + 2) { ok = true; break; } }
