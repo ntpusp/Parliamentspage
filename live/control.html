@@ -7,13 +7,13 @@
 <meta name="robots" content="noindex">
 <title>直播控制（秘書處）</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="control.css?v=3">
+<link rel="stylesheet" href="control.css?v=4">
 </head>
 <body>
 <header><span id="link" role="status"></span><button type="button" id="flip"></button></header>
 
 <main id="run">
-  <section><h2>畫面</h2><div class="g4" id="scenes"></div>
+  <section><h2>畫面</h2><div class="g4 g5" id="scenes"></div>
     <div class="row" id="brk" hidden><span id="untilT"></span><span class="sp"></span><button type="button" data-min="5">5 分</button><button type="button" data-min="10">10 分</button><button type="button" data-min="15">15 分</button></div></section>
   <section><div class="row"><h2>議程</h2><span class="sp"></span><button type="button" class="lk" id="edit"></button></div>
     <div id="list"></div>
@@ -45,11 +45,21 @@
   <button type="button" class="big" id="resBack">回到這個議案</button>
 </main>
 
+<main id="sec" hidden>
+  <p class="air">播出中：秘密會議</p>
+  <div class="note"><b>聲音要另外關</b><span>這裡只遮住畫面。請馬上到 OBS 的「音效混音器」，把麥克風和桌面音效按成靜音。</span></div>
+  <button type="button" class="big pri" id="secEnd"></button>
+  <button type="button" class="big" id="secBreak">改成休息中（10 分鐘）</button>
+  <p class="hint">恢復直播後，記得把麥克風打開。</p>
+</main>
+
 <main id="set" hidden>
   <section><h1>會前設定</h1>
     <div><label for="mt">從會議期程選擇</label><select id="mt"></select></div>
     <div><label for="mName">會議名稱</label><input id="mName" maxlength="40" autocomplete="off"></div>
     <div><label for="mAt">開會時間</label><input id="mAt" type="datetime-local"></div>
+    <div><label for="mPl">會議地點</label><input id="mPl" maxlength="40" autocomplete="off" placeholder="例如：圖B1F10室議場"></div>
+    <div><label for="mCh">會議主席</label><input id="mCh" maxlength="40" autocomplete="off"></div>
     <fieldset><legend>這次會議有哪些議程</legend><div class="g2" id="opts"></div></fieldset>
     <div><label for="rp">報告事項的議案編號</label><input id="rp" placeholder="例如 27-001、27-002，沒有就留空" autocomplete="off"></div>
     <div><label for="ds">討論事項的議案編號</label><input id="ds" placeholder="例如 27-049、27-050" autocomplete="off"></div>
@@ -66,7 +76,7 @@
     <li>左上角出現「直播畫面已連線」就完成了。控制頁一定要開在 OBS 裡，開在 Chrome 不會連上。</li>
     <li>線上會議：另開一個場景，加入「現有的」同一個瀏覽器來源，把會議視窗放在它下面、對齊左上角的空框（1520×855），再勾選上面的「線上會議用外框」。</li></ol></details>
 </main>
-<script src="stage.js?v=3"></script>
-<script src="control.js?v=3"></script>
+<script src="stage.js?v=4"></script>
+<script src="control.js?v=4"></script>
 </body>
 </html>

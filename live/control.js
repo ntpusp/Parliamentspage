@@ -3,7 +3,7 @@ const SHEET_API = 'https://script.google.com/macros/s/AKfycbwZE63WWksqAi3wLooESV
 const VOTE_API = 'https://script.google.com/macros/s/AKfycbyoa_fyerMNlSjxzfpj4qsl7i9b-hyx6C09VPBycKbeWFyClnAjUSvUvEzZ1kjxlliZ/exec';     // 表決系統
 const $ = (id) => document.getElementById(id);
 let S = loadState();
-const U = { set: !S.agenda.length, edit: false, res: null, busy: false, arm: 0 };   // 只在控制頁用的狀態
+const U = { set: !S.agenda.length, edit: false, res: null, busy: false, arm: 0, sec: 0 };   // 只在控制頁用的狀態
 const D = { bills: null, people: [], meets: null };
 
 /* ---------- 送到直播畫面 ---------- */
@@ -31,8 +31,11 @@ const SEAT = ['法律學院', '商學院', '公共事務學院', '社會科學�
 async function loadPeople() {
   const o = await getJSON('?type=people'), T = o.terms || {}, t = String(o.term || Object.keys(T).sort((a, b) => b - a)[0] || '');
   const seat = (p) => String(p.seat || '').replace(/選舉?區$/, '').trim(), pos = (p) => (p.role === '議長' ? 0 : p.role === '副議長' ? 1 : 2), rk = (p) => { const i = SEAT.indexOf(seat(p)); return i < 0 ? 99 : i; };
-  D.people = (T[t] || []).filter((p) => p.name && p.on !== false).sort((a, b) => pos(a) - pos(b) || rk(a) - rk(b)).map((p) => ({ name: p.name, unit: pos(p) < 2 ? p.role : seat(p) }));
+  D.people = (T[t] || []).filter((p) => p.name && p.on !== false).sort((a, b) => pos(a) - pos(b) || rk(a) - rk(b)).map((p) => ({ name: p.name, unit: pos(p) < 2 ? p.role : seat(p), role: String(p.role || '') }));
+  if (S.meeting && !S.chair) { S.chair = chairOf(S.meeting); send(); }
 }
+/* 主席：委員會開會帶該委員會主席，其他帶議長 */
+function chairOf(m) { const c = (String(m).match(/[^\d屆第次\s]{2,8}委員會/) || [''])[0], p = D.people.find((x) => c && x.role === c + '主席') || (c ? null : D.people.find((x) => x.role === '議長')); return p ? p.name + (c ? '主席' : '議長') : ''; }
 async function loadMeets() {
   const now = tw(), key = now.getUTCFullYear() + '-' + p2(now.getUTCMonth() + 1) + '-' + p2(now.getUTCDate());
   D.meets = ((await getJSON('?type=meetings')).items || []).filter((x) => x.date >= key).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)).slice(0, 12);
@@ -98,7 +101,7 @@ const same = () => { const r = U.res, a = S.result; return r && ['yes', 'no', 'a
 /* ---------- 換場景 ---------- */
 const go = (i) => { U.res = null; put({ scene: 'live', cur: Math.max(0, Math.min(S.agenda.length - 1, i)), speaker: null }); noteBase(); };
 const rest = (m) => put({ scene: 'break', until: Math.round((Date.now() + m * 6e4) / 6e4) * 6e4, mins: m, speaker: null });
-const SC = [['waiting', '即將開始'], ['live', '會議中'], ['break', '休息中'], ['end', '會議結束']];
+const SC = [['waiting', '即將開始'], ['live', '會議中'], ['break', '休息中'], ['secret', '秘密會議'], ['end', '會議結束']];
 
 /* ---------- 畫面 ---------- */
 const btn = (t, cls, data) => '<button type="button" class="' + cls + '" ' + data + ' aria-pressed="' + /\b(on|sel)\b/.test(cls) + '">' + esc(t) + '</button>';
@@ -107,8 +110,9 @@ const wide = (n) => { const w = [...String(n)].reduce((a, c) => a + (c.charCodeA
 const html = (id, h) => { if ($(id)._h !== h) { $(id).innerHTML = h; $(id)._h = h; } };
 function draw() {
   link();
-  const mode = U.set ? 'set' : U.res ? 'res' : S.scene === 'vote' ? 'vote' : 'run';
-  ['run', 'vote', 'res', 'set'].forEach((k) => { $(k).hidden = k !== mode; });
+  const mode = S.scene === 'secret' ? 'sec' : U.set ? 'set' : U.res ? 'res' : S.scene === 'vote' ? 'vote' : 'run';
+  ['run', 'vote', 'res', 'set', 'sec'].forEach((k) => { $(k).hidden = k !== mode; });
+  $('flip').hidden = mode === 'sec'; $('secEnd').textContent = Date.now() - U.sec < 5000 ? '再按一次，直播就會看到會場' : '秘密會議結束，恢復直播';
   $('flip').textContent = U.set ? '回到控制' : '會前設定';
   const c = cur(), nx = S.agenda[S.cur + 1], nt = nx ? nx.no || nx.title : '';
   document.querySelectorAll('[data-cno]').forEach((e) => { e.textContent = [c.sec === c.title ? '' : c.sec, c.no, c.id].filter(Boolean).join('　'); });
@@ -139,7 +143,7 @@ function draw() {
     const q = S.setup, M = D.meets || [], sel = M.findIndex((x) => x.name === S.meeting && x.date + 'T' + (x.start || '') === S.startAt);
     html('mt', '<option value="">' + (!D.meets ? '載入會議期程中…' : M.length ? '請選擇' : '沒有接下來的會議，或暫時讀不到，請手動填') + '</option>' + M.map((x, i) => { const d = x.date.split('-').map(Number); return '<option value="' + i + '">' + d[1] + '/' + d[2] + '（' + WD[new Date(Date.UTC(d[0], d[1] - 1, d[2])).getUTCDay()] + '）' + esc(x.start || '') + '　' + esc(x.name) + '</option>'; }).join(''));
     $('mt').value = sel < 0 ? '' : sel;
-    [['mName', S.meeting], ['mAt', S.startAt], ['rp', q.rp], ['ds', q.ds]].forEach(([i, v]) => { if (document.activeElement !== $(i)) $(i).value = v; });
+    [['mName', S.meeting], ['mAt', S.startAt], ['mPl', S.place], ['mCh', S.chair], ['rp', q.rp], ['ds', q.ds]].forEach(([i, v]) => { if (document.activeElement !== $(i)) $(i).value = v; });
     html('opts', OPTS.map(([k, t]) => '<label class="ck"><input type="checkbox" data-opt="' + k + '"> ' + t + '</label>').join(''));
     $('opts').querySelectorAll('input').forEach((e) => { e.checked = !!q.opt[e.dataset.opt]; });
     $('rp').disabled = !q.opt.report; $('ds').disabled = !q.opt.disc;
@@ -152,7 +156,7 @@ function draw() {
 /* ---------- 操作 ---------- */
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, r = U.res;
-  if (d.sc) { if (d.sc === 'break') rest(10); else if (d.sc === 'live' && S.cur < 0) { U.set = true; draw(); } else put({ scene: d.sc }); }
+  if (d.sc) { if (d.sc === 'break') rest(10); else if (d.sc === 'live' && S.cur < 0) { U.set = true; draw(); } else if (d.sc === 'secret') { U.res = null; U.set = U.edit = false; U.sec = 0; put({ scene: 'secret', speaker: null }); } else put({ scene: d.sc }); }
   else if (d.min) rest(+d.min);
   else if (d.go) go(+d.go);
   else if (d.sp) { const p = D.people[+d.sp], off = +d.sp < 0 || (S.speaker && S.speaker.name === p.name && S.scene === 'live'); put(off ? { speaker: null } : { speaker: p, scene: 'live' }); }
@@ -167,6 +171,7 @@ document.addEventListener('click', (e) => {
     prev() { go(S.cur - 1); }, next() { go(S.scene === 'live' ? S.cur + 1 : S.cur); },
     goVote() { put({ scene: 'vote', speaker: null }); }, voteBack() { put({ scene: 'live' }); },
     goRes() { U.res = null; openRes(true); }, voteEnd() { U.res = null; openRes(true); }, reget() { openRes(false); },
+    secEnd() { if (Date.now() - U.sec < 5000) { U.sec = 0; put({ scene: S.cur < 0 ? 'waiting' : 'live' }); } else { U.sec = Date.now(); draw(); setTimeout(draw, 5100); } }, secBreak() { rest(10); },
     resShow: airRes, resNext() { go(S.cur + 1); }, resBack() { U.res = null; put({ scene: 'live' }); }, make
   }[b.id] || (() => {}))();
 });
@@ -185,11 +190,12 @@ document.addEventListener('input', (e) => {
   if (t.dataset.f) { const x = S.agenda[+t.dataset.i]; if (t.dataset.f === 'title' && !x.no) x.sec = t.value; x[t.dataset.f] = t.value; $('list')._h = ''; send(); }
   else if (r && ({ fy: 'yes', fn: 'no', fa: 'abs' })[t.id]) { r[{ fy: 'yes', fn: 'no', fa: 'abs' }[t.id]] = t.value === '' ? '' : Math.max(0, Math.floor(+t.value || 0)); draw(); }
   else if (t.id === 'mName') { S.meeting = t.value.trim(); send(); } else if (t.id === 'mAt') { S.startAt = t.value; send(); }
+  else if (t.id === 'mPl') { S.place = t.value.trim(); send(); } else if (t.id === 'mCh') { S.chair = t.value.trim(); send(); }
   else if (t.id === 'rp' || t.id === 'ds') { S.setup[t.id] = t.value; saveState(S); }
 });
 document.addEventListener('change', (e) => {
   const t = e.target;
-  if (t.id === 'mt' && t.value !== '') { const x = D.meets[+t.value]; put({ meeting: x.name, startAt: x.date + 'T' + (x.start || '') }); }
+  if (t.id === 'mt' && t.value !== '') { const x = D.meets[+t.value]; put({ meeting: x.name, startAt: x.date + 'T' + (x.start || ''), place: x.place || '', chair: chairOf(x.name) }); }
   else if (t.dataset.opt) { S.setup.opt[t.dataset.opt] = t.checked; saveState(S); draw(); }
   else if (t.id === 'oFrame') put({ frame: t.checked }); else if (t.id === 'oSec') put({ sec: t.checked }); else if (t.id === 'oAir') put({ onair: t.checked });
 });

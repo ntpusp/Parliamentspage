@@ -58,19 +58,6 @@
 .stage .side li.sub{padding-left:40px}.stage .side li.done{color:#A9B7CE}
 .stage .side li.cur{background:#fff;color:#2B3C5A;font-weight:700}
 .stage.framed .main{min-height:159px}.stage.framed .scrim{display:none}
-/* 全螢幕畫面 */
-.stage .full{background:#2B3C5A;color:#fff}
-.stage .full.lite{background:#EDF0F5;color:#1A2232}
-.stage .full .m{color:#C6D0E2}.stage .full.lite .m{color:#4A566E}
-.stage .full .brand{position:absolute;left:96px;top:80px;display:flex;align-items:center;gap:22px}
-.stage .full .brand span{display:block}
-.stage .full .mid{position:absolute;left:96px;top:310px;width:1150px;display:flex;flex-direction:column;gap:20px}
-.stage .full .mid .mt{font-size:52px;line-height:1.3}
-.stage .full h1{margin:0;font-size:136px;line-height:1.2}
-.stage .full .sub{font-size:44px;line-height:1.5}
-.stage .full .cd{font-size:44px;font-weight:700}
-.stage .full .qr{position:absolute;left:96px;bottom:80px;display:flex;align-items:center;gap:32px;font-size:32px}
-.stage .full .qr b{display:block;font-size:36px}
 /* 表決系統投影幕 */
 .stage .vote{position:absolute;inset:0;background:#fff;opacity:0;visibility:hidden;transition:opacity .35s}
 .stage .vote.on{opacity:1;visibility:visible}
