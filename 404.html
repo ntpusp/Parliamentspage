@@ -16,22 +16,76 @@
   location.replace(base + to);
 })();
 </script>
-<style>
-body{margin:0;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;color:#1D2230;background:#fff;line-height:1.7}
-@media (prefers-color-scheme:dark){body{color:#E6E8EE;background:#13161D}a{color:#8AB4F8}}
-main{max-width:640px;margin:0 auto;padding:80px 24px}
-h1{font-size:28px;margin:0 0 12px}
-a{color:#1F4E9A}
-
-/* 電腦螢幕：整體縮小到 85%，字、按鈕、卡片、間距一起變小，一個畫面看得到更多內容（手機版不受影響） */
-@media (min-width:900px){html{zoom:.85}}
-</style>
+<script>
+/* 夜間模式：記得使用者的選擇；沒選過就跟著手機／電腦的深色設定（放在最前面，避免畫面先白後黑閃一下） */
+(function () {
+  var t = null; try { t = localStorage.getItem('theme'); } catch (e) {}
+  if (t !== 'dark' && t !== 'light') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<meta name="theme-color" content="#2B3C5A">
+<link rel="icon" type="image/png" href="https://ntpusp.github.io/Parliamentspage/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/Parliamentspage/site.css?v=93">
 </head>
-<body>
-<main>
-<h1>找不到這個頁面</h1>
-<p>網址可能打錯了，或這個頁面已經搬家。</p>
-<p><a href="/Parliamentspage/">回到議會服務首頁</a></p>
+<body class="tabbed">
+<nav class="appbar" id="appbar" aria-label="主選單">
+  <div class="ab-in">
+    <a class="ab-brand" href="/Parliamentspage/" data-ab="home"><svg width="30" height="39" viewBox="170 45 760 995" aria-hidden="true"><polygon points="182,295 494,313 494,918 182,1010" fill="var(--mk1)"/><polygon points="437,104 808,56 808,800 437,786" fill="var(--mk2)"/><polygon points="615,414 907,395 907,1020 615,921" fill="none" stroke="var(--mk3)" stroke-width="14" stroke-linejoin="miter"/></svg><span class="ab-name"><small>國立臺北大學</small><b>三峽校區學生議會</b></span></a>
+    <div class="ab-links" id="menuLinks">
+      <a href="/Parliamentspage/" data-ab="home">首頁</a>
+      <a href="/Parliamentspage/#news" data-ab="news">最新消息</a>
+      <a href="/Parliamentspage/#bills" data-ab="pub">議案查詢</a>
+      <a href="/Parliamentspage/#history" data-ab="history">歷史議案</a>
+      <a href="/Parliamentspage/#calendar" data-cal>會議期程</a>
+      <a href="/Parliamentspage/Law/index.html">法規資料庫</a>
+      <a class="smallmenu" href="/Parliamentspage/mp.html">學生議員</a><a class="smallmenu" href="/Parliamentspage/committees.html">委員會</a>
+      <a class="smallmenu" href="/Parliamentspage/#petition">線上陳情</a><a class="smallmenu" href="/Parliamentspage/petition/index.html">請願連署</a>
+    </div>
+    <div class="utilities">
+      <button type="button" class="themebtn" id="themeBtn" aria-label="切換夜間模式" aria-pressed="false"></button>
+      <a class="ab-sec" href="/Parliamentspage/#member" data-ab="member" aria-label="會內系統"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.2" r="3.7"/><path d="M4.7 20c0-3.8 2.9-6 7.3-6s7.3 2.2 7.3 6z"/></svg><span>會內系統</span></a>
+      <button type="button" id="menuToggle" aria-expanded="false" aria-controls="menuLinks" aria-label="開啟選單"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>選單</button>
+    </div>
+  </div>
+</nav>
+<nav class="tabbar" id="tabbar" aria-label="分頁"><a href="/Parliamentspage/"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>首頁</a><a href="/Parliamentspage/#bills"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>議案</a><a href="/Parliamentspage/mp.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg>議員</a><a href="/Parliamentspage/#calendar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>會議期程</a><a href="/Parliamentspage/#member"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>會內系統</a></nav>
+<main class="wrap">
+  <section class="band"><div class="txt"><h1>找不到這個頁面</h1><p>網址可能打錯了，或這個頁面已經搬家。</p></div></section>
+  <div style="padding-top:48px"><a class="primary" href="/Parliamentspage/">回到首頁</a>
+  <p style="margin-top:28px;color:var(--muted)">也可以從這裡找：</p>
+  <div class="lk" style="margin-top:4px"><a href="/Parliamentspage/#bills">議案查詢</a><a href="/Parliamentspage/mp.html">學生議員</a><a href="/Parliamentspage/#calendar">會議期程</a><a href="/Parliamentspage/#news">最新消息</a></div></div>
 </main>
+<footer class="foot"><span>國立臺北大學三峽校區學生議會</span><span class="r"><a href="mailto:ntpuscs@gmail.com">秘書處 ntpuscs@gmail.com</a></span></footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+/* ---------- 夜間模式（和議會服務共用設定） ---------- */
+const MOON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+const SUN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+function applyTheme(t, save) {
+  document.documentElement.setAttribute('data-theme', t);
+  const dark = t === 'dark', b = $('themeBtn');
+  b.innerHTML = dark ? SUN : MOON; b.setAttribute('aria-pressed', String(dark));
+  b.setAttribute('aria-label', dark ? '切換為日間模式' : '切換為夜間模式'); b.title = dark ? '日間模式' : '夜間模式';
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? '#1C2740' : '#2B3C5A';
+  if (save) { try { localStorage.setItem('theme', t); } catch (e) {} }
+}
+applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
+$('themeBtn').addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true));
+</script>
+<script>(()=>{const $=id=>document.getElementById(id);const menuButton = $('menuToggle');
+function menuState(open) {
+  menuButton.setAttribute('aria-expanded',String(open));
+  menuButton.setAttribute('aria-label',open?'關閉選單':'開啟選單');
+  $('menuLinks').classList.toggle('open',open);
+}
+menuButton.addEventListener('click',()=>menuState(menuButton.getAttribute('aria-expanded')!=='true'));
+document.addEventListener('click',e=>{if(!menuButton.contains(e.target))menuState(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('menuLinks').classList.contains('open')){menuState(false);menuButton.focus()}});
+$('appbar').addEventListener('focusout',e=>{if(!$('appbar').contains(e.relatedTarget))menuState(false)});
+})();</script>
 </body>
 </html>

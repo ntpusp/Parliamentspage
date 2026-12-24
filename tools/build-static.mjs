@@ -142,8 +142,40 @@ async function source(key, label, url, check) {
   }
 }
 
-/* ================= 頁面樣板（配色、字體和議會服務相同） ================= */
-const CSS = `:root{--ink:#1D2230;--muted:#5A6070;--line:#D9D3C4;--paper:#F7F4EC;--accent:#1F4E9A;--bg:#fff;--text2:#3A4050;--infobg:#E3ECF9;--infofg:#17407F;--warnbg:#FBE6D0;--warn:#7A3200;--grbg:#E7E5DE;--grfg:#4A4F5C;--head:#1D2230;--headfg:#fff;--headsub:#C9CEDA;color-scheme:light}
+/* ================= 頁面樣板 =================
+   CSS：議會服務的靜態頁（配色和 site.css 相同）；LAW_CSS：法規全文頁，維持法規資料庫原本的樣子 */
+const CSS = `:root{--ink:#1A2232;--muted:#566072;--line:#D8DDE6;--rule:#1A2232;--pale:#F3F5F9;--accent:#2B3C5A;--bg:#fff;--text2:#3A4458;--review-bg:#FFF2CA;--review-fg:#804A00;--veto-bg:#FCE6EA;--veto-fg:#99233A;--grbg:#E7E5DE;--grfg:#4A4F5C;--passbg:#2B3C5A;--passfg:#fff;--btn:#2B3C5A;--onbtn:#fff;--band:#2B3C5A;--band2:#C6D0E2;--band3:#E3E8F1;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--ink:#E8EBF1;--muted:#A7B0BF;--line:#2F3746;--rule:#8A95A8;--pale:#1A212D;--accent:#B3C6EA;--bg:#11151D;--text2:#CBD1DC;--review-bg:#3D2F10;--review-fg:#F2C879;--veto-bg:#43202A;--veto-fg:#F5A6B5;--grbg:#2D3341;--grfg:#C6CBD4;--passbg:#3C5587;--btn:#C9D5EC;--onbtn:#14203A;--band:#1C2740;--band2:#B9C5DB;--band3:#D7DEEB;color-scheme:dark}}
+*{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;line-height:1.6}
+a{color:var(--accent);text-underline-offset:3px}:focus-visible{outline:3px solid #6E93D6;outline-offset:2px}
+.in{padding:0 max(clamp(20px,6.25vw,80px),calc((100vw - 1280px)/2))}
+.hd{background:var(--band);color:#fff;padding:14px 0 40px}.hd a{color:#fff}
+.brand{display:inline-flex;align-items:center;gap:12px;min-height:44px;margin-bottom:22px;font-weight:500;text-decoration:none}
+.crumb{font-size:15px;color:var(--band2)}
+h1,h2,h3{font-weight:500;line-height:1.4}
+h1{margin:8px 0;font-size:clamp(23px,3vw,36px);text-wrap:pretty}
+.en{margin:-4px 0 8px;font-size:16px;color:var(--band2)}
+.sub{display:flex;flex-wrap:wrap;gap:4px 28px;font-size:16px;color:var(--band3)}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding:22px 0;border-bottom:1px solid var(--line)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:15px;color:var(--muted)}
+.badge{padding:2px 10px;font-size:13px;font-weight:700;line-height:1.55;background:var(--review-bg);color:var(--review-fg);white-space:nowrap}
+.badge.ok{background:var(--passbg);color:var(--passfg)}.badge.back{background:var(--veto-bg);color:var(--veto-fg)}.badge.gray{background:var(--grbg);color:var(--grfg)}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 24px;background:var(--btn);color:var(--onbtn);font-weight:500;text-decoration:none}.btn:hover{text-decoration:underline}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 72px}@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{margin:44px 0 14px;font-size:22px}h3{margin:26px 0 6px;font-size:18px}.text{margin:0;font-size:17px;line-height:1.9;white-space:pre-line}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0;font-size:16px}dt{color:var(--muted)}dd{margin:0}
+ol.steps{margin:0;padding:0;list-style:none}ol.steps li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}
+ol.steps li.cur{font-weight:700}ol.steps li.na{color:var(--muted)}ol.steps li span{font-size:14px;color:var(--muted)}
+.note{margin-top:18px;padding:14px 18px;background:var(--pale);font-size:15px;line-height:1.8}
+ul.plain{margin:0;padding-left:20px;font-size:16px}ul.plain li{margin:6px 0}
+.list{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}.list li{padding:16px 0;border-bottom:1px solid var(--line);font-size:17px}.list .id{display:inline;margin-right:12px;font-size:14px;color:var(--muted)}
+.person{display:flex;gap:24px;align-items:center}.person img{width:112px;height:140px;object-fit:cover;object-position:50% 15%;background:var(--pale)}
+.rec{margin:14px 0 6px;font-size:17px;line-height:1.8}
+.ans{margin:0 0 16px;padding:14px 18px;background:var(--pale);font-size:16px;line-height:1.8}.ans.wait{background:none;border:1px solid var(--line);color:var(--muted)}
+.doc{font-size:17px;line-height:1.9}.doc img{max-width:100%;height:auto}.doc table{margin:10px 0;border-collapse:collapse}.doc td,.doc th{padding:8px 14px 8px 0;text-align:left;border-bottom:1px solid var(--line)}
+footer{margin-top:72px;padding:28px 0 48px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}footer a{display:inline-block;margin-left:16px;padding:6px 0}`;
+const BRAND = '<a class="brand" href="../"><svg width="24" height="31" viewBox="170 45 760 995" aria-hidden="true"><polygon points="182,295 494,313 494,918 182,1010" fill="#7F8DAD"/><polygon points="437,104 808,56 808,800 437,786" fill="#C6D0E2"/><polygon points="615,414 907,395 907,1020 615,921" fill="none" stroke="#fff" stroke-width="16"/></svg>' + ORG + '</a>';
+const LAW_CSS = `:root{--ink:#1D2230;--muted:#5A6070;--line:#D9D3C4;--paper:#F7F4EC;--accent:#1F4E9A;--bg:#fff;--text2:#3A4050;--infobg:#E3ECF9;--infofg:#17407F;--warnbg:#FBE6D0;--warn:#7A3200;--grbg:#E7E5DE;--grfg:#4A4F5C;--head:#1D2230;--headfg:#fff;--headsub:#C9CEDA;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--ink:#E6E8EE;--muted:#A0A7B4;--line:#363C4A;--paper:#1F2430;--accent:#8AB4F8;--bg:#13161D;--text2:#C5CAD3;--infobg:#1D2B45;--infofg:#AFCBF7;--warnbg:#3A2619;--warn:#F4A774;--grbg:#2A2F3A;--grfg:#C3C8D1;--head:#0C0E13;--headsub:#A0A7B4;color-scheme:dark}}
 *{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;line-height:1.6}
 a{color:var(--accent)}.in{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
@@ -174,6 +206,8 @@ ul.plain{margin:0;padding-left:20px;font-size:16px}ul.plain li{margin:4px 0}
 .list .id{display:inline}footer{margin-top:56px;padding:24px 0 48px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}footer a{margin-left:14px}`;
 
 function page({ title, desc, url, body, jsonld, type = 'article', image }) {
+  const law = url.includes('/Law/');   // 法規全文頁維持原本的樣子
+  if (!law) body = body.replace('<header class="hd"><div class="in">', (m) => m + '\n' + BRAND);
   return `<!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
@@ -189,13 +223,13 @@ function page({ title, desc, url, body, jsonld, type = 'article', image }) {
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:image" content="${esc(image || SITE + (url.includes('/Law/') ? 'Law/' : '') + 'og-image.png')}">
 ${image ? '' : '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n'}
-<meta name="theme-color" content="#1D2230">
+<meta name="theme-color" content="${law ? '#1D2230' : '#2B3C5A'}">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..700&family=Noto+Serif+TC:wght@700&display=swap">
-${jsonld ? '<script type="application/ld+json">' + JSON.stringify(jsonld).replace(/</g, '\\u003c') + '</script>\n' : ''}<style>${CSS}</style>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..700${law ? '&family=Noto+Serif+TC:wght@700' : ''}&display=swap">
+${jsonld ? '<script type="application/ld+json">' + JSON.stringify(jsonld).replace(/</g, '\\u003c') + '</script>\n' : ''}<style>${law ? LAW_CSS : CSS}</style>
 </head>
 <body>
 ${body}

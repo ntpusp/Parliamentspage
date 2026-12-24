@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="建議報告｜國立臺北大學三峽校區學生議會">
 <meta name="twitter:card" content="summary_large_image">
 
-<meta name="theme-color" content="#1D2230">
+<meta name="theme-color" content="#2B3C5A">
 <link rel="icon" type="image/png" href="https://ntpusp.github.io/Parliamentspage/favicon.png">
 <link rel="apple-touch-icon" href="https://ntpusp.github.io/Parliamentspage/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,607 +34,73 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..700&family=Noto+Serif+TC:wght@600..700&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..700&display=swap">
+<link rel="stylesheet" href="site.css?v=93">
 <style>
-:root{--ink:#1D2230;--muted:#5A6070;--line:#D9D3C4;--paper:#F7F4EC;--accent:#1F4E9A;
-  --bg:#fff;--text2:#3A4050;--onsolid:#fff;--warn:#7A3200;--warnbg:#FBE6D0;--infobg:#E3ECF9;--infofg:#17407F;
-  --red2:#C2570C;--gray2:#8A8F9C;--grfg:#4A4F5C;--grbg:#E7E5DE;--outbg:#FBFAF7;--orange:#B54708;--ok:#0F6B5C;
-  --dim:#A9A395;--ring:rgba(31,78,154,.2);color-scheme:light}
-/* ====== 夜間模式 ====== */
-html[data-theme="dark"]{--ink:#E6E8EE;--muted:#A0A7B4;--line:#363C4A;--paper:#1F2430;--accent:#8AB4F8;
-  --bg:#13161D;--text2:#C5CAD3;--onsolid:#13161D;--warn:#F4A774;--warnbg:#3A2619;--infobg:#1D2B45;--infofg:#AFCBF7;
-  --red2:#F08A4B;--gray2:#7D8494;--grfg:#C3C8D1;--grbg:#2A2F3A;--outbg:#171A22;--orange:#F0A060;--ok:#62D2B8;
-  --dim:#5E6574;--ring:rgba(138,180,248,.28);color-scheme:dark}
-html{background:var(--bg)}
-.themebtn{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
-.themebtn:hover{background:var(--paper)}
-.themebtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}
-button{font-family:inherit}
-button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.wrap{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,48px) 80px}
-.hint{margin:0;font-size:14px;color:var(--muted)}
-[hidden]{display:none!important}
-h1{margin:0;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC','PMingLiU','MingLiU',serif;font-weight:700;font-size:clamp(34px,6vw,60px);line-height:1.15;letter-spacing:.02em}
-.primary{min-height:52px;margin-top:16px;padding:0 24px;font-size:17px;font-weight:700;color:var(--paper);background:var(--ink);border:2px solid var(--ink);border-radius:4px;cursor:pointer}
-.badge{font-size:14px;font-weight:700;padding:3px 12px;border-radius:4px}
-.av{position:relative;flex:0 0 auto;width:var(--s);height:var(--s);border-radius:50%;background:var(--infobg);color:var(--infofg);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(var(--s) * .42);overflow:hidden}
-.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--paper)}
-.av.person{background:var(--paper);color:var(--muted);align-items:flex-end;box-shadow:inset 0 0 0 1px var(--line)}
-.av.person svg{width:72%;height:72%}
-.empty{border-top:1px solid var(--line);padding:56px 0;text-align:center;font-size:18px;line-height:1.7;color:var(--text2)}
-footer{padding-top:32px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.7;color:var(--muted)}
-a:focus-visible,select:focus-visible,textarea:focus-visible,.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.fld{display:flex;flex-direction:column;gap:8px;min-width:0}
-.fld>label,.fld>.lb{font-size:16px;font-weight:700}
-.in{width:100%;min-height:52px;padding:0 16px;font-size:18px;font-family:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:4px}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-:root{--mk1:#94A1B8;--mk2:#5B6E8B;--mk3:#4F6283}
-html[data-theme="dark"]{--mk1:#7F8DAD;--mk2:#A9B8D6;--mk3:#C9D3E6}
-.appbar{position:sticky;top:0;z-index:40;background:var(--bg);background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
-.ab-in{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,48px);min-height:60px;display:flex;align-items:center;gap:8px 22px}
-.ab-brand{display:flex;align-items:center;gap:10px;margin-right:auto;color:var(--ink);text-decoration:none;min-height:44px}
-.ab-brand svg{flex:0 0 auto}
-.ab-name{display:flex;flex-direction:column;line-height:1.25;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC','PMingLiU',serif}
-.ab-name small{font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--mk2)}
-.ab-name b{font-size:17px;font-weight:700;letter-spacing:.1em;color:var(--mk3)}
-.ab-links{display:flex;gap:4px}
-.ab-links a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:4px;font-size:15px;color:var(--text2);text-decoration:none}
-.ab-links a:hover{background:var(--paper);color:var(--ink)}
-.ab-links a[aria-current]{color:var(--ink);font-weight:700;background:var(--paper)}
-.ab-sec{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:4px;color:var(--ink);font-size:15px;font-weight:500;text-decoration:none}
-.ab-sec:hover{background:var(--ink);color:var(--bg)}
-@media (max-width:820px){.ab-links{display:none}}
-@media (max-width:420px){.ab-sec span{display:none}.ab-sec{padding:0 10px}}
-.tabbar{display:none}
-@media (max-width:640px){
-  body.tabbed{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
-  body.tabbed .tabbar{display:grid}
-  body.tabbed .themebtn{bottom:calc(80px + env(safe-area-inset-bottom,0px));width:44px;height:44px}
-  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:45;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--bg);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-top:3px double var(--ink)}
-  .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:500;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .tabbar [aria-current]{color:var(--ink);font-weight:700}
-  .tabbar [aria-current] svg{stroke-width:2.2}
-  .ab-in{min-height:54px}
-  .ab-name small{font-size:10px}.ab-name b{font-size:15px}
+/* 建議報告頁自己的樣式；共用的在 site.css */
+#rpFind{flex:0 1 620px}
+.tm{padding:44px 0 14px;font-size:17px;font-weight:500;color:var(--muted);border-bottom:1px solid var(--rule)}
+#rpList .cvrow{grid-template-columns:minmax(0,1fr) 316px;align-items:center}
+.sgs{display:flex;flex-direction:column;gap:8px}
+.sgs>span{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.sgs b{margin:0!important;font-weight:500}
+.dps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:0 48px;padding-top:44px}
+.dps>div{padding:24px 0 8px;border-top:1px solid var(--rule)}
+.dps b{display:block;font-size:20px;font-weight:500}
+.dps .w{display:block;margin:2px 0 6px;font-size:15px;color:var(--muted)}
+#rfTabs{margin-top:36px}
+.rh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;margin-top:52px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.rh h2{font-size:26px}.rh span{font-size:15px;color:var(--muted)}
+#rfTabs+.rsec .rh{margin-top:40px}
+.ov{margin-top:28px;padding:22px 28px;background:var(--pale)}
+.ov .k{font-size:15px;color:var(--muted)}.ov p{margin-top:6px;font-size:16px;line-height:1.85;white-space:pre-line}
+.rit{padding-top:32px}
+.rit h3{font-size:20px;line-height:1.6}
+.rit summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--accent);cursor:pointer;list-style:none}
+.rit summary::-webkit-details-marker{display:none}
+.rit summary::before{content:'';width:0;height:0;border-left:7px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.rit details[open]>summary::before{transform:rotate(90deg)}
+.rit summary:hover{text-decoration:underline;text-underline-offset:3px}
+.rit details .rpdoc{padding:4px 0 12px;font-size:16px;line-height:1.85;color:var(--text2)}
+.pt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 48px;padding:24px 0;border-top:1px solid var(--line)}
+.rit>h3+.pt{margin-top:18px}.rit>details+.pt{margin-top:10px}
+.pt .k{font-size:15px;color:var(--muted)}
+.pt .rec p{margin-top:4px;font-size:17px;line-height:1.8;white-space:pre-line}
+.ans{padding:20px 24px;background:var(--pale)}
+.ans .h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:15px;color:var(--muted)}.ans .h b{font-weight:700;color:var(--ink)}
+.ans p{margin-top:8px;font-size:16px;line-height:1.85;white-space:pre-line}
+.ans .pl{display:block;margin-top:6px;font-size:15px;color:var(--muted)}
+.wai{align-self:start;padding:18px 24px;font-size:15px;line-height:1.7;color:var(--muted);border:1px solid var(--line)}.wai b{margin-right:14px;color:var(--ink)}
+.full{display:grid;grid-template-columns:316px minmax(0,1fr);gap:32px 88px;padding-top:44px}
+.toc{align-self:start;font-size:15px}
+.toc .k{display:block;padding-bottom:14px;font-size:16px;color:var(--muted);border-bottom:1px solid var(--line)}
+.toc div{padding:16px 0;border-bottom:1px solid var(--line)}
+.toc b{display:block;margin-bottom:4px;font-size:16px;font-weight:500}
+.toc a{display:flex;align-items:center;min-height:40px;line-height:1.6}
+.doc2{max-width:820px;font-size:17px;line-height:1.9}
+.doc2 .ttl{margin:0;font-size:22px;font-weight:500;line-height:1.65;text-align:center}
+.doc2 .ttl+p:not(.ttl){margin-top:32px}
+.doc2 h3{margin:48px 0 12px;font-size:24px}.doc2 h4{margin:28px 0 8px;font-size:20px;font-weight:500}
+.doc2 .rk{font-weight:700}
+.rpdoc p{margin:0 0 14px}.rpdoc img{display:block;max-height:420px;margin:8px 0 18px}
+.rpdoc ol,.rpdoc ul{margin:0 0 14px;padding-left:1.7em}
+.rpdoc table{display:block;max-width:100%;overflow-x:auto;margin:4px 0 18px;border-collapse:collapse;font-size:15px}
+.rpdoc th{padding:10px 14px 10px 0;font-size:14px;font-weight:500;text-align:left;color:var(--muted);border-bottom:1px solid var(--rule)}
+.rpdoc td{padding:12px 14px 12px 0;vertical-align:top;border-bottom:1px solid var(--line)}
+.pre{margin:0 calc(-1*var(--gut));padding:14px var(--gut);font-size:15px;color:var(--review-fg);background:var(--review-bg)}
+@media (max-width:1100px){#rpList .cvrow{grid-template-columns:minmax(0,1fr) 260px}.full{grid-template-columns:minmax(0,1fr)}.pt{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){
+  .tm{padding:26px 0 10px;font-size:15px}
+  #rpList .cvrow{grid-template-columns:minmax(0,1fr)}
+  .dps{padding-top:0}.dps>div{padding:18px 0 14px;border-top-color:var(--line)}.dps>div:first-child{border-top:0}.dps b{font-size:16px}.dps .w{font-size:14px}
+  #rfTabs{margin-top:10px;border-top:1px solid var(--line)}
+  .rh{margin-top:34px;padding-bottom:10px;gap:2px 16px}.rh h2{font-size:18px}.rh span{font-size:14px}#rfTabs+.rsec .rh{margin-top:20px}
+  .rit{padding-top:20px}.rit h3{font-size:16px}.rit summary{font-size:14px}.rit details .rpdoc{font-size:15px;line-height:1.8}
+  .pt{gap:10px;padding:18px 0}.rit>h3+.pt{margin-top:12px}.rit>details+.pt{margin-top:4px}.pt .k{font-size:14px}.pt .rec p{font-size:15px}
+  .ov{margin-top:18px;padding:16px 18px}.ov p,.ans p{font-size:15px}.ans{padding:16px 18px}.ans .h,.ans .pl{font-size:14px}.wai{padding:14px 18px;font-size:14px}
+  .full{gap:28px;padding-top:22px}.toc .k{font-size:14px;padding-bottom:10px}.toc div{padding:12px 0}.toc b{font-size:15px}
+  .doc2{font-size:15px}.doc2 .ttl{font-size:17px}.doc2 h3{margin-top:32px;font-size:18px}.doc2 h4{margin-top:20px;font-size:16px}.doc2 .ttl+p:not(.ttl){margin-top:20px}
 }
-/* ====== 學生議員（#councillors 名冊、#councillors/姓名 個人頁）・版面參考英國國會議員網站 ====== */
-.clband{display:flex;flex-wrap:wrap;align-items:flex-end;gap:24px 40px;margin-top:28px;padding:36px clamp(20px,4vw,40px);background:var(--ink);color:var(--bg);border-radius:6px}
-.clband .clb-l{flex:1 1 380px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.clband .clb-k{font-size:14px;font-weight:700;letter-spacing:.14em;opacity:.8}
-.clband h1{margin:0;color:var(--bg)}
-.clband p{margin:0;font-size:17px;line-height:1.7;max-width:32em;opacity:.92}
-.clfind{flex:1 1 340px;display:flex;flex-direction:column;gap:8px;padding:20px;background:var(--paper);color:var(--ink);border-radius:4px}
-.clfind label{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:22px;font-weight:700}
-.clfind .hint{font-size:15px;color:var(--text2)}
-.clfind .r{display:flex;gap:8px}
-.clfind select{flex:1 1 auto;min-height:48px;font-size:16px}
-.clfind .primary{margin-top:0;min-height:48px;padding:0 20px;white-space:nowrap;flex:0 0 auto}
-.cllay{display:flex;flex-wrap:wrap;align-items:flex-start;gap:28px 40px;padding-top:28px}
-.clside{flex:1 1 220px;max-width:100%;display:flex;flex-direction:column;gap:20px}
-.clside .in{min-height:48px;font-size:16px}
-.clgrp{display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:12px}
-.clgrp:first-of-type{border-top:3px double var(--ink)}
-.clgt{font-size:15px;font-weight:700;margin-bottom:4px}
-.clopt{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 8px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}
-.clopt:hover{background:var(--paper)}
-.clopt i{flex:0 0 auto;width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
-.clopt[aria-pressed="true"]{font-weight:700}
-.clopt[aria-pressed="true"] i{background:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
-.clopt span{flex:1 1 auto}.clopt small{font-size:14px;color:var(--muted)}
-.clmain{flex:999 1 560px;min-width:0}
-.clhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;padding-bottom:12px;border-bottom:3px double var(--ink)}
-.clhead h2{margin:0;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:28px}
-.clhead span{font-size:15px;color:var(--muted)}
-.clgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:0 24px}
-.clcard{display:flex;align-items:flex-start;gap:16px;padding:16px 8px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
-.clcard:hover{background:var(--paper)}
-.clcard:hover .nm{text-decoration:underline;text-underline-offset:4px}
-.clcard .tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
-.clcard .nm{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:21px;font-weight:700}
-.clcard .st{font-size:15px;font-weight:500}
-.clcard .ps{font-size:14px;font-weight:700;color:var(--infofg)}
-.clcard .cm{font-size:14px;color:var(--muted)}
-.clcard .off{align-self:flex-start;font-size:12px;padding:1px 8px;border-radius:4px;background:var(--grbg);color:var(--grfg)}
-/* 直式照片（名冊）：沒有照片時顯示人像示意圖 */
-.clph{position:relative;flex:0 0 auto;width:72px;height:88px;border-radius:4px;overflow:hidden;background:var(--paper);color:var(--muted);display:flex;align-items:flex-end;justify-content:center;box-shadow:inset 0 0 0 1px var(--line);border-bottom:4px solid var(--ink)}
-.clph svg{width:80%;height:auto}
-.clph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--paper)}
-/* 個人頁 */
-.cvband{align-items:center}
-.cvband .crumb{flex-basis:100%;font-size:14px;opacity:.85}
-.cvband .crumb a{color:inherit;text-underline-offset:3px}
-.cvband .tags{display:flex;flex-wrap:wrap;gap:8px}
-.cvband .tags span{font-size:14px;padding:3px 12px;border-radius:4px;border:1px solid currentColor;opacity:.92}
-.cvband .tags span.on{background:var(--bg);color:var(--ink);border-color:var(--bg);font-weight:700;opacity:1}
-.cvband .av{box-shadow:0 0 0 4px var(--bg)}
-.cvtabs{display:flex;gap:4px;margin-top:16px;padding:0 8px;border-bottom:3px double var(--ink);background:var(--paper);border-radius:4px 4px 0 0;overflow-x:auto;scrollbar-width:none}
-.cvtabs::-webkit-scrollbar{display:none}
-.cvtabs button{flex:0 0 auto;min-height:54px;padding:0 16px;border:0;border-bottom:4px solid transparent;background:transparent;color:var(--text2);font:inherit;font-size:17px;cursor:pointer}
-.cvtabs button[aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink);font-weight:700}
-.cvtabs .pt{margin-left:auto;align-self:center;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap}
-.cvsec{padding-top:28px}
-.cvsec h2{margin:0 0 12px;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:28px}
-.cvtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:20px}
-.cvtile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:24px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.cvtile:hover{background:var(--paper)}
-.cvtile .k{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
-.cvtile .v{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:26px;font-weight:700}
-.cvtile .d{font-size:15px;line-height:1.6;color:var(--text2)}
-.cvtile .g{margin-top:auto;font-size:16px;font-weight:700;color:var(--accent)}
-.cvlist{border-top:3px double var(--ink)}
-.cvrow{display:grid;grid-template-columns:120px minmax(0,1fr) 200px;gap:10px 24px;align-items:center;padding:18px 8px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
-a.cvrow:hover{background:var(--paper)}
-.cvrow .id{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:15px;font-weight:700}
-.cvrow .t{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:20px;font-weight:700;line-height:1.4;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
-.cvrow .m{font-size:14px;color:var(--muted)}
-.cvrow .r{font-size:14px;color:var(--text2)}.cvrow .r b{display:block;font-size:16px;color:var(--ink)}
-.cvterm{display:grid;grid-template-columns:140px minmax(0,1fr);gap:6px 24px;padding:20px 8px;border-bottom:1px solid var(--line)}
-.cvterm .n{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:22px;font-weight:700}
-.cvterm .a{font-size:17px;font-weight:700}.cvterm .b{font-size:16px;color:var(--text2)}.cvterm .c{font-size:14px;color:var(--muted)}
-.cvcon{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:24px;border:2px solid var(--ink);border-radius:4px}
-.cvcon.soft{border:0;background:var(--paper)}
-.cvcon h3{margin:0;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:22px}
-.cvcon p{margin:0;font-size:15px;line-height:1.7;color:var(--text2)}
-.cvcon dl{margin:0;display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;font-size:16px}
-.cvcon dt{font-weight:700;color:var(--muted)}.cvcon dd{margin:0;word-break:break-all}
-.cvcon .primary{margin-top:auto;display:inline-flex;align-items:center;text-decoration:none}
-@media (max-width:700px){.clgrp>div:last-child{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.clgrp .clopt{flex:0 0 auto;white-space:nowrap;border:2px solid var(--line);border-radius:999px;min-height:40px;padding:0 12px}.clgrp .clopt[aria-pressed="true"]{border-color:var(--ink)}.clside{gap:14px}.cvrow{grid-template-columns:1fr}.cvterm{grid-template-columns:1fr}.cvtabs .pt{display:none}.clfind .r{flex-wrap:wrap}}
-.cvvote{display:grid;grid-template-columns:96px minmax(0,1fr) 220px;gap:10px 24px;align-items:center;padding:18px 8px;border-bottom:1px solid var(--line)}
-.vtag{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:4px;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:19px;font-weight:700}
-.cvvote .t{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:19px;font-weight:700;line-height:1.4;color:var(--ink);text-underline-offset:5px}
-.cvvote .m{font-size:14px;color:var(--muted)}.cvvote .r{font-size:14px;color:var(--text2)}.cvvote .r b{color:var(--ink)}
-.cvtbl{width:100%;min-width:520px;border-collapse:collapse;font-size:16px}
-.cvtbl th{text-align:left;padding:12px 8px;font-size:14px;color:var(--muted);border-bottom:3px double var(--ink)}
-.cvtbl td{padding:14px 8px;border-bottom:1px solid var(--line)}
-.cvtbl .vtag{display:inline-flex;min-height:0;padding:3px 12px;font-family:inherit;font-size:14px}
-.cvnote{margin:0 0 16px;font-size:16px;line-height:1.7;color:var(--text2);max-width:44em}
-@media (max-width:700px){.cvvote{grid-template-columns:72px minmax(0,1fr)}.cvvote .r{grid-column:2}.vtag{min-height:52px;font-size:16px}}
-/* ====== 委員會（committees.html 列表、committees.html#委員會名稱 委員會頁）・版面參考英國國會委員會網站 ====== */
-.cmlist{display:flex;flex-direction:column;gap:36px}
-.cmgrp>h2{margin:0;padding-bottom:10px;border-bottom:3px double var(--ink);font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:26px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.cmgrp>h2 small{font-family:'Noto Sans TC',sans-serif;font-size:14px;font-weight:500;color:var(--muted)}
-.cmgrp>p{margin:10px 0 0;font-size:15px;line-height:1.7;color:var(--text2)}
-.cmrow{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px 28px;align-items:center;padding:22px 8px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
-a.cmrow:hover{background:var(--paper)}
-a.cmrow:hover .nm{text-decoration:underline;text-underline-offset:5px}
-.cmrow .l{display:flex;flex-direction:column;gap:6px;min-width:0}
-.cmrow .nm{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:24px;font-weight:700;line-height:1.3}
-.cmrow .en{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--mk2);text-transform:uppercase}
-.cmrow .dt{font-size:15px;line-height:1.65;color:var(--text2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.cmrow .mt{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted)}
-.cmrow .mt b{color:var(--ink)}
-.cmrow .off{align-self:flex-start;font-size:12px;padding:1px 8px;border-radius:4px;background:var(--grbg);color:var(--grfg)}
-#viewList .cllay{flex-direction:column;align-items:stretch;gap:24px}
-#viewList .clside{flex:none;width:100%;flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:16px 24px;padding-bottom:20px;border-bottom:3px double var(--ink)}
-#viewList .clside .fld{flex:1 1 200px}
-#viewList .clside .clgrp{border-top:0;padding-top:0}
-#viewList .clside .clgrp>div:last-child{display:flex;flex-wrap:wrap;gap:6px}
-#viewList .clside .clopt{border:2px solid var(--line);border-radius:999px;min-height:44px;padding:0 14px;white-space:nowrap}
-#viewList .clside .clopt[aria-pressed="true"]{border-color:var(--ink)}
-#viewList .clmain{flex:none;width:100%}
-.cmgone{display:flex;flex-direction:column;gap:4px;margin-top:16px;padding:16px 20px;border-left:6px solid var(--warn);border-radius:4px;background:var(--warnbg);color:var(--warn);font-size:15px;line-height:1.7}
-.cmgone b{font-size:18px}.cmgone a{color:inherit;font-weight:700}
-/* 建議報告分頁 */
-.cmsum{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 20px;font-size:15px;color:var(--text2)}
-.cmsum span{display:inline-flex;align-items:center;gap:6px}
-.sgbadge{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:4px;white-space:nowrap}
-.cmrep{border-top:3px double var(--ink);padding:18px 0 8px;margin-bottom:20px}
-.cmrep-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;padding:0 8px 12px}
-.cmrep-h .k{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
-.cmrep-h h3{margin:4px 0 0;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:22px;line-height:1.4}
-.cmrep-h .d{font-size:14px;color:var(--text2);text-align:right;line-height:1.6}
-.cmsg{border-top:1px solid var(--line)}
-.cmsg:last-child{border-bottom:1px solid var(--line)}
-.cmsg>summary{display:flex;align-items:center;gap:16px;padding:16px 8px;cursor:pointer;list-style:none}
-.cmsg>summary::-webkit-details-marker{display:none}
-.cmsg>summary:hover{background:var(--paper)}
-.cmsg>summary::after{content:'';flex:0 0 auto;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 4px 0 0}
-.cmsg[open]>summary::after{transform:rotate(225deg);margin-top:4px}
-.cmsg .tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
-.cmsg .tx b{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:19px;line-height:1.45}
-.cmsg .tx small{font-size:14px;color:var(--muted)}
-.cmbody{margin:0 8px 16px;border:1px solid var(--line);border-radius:4px}
-.cmbody>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 16px;font-weight:700;color:var(--accent)}
-.cmbody>div{padding:4px 20px 20px;font-size:16px;line-height:1.85;white-space:pre-line}
-.cmrps{padding:0 0 4px}
-.cmrps-t{padding:0 8px 8px;font-size:14px;font-weight:700;color:var(--muted)}
-.cmsg .rp{margin:0 8px 16px;padding:16px 18px;border-radius:4px;background:var(--paper)}
-.cmsg .rp p{margin:0;font-size:16px;line-height:1.75;white-space:pre-line}
-.cmsg .rp h4{color:var(--ink);font-size:15px}
-@media (max-width:700px){.cmrep-h .d{text-align:left}.cmsg>summary{gap:10px;padding:14px 4px}.cmsg .tx b{font-size:17px}}
-.cmcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:20px;margin-top:16px}
-.cmcard{display:flex;flex-direction:column;gap:10px;padding:24px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink);text-decoration:none;min-height:100%}
-.cmcard:hover{background:var(--paper)}
-.cmcard:hover .nm{text-decoration:underline;text-underline-offset:5px}
-.cmcard.former{border-color:var(--line);border-style:dashed}
-.cmcard .en{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mk2);text-transform:uppercase;min-height:1em}
-.cmcard .nm{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:26px;font-weight:700;line-height:1.3}
-.cmcard .dt{font-size:15px;line-height:1.65;color:var(--text2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.cmcard .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:auto}
-.cmcard .st span{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted)}
-.cmcard .st b{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:20px;color:var(--ink);white-space:nowrap}
-.cmcard .ft{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.cmcard .g{font-size:16px;font-weight:700;color:var(--accent);white-space:nowrap}
-.cmcard .off{align-self:flex-start;font-size:12px;padding:1px 8px;border-radius:4px;background:var(--grbg);color:var(--grfg)}
-.cmcard .tag{align-self:flex-start;font-size:12px;padding:1px 8px;border-radius:4px;background:var(--infobg);color:var(--infofg);font-weight:700}
-.cmch{display:flex;align-items:center;gap:12px;min-width:0}
-.cmch .k{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
-.cmch b{display:block;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:19px}
-.cmch small{display:block;font-size:13px;color:var(--muted)}
-.cmfind .res{display:flex;flex-direction:column;gap:6px;margin-top:4px;font-size:15px;line-height:1.6}
-.cmfind .res a{font-weight:700;color:var(--accent)}
-.cmup{margin-top:40px}
-.cmmt{display:grid;grid-template-columns:96px minmax(0,1fr) 230px;gap:10px 24px;align-items:center;padding:18px 8px;border-bottom:1px solid var(--line)}
-.cmday{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:76px;border:2px solid var(--ink);border-radius:4px;line-height:1.1}
-.cmday small{font-size:13px;font-weight:700;color:var(--muted)}
-.cmday b{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:30px}
-.cmday.past{border-color:var(--line);color:var(--text2)}
-.cmmt .t{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:20px;font-weight:700;line-height:1.4;color:var(--ink)}
-.cmmt a.t{text-underline-offset:5px}
-.cmmt .m{font-size:14px;color:var(--muted);line-height:1.6}
-.cmmt .r{font-size:14px;color:var(--text2);display:flex;flex-direction:column;gap:4px}
-.cmmt .r b{color:var(--ink)}
-.cmmt details{grid-column:2/-1;font-size:14px}
-.cmmt summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px;display:inline-flex;align-items:center}
-.cmmt .who{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.cmmt .who span{display:inline-flex;align-items:center;gap:6px}
-.cmmt .who .vtag{display:inline-flex;min-height:0;padding:2px 10px;font-family:inherit;font-size:13px}
-/* 委員會頁 */
-.cmband .clb-l{gap:12px}
-.cmband .en{font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
-.cmchair{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:10px;color:inherit;text-decoration:none;text-align:center}
-.cmchair .av{box-shadow:0 0 0 4px var(--bg)}
-.cmchair>span:last-child{display:flex;flex-direction:column;gap:2px}
-.cmtiles{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
-.cmchair span.k{font-size:13px;font-weight:700;letter-spacing:.14em;opacity:.8}
-.cmchair b{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:22px}
-a.cmchair:hover b{text-decoration:underline;text-underline-offset:4px}
-.cmcols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px 40px;align-items:start;padding-top:32px}
-.cmcols h2{margin:0 0 12px;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:26px}
-.cmduty{margin:0;padding:0;list-style:none;border-top:3px double var(--ink);counter-reset:d}
-.cmduty li{counter-increment:d;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px 8px;border-bottom:1px solid var(--line);font-size:17px;line-height:1.75}
-.cmduty li::before{content:counter(d);font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:24px;font-weight:700;color:var(--mk2);line-height:1.2}
-.cmaside{display:flex;flex-direction:column;gap:20px}
-.cmbox{padding:22px;border-radius:4px;background:var(--paper);display:flex;flex-direction:column;gap:10px}
-.cmbox h3{margin:0;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:20px}
-.cmbox p{margin:0;font-size:15px;line-height:1.7;color:var(--text2)}
-.cmchips{display:flex;flex-wrap:wrap;gap:8px}
-.cmchips span,.cmchips a{font-size:15px;padding:4px 12px;border-radius:4px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);text-decoration:none}
-.cmchips a:hover{background:var(--ink);color:var(--bg)}
-.cmsegs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-.cmsegs button{min-height:40px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
-.cmsegs button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg);font-weight:700}
-.cmsegs button small{margin-left:6px;opacity:.75}
-.cmlead{display:flex;align-items:center;gap:24px;padding:24px;margin-bottom:8px;border:2px solid var(--ink);border-radius:4px;color:var(--ink);text-decoration:none}
-a.cmlead:hover{background:var(--paper)}
-a.cmlead:hover .nm{text-decoration:underline;text-underline-offset:5px}
-.cmlead .clph{width:112px;height:136px}
-.cmlead .tx{display:flex;flex-direction:column;gap:6px;min-width:0}
-.cmlead .k{font-size:14px;font-weight:700;letter-spacing:.14em;color:var(--muted)}
-.cmlead .nm{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:30px;font-weight:700}
-.cmlead .st{font-size:16px;color:var(--text2)}
-.clcard .at{font-size:13px;color:var(--muted)}
-.cmrole{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:4px;background:var(--infobg);color:var(--infofg);margin-left:6px;vertical-align:2px}
-@media (max-width:820px){.cmcols{grid-template-columns:1fr}}
-@media (max-width:700px){.cmrow{grid-template-columns:1fr}.cmmt{grid-template-columns:72px minmax(0,1fr)}.cmmt .r{grid-column:2}.cmmt details{grid-column:1/-1}.cmday b{font-size:24px}.cmday{min-height:64px}.cmlead{gap:16px;padding:16px}.cmlead .clph{width:84px;height:104px}.cmlead .nm{font-size:24px}.cmchair{flex-direction:row;text-align:left}.cmchair .av{--s:72px!important}}
-
-/* 沒有照片時的示意圖（flork.png／夜間 flork-dark.png，去背；底色同照片框的米黃色） */
-.nf{position:absolute;inset:0;background:var(--paper) url(https://ntpusp.github.io/Parliamentspage/flork.png) 50% 100%/86% auto no-repeat;pointer-events:none}
-html[data-theme="dark"] .nf{background-image:url(https://ntpusp.github.io/Parliamentspage/flork-dark.png)}
-.av .nf{background-size:72% auto;background-position:50% 100%}
-
-/* ====== 建議報告（reports.html 列表、reports.html#報告編號 單份報告）・版面參考英國國會委員會報告與政府回應 ====== */
-.rpbadge{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:4px;white-space:nowrap}
-.rpfilters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 20px;margin-top:24px}
-.rpfilters .fld{flex:1 1 180px}.rpfilters .fld.q{flex:2 1 260px}
-.rpfilters .in{min-height:48px;font-size:16px}
-.rppills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.rppill{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
-.rppill[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg);font-weight:700}
-.rpterm{padding:20px 8px 8px;font-size:15px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line)}
-.rprow{display:grid;grid-template-columns:110px minmax(0,1fr) 250px;gap:12px 28px;align-items:start;padding:22px 8px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
-a.rprow:hover{background:var(--paper)}
-a.rprow:hover .t{text-decoration-thickness:2px}
-.rprow .id{display:flex;flex-direction:column;gap:4px}
-.rprow .id b{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:17px}
-.rprow .id span,.rprow .m{font-size:14px;color:var(--muted)}
-.rprow .mid{display:flex;flex-direction:column;gap:8px;min-width:0}
-.rprow .t{font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:21px;font-weight:700;line-height:1.4;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
-.rprow .ch{font-size:15px;line-height:1.65;color:var(--text2)}.rprow .ch b{color:var(--ink)}
-.rprow .st{display:flex;flex-direction:column;gap:8px}
-.rpst{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:4px;font-size:14px;font-weight:700}
-.rpst b{font-size:15px}
-.rpband .crumb{font-size:14px;opacity:.85}.rpband .crumb a{color:inherit;text-underline-offset:3px}
-.rpband h1{font-size:clamp(30px,4.6vw,44px)}
-.rpband .meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;opacity:.92}
-.rpdepts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));border-bottom:1px solid var(--line)}
-.rpdepts>div{padding:16px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border-right:1px solid var(--line)}
-.rpdepts>div:last-child{border-right:0}
-.rpdepts b{font-size:16px}.rpdepts span.w{font-size:14px;color:var(--muted)}
-.rpsec{margin-top:32px}
-.rpsec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;padding:0 8px 10px;border-bottom:3px double var(--ink)}
-.rpsec-h h2{margin:0;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:28px}
-.rpsec-h span{font-size:15px;color:var(--muted)}
-.rpov{margin:16px 8px 0;padding:16px 20px;background:var(--paper);border-radius:4px;display:flex;flex-direction:column;gap:6px}
-.rpov .k{font-size:14px;font-weight:700;color:var(--muted)}.rpov p{margin:0;font-size:16px;line-height:1.8;white-space:pre-line}
-.rpit{padding:22px 8px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
-.rpit h3{margin:0;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:21px;line-height:1.45}
-.rpwhy>summary{display:inline-flex;align-items:center;min-height:40px;font-size:15px;font-weight:700;color:var(--accent);cursor:pointer}
-.rpwhy .rpdoc{margin-top:8px;font-size:16px;line-height:1.85;color:var(--text2)}
-.rppt{display:flex;flex-direction:column;gap:10px}
-.rprec{padding:16px 20px;border:2px solid var(--ink);border-radius:4px;display:flex;flex-direction:column;gap:6px}
-.rprec .l{font-size:14px;font-weight:700;color:var(--muted)}
-.rprec p{margin:0;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:18px;line-height:1.75}
-.rpans{margin-left:24px;padding:16px 20px;border-radius:4px;background:var(--paper);display:flex;flex-direction:column;gap:8px}
-.rpans .h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.rpans .h b{font-size:16px}.rpans .h .d{font-size:14px;color:var(--muted);margin-left:auto}
-.rpans p{margin:0;font-size:16px;line-height:1.8;white-space:pre-line}
-.rpans .pl{font-size:14px;color:var(--text2)}
-.rpwait{margin-left:24px;padding:14px 20px;border:2px dashed var(--line);border-radius:4px;font-size:15px;color:var(--text2)}
-.rpwait b{color:var(--ink)}
-.rpfull{display:flex;flex-wrap:wrap;gap:28px 48px;padding-top:28px}
-.rptoc{flex:0 0 220px;display:flex;flex-direction:column;align-self:flex-start;position:sticky;top:76px;border-top:3px double var(--ink);padding-top:12px;font-size:15px}
-.rptoc .k{font-size:14px;font-weight:700;color:var(--muted);padding:0 8px 6px}
-.rptoc b{padding:8px 8px 4px}
-.rptoc a{padding:4px 8px 4px 20px;color:var(--text2);text-decoration:none;line-height:1.5}.rptoc a:hover{color:var(--ink);text-decoration:underline}
-.rpdoc p{margin:0 0 14px}.rpdoc img{max-width:100%;max-height:420px;border-radius:4px}
-.rpdoc ol,.rpdoc ul{margin:0 0 14px;padding-left:1.6em}
-.rpdoc table{border-collapse:collapse;margin:4px 0 16px;font-size:15px;width:100%}.rpdoc th{text-align:left;padding:8px;border-bottom:3px double var(--ink);font-size:14px;color:var(--muted)}.rpdoc td{padding:10px 8px;border-bottom:1px solid var(--line)}
-.rpbody{flex:999 1 560px;min-width:0;max-width:46em;font-size:17px;line-height:1.95}
-.rpbody .ttl{margin:0;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:clamp(20px,5.4vw,24px);font-weight:700;text-align:center;line-height:1.6;text-indent:0!important}
-.rpbody .ttl+.ttl+.ttl{margin-bottom:24px}
-.rpbody>p,.rpbody .rpdoc p{text-indent:2em}
-.rpbody h3{margin:32px 0 12px;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:22px;scroll-margin-top:80px}
-.rpbody h4{margin:22px 0 10px;font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;font-size:19px;scroll-margin-top:80px}
-.rpbody .rk{font-weight:700}
-.rpbody ol.pts{margin:0 0 14px;padding-left:3.2em;font-weight:700}
-.rppre{margin-top:20px;padding:14px 18px;border-left:6px solid var(--orange);border-radius:4px;background:var(--warnbg);color:var(--warn);font-size:15px;line-height:1.7}
-@media (max-width:760px){.rprow{grid-template-columns:1fr}.rptoc{display:none}.rpans,.rpwait{margin-left:0}.rpdepts>div{border-right:0;border-bottom:1px solid var(--line)}}
-
-/* 電腦螢幕：整體縮小到 85%，字、按鈕、卡片、間距一起變小，一個畫面看得到更多內容（手機版不受影響） */
-@media (min-width:900px){html{zoom:.85}}
-</style>
-<style>
-/* Inherit the parliament's original light and dark color tokens. */
-:root {
- --surface:var(--bg);--hero:var(--bg);--white:var(--bg);--sun:var(--mk1);--mint:var(--infobg);
- --wash:var(--paper);--brand:var(--ink);--deep:var(--mk3);
- --portal:min(1180px,86%);--serif:'Noto Serif TC','Noto Serif CJK TC','Songti TC','PMingLiU',serif
-}
-:root{--review-bg:#FFF2CA;--review-fg:#804A00;--review-mark:#A56406;--veto-bg:#FCE6EA;--veto-fg:#99233A;--veto-mark:#B32A42}
-html[data-theme="dark"]{--review-bg:#41311B;--review-fg:#FFD589;--review-mark:#F7C36A;--veto-bg:#47232D;--veto-fg:#FFAFBA;--veto-mark:#FF94A7}
-body{-webkit-font-smoothing:antialiased}
-.appbar{background:var(--bg);border:0;box-shadow:0 1px 0 #1D223010;backdrop-filter:none}
-.appbar .ab-in,.portal-in{width:var(--portal);margin:auto;max-width:none;padding:0}
-.ab-in{min-height:80px;gap:12px;justify-content:space-between}
-.ab-brand{margin:0}
-.ab-links{display:flex;gap:clamp(14px,2vw,34px);align-self:stretch}
-.ab-links a{border-radius:0;padding:0;font-size:16px;letter-spacing:.025em;font-weight:500;position:relative}
-.ab-links a:hover,.ab-links a[aria-current]{color:var(--accent);background:none}
-.ab-links a[aria-current]::after{content:'';position:absolute;height:3px;border-radius:2px;left:0;right:0;bottom:14px;background:currentColor}
-.utilities{display:flex;align-items:center;gap:17px}
-#themeBtn,#menuToggle {position:static;box-shadow:none;color:var(--text2);border:0;display:grid;place-items:center;width:38px;height:38px;cursor:pointer;border-radius:50%;background:transparent;padding:0}
-#themeBtn:hover,#menuToggle:hover{background:var(--paper)}
-#menuToggle,.ab-links .smallmenu{display:none}
-.ab-sec{background:var(--brand);color:var(--onsolid);border:0;border-radius:9px;padding:0 18px;min-height:42px;gap:8px;letter-spacing:.04em}
-.ab-sec:hover,.hsearch button:hover{color:var(--onsolid);background:var(--accent)}
-.tabbar{border-top:1px solid var(--line)}
-.tabbar [aria-current]{color:var(--accent)}
-.wrap header{border-bottom:1px solid var(--line);padding-top:36px}
-.wrap :is(.secbtn,.primary,.chip,.form input,.tools input,.agenda input,.agenda textarea){border-radius:8px;border-width:1px}
-
-
-@media(max-width:1230px){
- :root{--portal:90%}
- .ab-links{gap:18px}.ab-links a{font-size:15px}.utilities{gap:10px}
- .updates{gap:4%}
-}
-@media(max-width:1080px){
- #menuToggle,.ab-links.open .smallmenu{display:flex;align-items:center;justify-content:center}
- .ab-in{min-height:70px}.ab-links{display:none}
- .ab-links.open{display:grid;position:absolute;left:0;right:0;top:100%;padding:10px 5% 20px;grid-template-columns:1fr 1fr;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 15px 20px #1D223014;gap:0 16px;max-height:72vh;overflow:auto}
- .ab-links.open a,.ab-links.open .smallmenu{justify-content:start;min-height:48px;border-bottom:1px solid var(--line)}
- .ab-links a[aria-current]::after{display:none}
- .updates{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
- .record{gap:10px}.record time{font-size:13px}
-}
-@media(max-width:850px){
- .updates{grid-template-columns:100%;gap:36px}
- .hsearch label{padding:0 8px}.hsearch button{padding:0 14px}
- .shortcuts{padding:16px 0}.shortcuts a{font-size:15px;gap:6px}.shortcuts svg{width:48px;height:48px}
-}
-@media(max-width:720px){
- .campus>.portal-in{padding:36px 0 58px}
- .ab-in{min-height:66px}
- .utilities{gap:4px}.ab-sec{padding:0 10px;min-height:36px;font-size:14px}
- .campus h1{font-size:clamp(26px,9.25vw,46px);letter-spacing:.035em;margin:9px 0 8px}
- .campus p{font-size:clamp(12px,3.7vw,16px);line-height:1.7;letter-spacing:0}
- 
- .hsearch{margin-top:20px;width:100%;padding:5px;border-radius:11px}
- .hsearch input{min-height:42px;font-size:16px}.hsearch input::placeholder{font-size:14px}.hsearch label{gap:6px}.hsearch button{font-size:14px;padding:0 12px}
- .shortcuts{grid-template-columns:repeat(3,1fr);row-gap:16px;padding:18px 0;margin-top:-24px;border-radius:14px}
- .shortcuts a:nth-child(4)::before{display:none}.shortcuts a{min-height:76px;gap:5px}
- .shortcuts svg{width:45px;height:45px}
- .section-head{padding-bottom:12px}.section-head h2{font-size:22px;gap:8px}.section-head h2 svg{width:23px}
- .section-head a{font-size:14px;gap:5px}
- .updates,.portal-news,.nextmt:not([hidden]){margin-top:32px}
- #recentBills .record{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;padding:16px 0}
- #recentBills .record .summary{grid-row:2;grid-column:1/4}
- #recentBills .record .summary>span{white-space:normal}
- .record .status{font-size:13px;grid-row:1;padding:2px 7px}
- .record time{grid-row:1;grid-column:2}
- .portal-foot{margin-top:40px}
- .portal-foot .portal-in>div{gap:8px 16px}
-}
-@media(max-width:490px){.ab-sec{display:none}.ab-links.open a{font-size:15px}}
-@media(max-width:370px){.hsearch label svg{display:none}.hsearch input::placeholder{font-size:12px}.hsearch label{padding:0 4px}.campus p{font-size:12px}}
-@media(prefers-reduced-motion:reduce){.shortcuts svg{transition:none}}
-
-/* 議會服務共用內頁 */
-:root{--edge:#D7DDE7;--soft:#F5F7FB;--inner-shadow:0 4px 18px #1D223009;--ui:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}
-html[data-theme=dark]{--edge:#394252;--soft:#1C222F;--inner-shadow:none}
-body>.wrap,#viewBill>.wrap,#viewBill .bp-in,#app>.wrap{width:var(--portal);max-width:none;padding-inline:0;margin-inline:auto}
-body>.wrap>header{padding:32px 0 26px;gap:12px;border-bottom:1px solid var(--edge);text-align:left}
-.wrap>header h1,.clband h1{font:700 clamp(36px,3.55vw,50px)/1.32 var(--serif);letter-spacing:.045em;color:var(--ink);margin:0}
-.wrap header .intro,.clband .clb-l>p{max-width:49em;line-height:1.85;font-size:17px;color:var(--text2);opacity:1}
-.appbar~.wrap .topbar,.appbar~.wrap .topbar:has(.trail){display:flex;justify-content:space-between;gap:10px;margin-bottom:5px}
-.trail,.bp-crumb{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.5;color:var(--muted);min-height:32px}
-.trail a,.bp-crumb a{color:var(--accent);text-decoration:none}
-.trail a:hover,.bp-crumb a:hover{text-decoration:underline}
-.trail span{color:var(--mk1);font:20px Arial}
-.wrap .secbtn,#viewBill .bp-back{border:1px solid var(--edge);border-radius:8px;color:var(--text2);min-height:40px;padding-inline:15px;font-size:15px;background:var(--bg);text-decoration:none;cursor:pointer}
-.wrap .secbtn:hover,#viewBill .bp-back:hover,.wrap .chip:hover:not([aria-pressed=true]){background:var(--soft);color:var(--accent);border-color:var(--mk1)}
-.wrap .secbtn.del{color:var(--orange)}
-.wrap .topbtns:empty{display:none}
-.wrap .primary,.wrap button.primary{border-radius:9px;border:1px solid var(--ink);color:var(--bg);background:var(--ink);cursor:pointer}
-.wrap .primary:hover:not(:disabled){background:var(--accent);border-color:var(--accent)}
-.wrap :is(input.in,select.in,textarea.in,.form input,.agenda input,.agenda textarea,.tools input[type=search]){background:var(--bg);border:1px solid var(--mk1);border-radius:9px;min-width:0;font-size:16px;color:var(--ink);box-shadow:0 2px 4px #1d223006}
-.wrap :is(input,select,textarea):focus-visible,#viewBill button:focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-color:var(--accent)}
-.wrap .tools{padding:0;margin:26px 0 0;gap:16px}
-.wrap .tools>div:first-child{max-width:680px;position:relative}
-.tools>div:first-child .q{font-size:16px;display:flex;align-items:center;gap:8px}
-.tools .q svg{color:var(--accent);width:20px}
-.wrap .tools input[type=search]{min-height:52px;padding-inline:16px;width:100%;border-color:var(--edge);box-shadow:var(--inner-shadow)}
-.tools .row,.tools .row .row{gap:8px}
-.wrap .tools .row>.tag{flex-basis:48px;line-height:36px;color:var(--text2);font-size:15px}
-.wrap .tools .chip,.wrap .row .chip{font-size:14px;min-height:36px;border:1px solid var(--edge);border-radius:8px;padding:0 14px;line-height:1.4}
-.wrap .chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
-.wrap .tools .count{padding:10px 0 7px;font-weight:500}
-.wrap .brow{padding:23px 4px;border-color:var(--edge);gap:14px 26px}
-.wrap .brow:hover,.wrap .clcard:hover,.wrap .cmrow:hover{background:var(--soft)}
-.wrap .brow .bt{font-size:21px;line-height:1.55}
-.wrap .brow .head{gap:8px 14px}
-.wrap .brow .id,.wrap .brow .meta,.wrap .brow .cat{font-size:14px;color:var(--muted)}
-.wrap .badge{font-size:14px;border-radius:6px;padding:4px 10px;font-weight:500;white-space:nowrap}
-.wrap .brow .cur{font-size:14px}
-.wrap .brow .br{min-width:0}
-.wrap .empty,#newsMsg:not(:empty){text-align:left;padding:24px;color:var(--muted);border:1px solid var(--edge);border-radius:12px;background:var(--soft);font-size:16px}
-#newsMsg:empty,#newsAll:empty{display:none}
-#newsAll li{padding:19px 0;border-color:var(--edge)}
-#newsAll .tg,#homeNewsList .tg{border-radius:6px;padding:3px 9px}
-#viewBill{--bpbg:var(--bg);--bpfg:var(--ink);--bpsub:var(--text2);--bpcrumb:var(--muted)}
-#viewBill .bp-head{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--edge)}
-#viewBill .bp-in{padding-top:28px}
-#viewBill .bp-head h1{font-size:clamp(27px,3.1vw,42px);margin:19px 0 12px;line-height:1.5;letter-spacing:.025em}
-#viewBill .bp-bar{border-color:var(--edge)}
-#viewBill .bp-sec h2,#viewBill .ppl .pt{font-size:23px}
-#viewBill .bp-side .bp-card,.wrap .pp,.wrap .bp-pn{border:1px solid var(--edge);border-radius:13px;background:var(--bg);box-shadow:var(--inner-shadow)}
-#viewBill .bp-side .bp-card{padding:22px}
-#viewBill .bp-tabs button{border-radius:0;border-bottom:3px solid transparent;color:var(--muted)}
-#viewBill .bp-tabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent)}
-#viewBill .bp-tabs button:hover{background:var(--soft)}
-#viewBill .bp-main,#viewBill .bp-side{min-width:0;overflow-wrap:anywhere}
-#viewBill .bp-crumb a:focus-visible{outline-color:var(--accent)}
-.wrap .form{max-width:440px;padding-top:24px}
-.wrap .form .err:empty{display:none}
-.wrap .form label{margin-top:10px}
-.wrap .form .primary{margin-top:20px}
-.wrap .fgrid{gap:36px 52px}
-.wrap .fgrid>*{min-width:0}
-.wrap .notice,.wrap .side,.wrap .note{background:var(--soft);color:var(--text2);border-radius:10px;line-height:1.85}
-.wrap .notice{padding:18px 22px}
-.wrap .rad button{border-radius:8px;border-width:1px}
-.wrap .card,.wrap .clsecard,.wrap .secopt{border:1px solid var(--edge);border-radius:14px;box-shadow:var(--inner-shadow)}
-.wrap .card{min-height:230px;padding:25px}
-.wrap .card h2{font-size:24px}
-.wrap .card .ic{width:46px;height:46px;background:var(--soft);color:var(--mk3);border-radius:10px}
-.wrap .card:hover{border-color:var(--mk1);background:var(--soft)}
-#viewPetition .mqbar{position:static;padding:0;margin:24px 0 0}
-#viewPetition .marquee{background:var(--soft);color:var(--text2);border-radius:8px;font-weight:500;font-size:15px;white-space:normal}
-#viewPetition .marquee span{animation:none;display:block;padding:14px 18px;line-height:1.75;white-space:normal}
-#viewPetition .side{position:static;align-self:start}
-.wrap .clband{margin:0;padding:42px 0 32px;border-radius:0;background:var(--bg);color:var(--ink);border-bottom:1px solid var(--edge);align-items:center}
-.wrap .clband .clb-k,.wrap .clband .en,.wrap .clband .crumb,.wrap .clband .crumb a{color:var(--accent);opacity:1}
-.wrap .clband .clb-l>p{max-width:38em}
-.wrap .clband .clfind{border-radius:13px;background:var(--bg);border:1px solid var(--edge);max-width:460px;box-shadow:var(--inner-shadow);min-width:0}
-.wrap .clfind .r select{width:0}
-.wrap .clfind .res:empty{display:none}
-.wrap .clhead,.wrap .cmgrp>h2{border-bottom:1px solid var(--edge)}
-.wrap .clhead h2,.wrap .cmgrp>h2{font-size:24px}
-.wrap .clside{max-width:260px}
-.wrap .clph{border-radius:9px}
-.wrap .clcard,.wrap .cmrow{border-color:var(--edge)}
-.wrap .clband .tags>*{color:var(--text2);background:var(--soft);border-color:var(--edge)}
-.wrap .clband .clb-l a{color:var(--accent)}
-.wrap .clband .clb-l .tags a{color:var(--accent)}
-.wrap .clband .clb-l *{text-shadow:none}
-@media(min-width:900px){
- .wrap .fgrid:has(>.side){grid-template-columns:minmax(0,1.85fr) minmax(270px,1fr)}
- .wrap .tools{gap:12px}
- .wrap .tools>div:first-child{margin-bottom:7px}
-}
-@media(max-width:880px){
- .wrap .clside{max-width:100%}
- .wrap .clband .clfind{max-width:none}
- .wrap .brow .bt{font-size:19px}
- #viewBill .bp-grid{display:flex;flex-direction:column;gap:0}
- #viewBill .bp-main,#viewBill .bp-side{flex:auto;width:100%}
- #viewBill .bp-side{order:1}
- .wrap .fgrid{grid-template-columns:minmax(0,1fr)}
-}
-@media(max-width:720px){
- body>.wrap>header,.wrap .clband{padding:23px 0 22px;gap:12px}
- .wrap>header h1,.clband h1{font-size:32px}
- .wrap header .intro,.clband .clb-l>p{font-size:15px;line-height:1.75}
- .wrap .clband .clfind{padding:16px;margin-top:5px}
- .wrap .clfind label{font-size:19px}
- .wrap .clband .clfind .hint{font-size:14px}
- .wrap .tools{margin-top:20px}
- .wrap .tools .row>.tag{flex-basis:34px;font-size:14px}
- .wrap .tools .row .chip{padding:0 10px;min-height:36px;font-size:14px}
- .wrap .brow{grid-template-columns:minmax(0,1fr);gap:12px;padding:20px 0}
- .wrap .brow .chev{display:none}
- .wrap .brow .br{width:100%;max-width:none}
- .wrap .brow .meta{gap:3px 12px}
- .wrap .brow .id{font-size:13px}
- .wrap .brow .bt{font-size:18px}
- .wrap .notice{padding:16px}
- .wrap .secbtn,#viewBill .bp-back{font-size:14px;padding-inline:11px;min-height:38px}
- .wrap .fgrid{padding-top:22px}
- #viewBill .bp-in{padding-top:20px}
- #viewBill .bp-head h1{font-size:25px}
- #viewBill .bp-bar .sbtns{flex-wrap:wrap}
- .wrap .form{padding-top:15px}
- .wrap .topbtns{gap:8px}
- .wrap .clband .r{min-width:0}
-}
-
-html{zoom:1}
-.appbar~.wrap>header>.topbar:has(.trail){display:flex!important}
-.wrap #q,.wrap #hq{min-height:52px;font-size:16px;padding-inline:16px;border:1px solid var(--mk1);border-radius:10px;box-shadow:var(--inner-shadow)}
-.wrap #q:focus,.wrap #hq:focus{outline:3px solid var(--ring);border-color:var(--accent)}
-.wrap #q::placeholder,.wrap #hq::placeholder{font-size:16px}
-.clband :is(.clb-k,.tags,.en,.crumb) a{color:var(--accent)}
-@media(max-width:720px){.wrap #q::placeholder,.wrap #hq::placeholder{font-size:14px}.wrap .clside{width:100%;min-width:0}.wrap .topbar .trail{font-size:13px;gap:5px}}
-
-#viewList .clside{max-width:100%;border-bottom:1px solid var(--edge)}
-#viewList .cmcard{border-width:1px;border-color:var(--edge);border-radius:12px;box-shadow:var(--inner-shadow)}
-#viewList .cmcard:hover{background:var(--soft);border-color:var(--mk1)}
-#viewList .cmcard .nm{font-size:23px}
-#viewCouncillors .clph,.clband .av.person{display:flex}
-#viewCouncillors .clph{width:78px;height:98px;flex-shrink:0;border:1px solid var(--edge);box-shadow:none;border-radius:8px}
-.clph img,.av.person img{object-position:center 20%}
-#viewCouncillors .cllead a .tx{min-width:0}
-#viewCouncillors .cllead a{gap:14px}
-#viewCouncillors .cllead .sp .clph{box-shadow:none}
-@media(max-width:1100px){#viewCouncillors .cllead{grid-template-columns:1fr}}
-@media(max-width:720px){#viewCouncillors .clph{width:68px;height:85px}.wrap .cvband .av.person{--s:116px!important}}
-@media(max-width:420px){#viewCouncillors .cllead a{padding:12px;gap:10px}#viewCouncillors .cllead .k em{display:none}#viewCouncillors .cllead .go{font-size:13px;padding:0 8px}}
-#viewCouncillors .cllead a{background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:12px}
-#viewCouncillors .cllead a :is(.nm,.go,.ps,.seat,.st,.kd,.en,.tx,.name,span){color:var(--ink)}
-#viewCouncillors .cllead a .go{color:var(--accent);background:var(--soft)}
-#viewCouncillors .clcard{padding:20px 0}
-#viewCouncillors .cllead a:hover{background:var(--soft)}
-#viewCouncillors .cllead .sp:after{display:none}
-
-#viewCouncillors .cllead .k em{color:var(--text2)}
-.wrap .fgrid>.f{grid-column:auto}
-.wrap .fgrid:not(:has(>.side))>.f{grid-column:1/-1}
-.wrap .fgrid>.side{background:var(--soft);border:1px solid var(--edge);border-radius:12px}
-.wrap .fgrid>.side>ol{padding-left:1.6em}
-
-
 </style>
 </head>
 <body class="tabbed">
@@ -654,7 +120,7 @@ html{zoom:1}
     <div class="utilities">
       <button type="button" class="themebtn" id="themeBtn" aria-label="切換夜間模式" aria-pressed="false"></button>
       <a class="ab-sec" href="index.html#member" data-ab="member" aria-label="會內系統"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.2" r="3.7"/><path d="M4.7 20c0-3.8 2.9-6 7.3-6s7.3 2.2 7.3 6z"/></svg><span>會內系統</span></a>
-      <button type="button" id="menuToggle" aria-expanded="false" aria-controls="menuLinks" aria-label="開啟選單"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <button type="button" id="menuToggle" aria-expanded="false" aria-controls="menuLinks" aria-label="開啟選單"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>選單</button>
     </div>
   </div>
 </nav>
@@ -664,36 +130,29 @@ html{zoom:1}
 
 <!-- ====== 建議報告：列表（reports.html）與單份報告（reports.html#R26-001、#R26-001/full） ====== -->
 <div class="wrap" id="viewList">
-  <section class="clband">
-    <div class="clb-l">
-      <div class="clb-k">組織職權行使法第 34 條之 1</div>
+  <section class="band">
+    <div class="txt">
+      <nav aria-label="導覽路徑"><ol class="crumb"><li><a href="committees.html">委員會</a></li><li aria-hidden="true">›</li><li>建議報告</li></ol></nav>
       <h1>建議報告</h1>
-      <p>委員會向所監督的部門提出建議報告。報告按受建議部門分章，各部門於報告日起一個月內逐點回覆採納情形與說明；採納的建議會持續更新辦理情形。</p>
+      <p>委員會向所監督的部門提出建議報告，各部門於報告日起一個月內逐點回覆；採納的建議會持續更新辦理情形。</p>
     </div>
+    <form class="bsearch" id="rpFind" role="search" aria-label="查詢報告"><input id="rpQ" type="search" aria-label="搜尋報告" placeholder="報告編號、標題或建議內容" autocomplete="off"><button type="submit">查詢報告</button></form>
   </section>
-  <div class="rpfilters">
-    <div class="fld q"><label for="rpQ">搜尋</label><input class="in" id="rpQ" type="search" placeholder="報告編號、標題或建議內容" autocomplete="off"></div>
-    <div class="fld"><label for="rpCom">委員會</label><select class="in" id="rpCom"></select></div>
-    <div class="fld"><label for="rpDept">受建議部門</label><select class="in" id="rpDept"></select></div>
-  </div>
-  <div class="rppills" role="group" aria-label="回覆狀態" id="rpPills"></div>
-  <main id="rpMain" tabindex="-1">
-    <div class="clhead" style="margin-top:28px"><h2>報告</h2><span id="rpCount"></span></div>
+  <main class="main" id="rpMain" tabindex="-1">
+    <div class="fbar" style="border-bottom:0;padding-bottom:0">
+      <div class="tabs" role="group" aria-label="回覆狀態" id="rpPills"></div>
+      <div class="fsel"><label>委員會<select class="sel" id="rpCom"></select></label><label>受建議部門<select class="sel" id="rpDept"></select></label></div>
+    </div>
+    <p class="count" id="rpCount" aria-live="polite"></p>
     <div id="rpList"><div class="empty">載入中…</div></div>
+    <p class="pnote">依組織職權行使法第 34 條之 1 辦理。報告由議會秘書處發布，回覆由受建議部門在會內系統填寫。</p>
   </main>
-  <footer>
-    <div>建議報告由議會秘書處發布，回覆由受建議部門在議會服務的會內系統填寫。</div>
-    <div>資料有誤請洽學生議會秘書處：ntpuscs@gmail.com</div>
-  </footer>
 </div>
 
 <div class="wrap" id="viewRep" hidden>
   <div id="rpBody"></div>
-  <footer>
-    <div>建議報告由議會秘書處發布，回覆由受建議部門在議會服務的會內系統填寫。</div>
-    <div>資料有誤請洽學生議會秘書處：ntpuscs@gmail.com</div>
-  </footer>
 </div>
+<footer class="foot"><span>國立臺北大學三峽校區學生議會</span><span class="r"><a href="mailto:ntpuscs@gmail.com">秘書處 ntpuscs@gmail.com</a></span></footer>
 
 <script>
 const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwZE63WWksqAi3wLooESVdFFwMyEpqEZIn5ez6EA-OaHtRznH0bFEANbFFrJDreazoR/exec';
@@ -704,11 +163,10 @@ const todayKey = () => { const t = new Date(); return t.getFullYear() + '-' + pa
 const slashD = (iso) => String(iso || '').replace(/-/g, '/');
 const NUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十'];
 const cnNum = (n) => { n = +n; const d = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']; if (!(n > 0 && n < 100)) return String(n); return (n >= 20 ? d[Math.floor(n / 10)] + '十' : n >= 10 ? '十' : '') + d[n % 10]; };
-const LOOK = { '採納': ['color-mix(in srgb,var(--ok) 16%,var(--bg))', 'var(--ok)'], '部分採納': ['var(--infobg)', 'var(--infofg)'], '不採納': ['var(--warnbg)', 'var(--warn)'], '研議中': ['var(--grbg)', 'var(--grfg)'],
-  '已回覆': ['color-mix(in srgb,var(--ok) 16%,var(--bg))', 'var(--ok)'], '已回覆（整體回應）': ['color-mix(in srgb,var(--ok) 16%,var(--bg))', 'var(--ok)'], '待補回覆': ['var(--infobg)', 'var(--infofg)'], '待回覆': ['var(--infobg)', 'var(--infofg)'],
+const LOOK = { '採納': ['var(--okbg)', 'var(--ok)'], '部分採納': ['var(--infobg)', 'var(--infofg)'], '不採納': ['var(--warnbg)', 'var(--warn)'], '研議中': ['var(--grbg)', 'var(--grfg)'],
+  '已回覆': ['var(--okbg)', 'var(--ok)'], '已回覆（整體回應）': ['var(--okbg)', 'var(--ok)'], '待補回覆': ['var(--infobg)', 'var(--infofg)'], '待回覆': ['var(--infobg)', 'var(--infofg)'],
   '逾期未回覆': ['var(--warnbg)', 'var(--warn)'], '無回覆義務': ['var(--grbg)', 'var(--grfg)'] };
-const badge = (st, txt) => { const c = LOOK[st] || LOOK['待回覆']; return '<span class="rpbadge" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(txt || st) + '</span>'; };
-const boxStyle = (st) => { const c = LOOK[st] || LOOK['待回覆']; return 'background:' + c[0] + ';color:' + c[1]; };
+const badge = (st, txt) => { const c = LOOK[st] || LOOK['待回覆']; return '<span class="badge" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(txt || st) + '</span>'; };
 
 /* 說明欄的 HTML：只顯示段落、粗體、斜體、清單、表格、圖片 */
 function clean(html) {
@@ -775,67 +233,63 @@ function fillFilters() {
 }
 function renderList() {
   document.title = '建議報告｜國立臺北大學三峽校區學生議會';
-  $('rpPills').innerHTML = [['all', '全部'], ['wait', '待回覆'], ['ok', '已全部回覆'], ['late', '有部門逾期']].map((x) => '<button type="button" class="rppill" data-st="' + x[0] + '" aria-pressed="' + (F.st === x[0]) + '">' + x[1] + '</button>').join('');
+  $('rpPills').innerHTML = [['all', '全部'], ['wait', '待回覆'], ['ok', '已全部回覆'], ['late', '有部門逾期']].map((x) => '<button type="button" data-st="' + x[0] + '" aria-pressed="' + (F.st === x[0]) + '">' + x[1] + '</button>').join('');
   if (!D.reps) { $('rpList').innerHTML = '<div class="empty">' + esc(D.err || '載入中…') + '</div>'; $('rpCount').textContent = ''; return; }
   const q = F.q.toLowerCase();
   const list = D.reps.filter((r) => (!F.com || r.com === F.com) && (!F.dept || r.chapters.some((ch) => deptLabel(ch) === F.dept)) && (F.st === 'all' || repState(r) === F.st) &&
     (!q || [r.id, r.title, r.com, r.meeting].concat(...r.chapters.map((ch) => [ch.name, deptLabel(ch)].concat(...ch.items.map((it) => [it.title].concat(it.points.map((p) => p.text)))))).join(' ').toLowerCase().indexOf(q) !== -1));
   $('rpCount').textContent = '共 ' + list.length + ' 份・依報告日期排序';
   if (!list.length) { $('rpList').innerHTML = '<div class="empty">' + (D.reps.length ? '沒有符合條件的報告。' : '還沒有建議報告。') + '</div>'; return; }
-  let term = '';
-  $('rpList').innerHTML = list.map((r) => {
-    const head = r.term !== term ? '<div class="rpterm">第 ' + esc(r.term) + ' 屆</div>' : '';
-    term = r.term;
-    return head + '<a class="rprow" href="#' + esc(r.id) + '"><span class="id"><b>' + esc(r.id) + '</b><span>' + esc(slashD(r.date)) + '</span></span>' +
-      '<span class="mid"><span class="t">' + esc(r.title) + '</span><span class="m">' + esc(r.meeting) + '通過・回覆期限 ' + esc(slashD(r.due)) + '</span>' +
-      r.chapters.map((ch, i) => '<span class="ch"><b>' + NUM[i] + '、' + esc(ch.name) + '</b>　' + ch.items.map((it, j) => '（' + NUM[j] + '）' + esc(it.title) + (it.points.length > 1 ? '（' + it.points.length + ' 點）' : '')).join('　') + '</span>').join('') + '</span>' +
-      '<span class="st">' + r.chapters.map((ch) => { const st = chState(r, ch), n = pointsOf(ch).length;
-        return '<span class="rpst" style="' + boxStyle(st) + '"><b>' + esc(deptLabel(ch)) + '・' + n + ' 點</b>' + esc(st === '待回覆' ? '待回覆・期限 ' + slashD(r.due) : st) + '</span>'; }).join('') + '</span></a>';
-  }).join('');
+  const terms = list.map((r) => r.term).filter((t, i, a) => a.indexOf(t) === i);
+  $('rpList').innerHTML = terms.map((t) => '<section aria-label="第 ' + esc(t) + ' 屆"><h2 class="tm">第 ' + esc(t) + ' 屆</h2><div class="cvlist">' + list.filter((r) => r.term === t).map((r) =>
+    '<a class="cvrow" href="#' + esc(r.id) + '"><span class="x"><span class="id"><span>' + esc(r.id) + '</span><span>' + esc(slashD(r.date)) + '</span><span>' + esc(r.com) + '</span></span>' +
+      '<span class="t">' + esc(r.title) + '</span><span class="m">' + esc(r.meeting) + '通過・回覆期限 ' + esc(slashD(r.due)) + '</span>' +
+      r.chapters.map((ch, i) => '<span class="m">' + NUM[i] + '、' + esc(ch.name) + '　' + ch.items.map((it, j) => '（' + NUM[j] + '）' + esc(it.title) + (it.points.length > 1 ? '（' + it.points.length + ' 點）' : '')).join('　') + '</span>').join('') + '</span>' +
+      '<span class="r sgs">' + r.chapters.map((ch) => '<span><b>' + esc(deptLabel(ch)) + '</b>' + pointsOf(ch).length + ' 點' + badge(chState(r, ch)) + '</span>').join('') + '</span></a>').join('') + '</div></section>').join('');
 }
+$('rpFind').addEventListener('submit', (e) => { e.preventDefault(); F.q = $('rpQ').value.trim(); renderList(); $('rpMain').focus({ preventScroll: true }); $('rpMain').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 $('rpQ').addEventListener('input', () => { F.q = $('rpQ').value.trim(); renderList(); });
 $('rpCom').addEventListener('change', () => { F.com = $('rpCom').value; renderList(); });
 $('rpDept').addEventListener('change', () => { F.dept = $('rpDept').value; renderList(); });
-$('rpPills').addEventListener('click', (e) => { const b = e.target.closest('[data-st]'); if (b) { F.st = b.dataset.st; renderList(); } });
+$('rpPills').addEventListener('click', (e) => { const b = e.target.closest('[data-st]'); if (b) { F.st = b.dataset.st; renderList(); const n = document.querySelector('#rpPills [data-st="' + F.st + '"]'); if (n) n.focus(); } });
 
 /* ---------- 單份報告 ---------- */
 const RV = { id: '', tab: 'rec', f: 'all' };
 function renderRep(r) {
   const box = $('rpBody');
   if (!r) {
-    box.innerHTML = '<section class="clband rpband"><div class="clb-l"><span class="crumb"><a href="committees.html">委員會</a> › <a href="reports.html">建議報告</a></span><h1>找不到這份報告</h1><p>' +
-      esc(D.reps ? '報告編號 ' + RV.id + ' 不存在，或已經撤下。' : D.err || '載入中…') + '</p></div></section>';
+    const wait = !D.reps && !D.err;
+    box.innerHTML = '<section class="band doc"><div class="txt"><nav aria-label="導覽路徑"><ol class="crumb"><li><a href="committees.html">委員會</a></li><li aria-hidden="true">›</li><li><a href="reports.html">建議報告</a></li></ol></nav><h1>' + (wait ? '載入中…' : D.reps ? '找不到這份報告' : '暫時讀不到這份報告') + '</h1><p>' +
+      esc(D.reps ? '報告編號 ' + RV.id + ' 不存在，或已經撤下。' : D.err || '') + '</p></div></section><div class="btnrow" style="padding-top:40px"><a class="secbtn" href="reports.html">看所有建議報告</a></div>';
     return;
   }
   document.title = r.id + ' ' + r.title + '｜建議報告｜國立臺北大學三峽校區學生議會';
   const npts = r.chapters.reduce((n, ch) => n + pointsOf(ch).length, 0);
-  let h = (D.preview && r === D.preview ? '<div class="rppre"><b>預覽</b>：這是秘書處尚未發布的內容，只有你看得到。關掉這個分頁回到會內系統繼續編輯。</div>' : '') +
-    '<section class="clband rpband"><div class="clb-l">' +
-    '<span class="crumb"><a href="committees.html">委員會</a> › <a href="committees.html#' + encodeURIComponent(r.com) + '">' + esc(r.com) + '</a> › <a href="reports.html">建議報告</a></span>' +
-    '<span class="clb-k">第' + esc(cnNum(r.term || '')) + '屆　建議報告　' + esc(r.id) + '</span><h1>' + esc(r.title) + '</h1>' +
-    '<div class="meta"><span>' + esc(slashD(r.date)) + ' ' + esc(r.meeting) + '通過</span><span>回覆期限 ' + esc(slashD(r.due)) + '</span><span>建議 ' + npts + ' 點</span></div></div></section>';
-  h += '<div class="rpdepts">' + r.chapters.map((ch, i) => { const st = chState(r, ch), ps = pointsOf(ch), last = ps.map((p) => p.r && p.r.date).filter(Boolean).sort().pop();
-    return '<div><b>' + NUM[i] + '、' + esc(ch.name) + '</b><span class="w">由 ' + esc(deptLabel(ch)) + ' 回覆</span>' + badge(st, st === '已回覆' && last ? '已回覆 ' + slashD(last) : st === '待回覆' ? '待回覆・期限 ' + slashD(r.due) : st) + '</div>'; }).join('') + '</div>';
-  h += '<div class="cvtabs" role="tablist" aria-label="報告分頁">' + [['rec', '建議與回覆（' + npts + '）'], ['full', '報告全文']].map((t) =>
-    '<button type="button" role="tab" data-rt="' + t[0] + '" aria-selected="' + (RV.tab === t[0]) + '"' + (RV.tab === t[0] ? '' : ' tabindex="-1"') + '>' + esc(t[1]) + '</button>').join('') + '</div>';
+  let h = (D.preview && r === D.preview ? '<div class="pre" role="note"><b>預覽</b>　這是秘書處尚未發布的內容，只有你看得到。關掉這個分頁回到會內系統繼續編輯。</div>' : '') +
+    '<section class="band doc"><div class="txt"><nav aria-label="導覽路徑"><ol class="crumb"><li><a href="committees.html#' + encodeURIComponent(r.com) + '">' + esc(r.com) + '</a></li><li aria-hidden="true">›</li><li><a href="reports.html">建議報告</a></li><li aria-hidden="true">›</li><li>' + esc(r.id) + '</li></ol></nav>' +
+    '<h1>' + esc(r.title) + '</h1><div class="meta"><span>' + esc(slashD(r.date)) + ' ' + esc(r.meeting) + '通過</span><span>回覆期限 ' + esc(slashD(r.due)) + '</span><span>建議 ' + npts + ' 點</span></div></div></section>';
+  h += '<div class="cvtabs ptabs" role="tablist" aria-label="報告分頁">' + [['rec', '建議與回覆', '（' + npts + '）'], ['full', '報告全文', '']].map((t) =>
+    '<button type="button" role="tab" data-rt="' + t[0] + '" aria-selected="' + (RV.tab === t[0]) + '"' + (RV.tab === t[0] ? '' : ' tabindex="-1"') + '>' + t[1] + (t[2] ? '<span class="l">' + t[2] + '</span>' : '') + '</button>').join('') + '</div>';
 
   if (RV.tab === 'rec') {
-    if (r.chapters.length > 1) h += '<div class="rppills" role="group" aria-label="依部門篩選">' + [['all', '全部部門']].concat(r.chapters.map((ch, i) => [String(i), NUM[i] + '、' + ch.name + '（' + pointsOf(ch).length + '）'])).map((x) =>
-      '<button type="button" class="rppill" data-rf="' + x[0] + '" aria-pressed="' + (RV.f === x[0]) + '">' + esc(x[1]) + '</button>').join('') + '</div>';
+    h += '<div class="dps" aria-label="各部門回覆情形">' + r.chapters.map((ch, i) => { const st = chState(r, ch), ps = pointsOf(ch), last = ps.map((p) => p.r && p.r.date).filter(Boolean).sort().pop();
+      return '<div><b>' + NUM[i] + '、' + esc(ch.name) + '</b><span class="w">由' + esc(deptLabel(ch)) + '回覆</span>' + badge(st, st === '已回覆' && last ? '已回覆 ' + slashD(last) : st === '待回覆' ? '待回覆，期限 ' + slashD(r.due) : st) + '</div>'; }).join('') + '</div>';
+    if (r.chapters.length > 1) h += '<div class="tabs" id="rfTabs" role="group" aria-label="依部門篩選">' + [['all', '全部部門', 0]].concat(r.chapters.map((ch, i) => [String(i), ch.name, pointsOf(ch).length])).map((x) =>
+      '<button type="button" data-rf="' + x[0] + '" aria-pressed="' + (RV.f === x[0]) + '">' + esc(x[1]) + (x[2] ? '（' + x[2] + '）' : '') + '</button>').join('') + '</div>';
     r.chapters.forEach((ch, ci) => {
       if (RV.f !== 'all' && RV.f !== String(ci)) return;
       const ov = r.overall && r.overall[ch.dept];
-      h += '<section class="rpsec" aria-label="' + esc(ch.name) + '"><div class="rpsec-h"><h2>' + NUM[ci] + '、' + esc(ch.name) + '</h2><span>由 ' + esc(deptLabel(ch)) + ' 回覆・' + pointsOf(ch).length + ' 點' + (ch.noDuty ? '・無回覆義務' : '') + '</span></div>' +
-        (ov ? '<div class="rpov"><span class="k">' + esc(deptLabel(ch)) + '・整體回應・' + esc(slashD(ov.date)) + '</span><p>' + esc(ov.text) + '</p></div>' : '');
+      h += '<section class="rsec" aria-label="' + esc(ch.name) + '"><div class="rh"><h2>' + NUM[ci] + '、' + esc(ch.name) + '</h2><span>由' + esc(deptLabel(ch)) + '回覆・' + pointsOf(ch).length + ' 點' + (ch.noDuty ? '・無回覆義務' : '') + '</span></div>' +
+        (ov ? '<div class="ov"><span class="k">' + esc(deptLabel(ch)) + '・整體回應・' + esc(slashD(ov.date)) + '</span><p>' + esc(ov.text) + '</p></div>' : '');
       ch.items.forEach((it, ii) => {
         const multi = it.points.length > 1;
-        h += '<article class="rpit"><h3>（' + NUM[ii] + '）' + esc(it.title) + '</h3>' +
-          (plain(it.why) || /<img/.test(it.why || '') ? '<details class="rpwhy"><summary>看委員會的說明</summary><div class="rpdoc">' + clean(it.why) + '</div></details>' : '');
+        h += '<article class="rit"><h3>（' + NUM[ii] + '）' + esc(it.title) + '</h3>' +
+          (plain(it.why) || /<img/.test(it.why || '') ? '<details><summary>看委員會的說明</summary><div class="rpdoc">' + clean(it.why) + '</div></details>' : '');
         it.points.forEach((p, pi) => {
-          h += '<div class="rppt"><div class="rprec"><span class="l">' + esc(multi ? it.label + '・第 ' + (pi + 1) + ' 點' : it.label) + '</span><p>' + esc(p.text) + '</p></div>';
-          if (p.r) h += '<div class="rpans"><div class="h"><b>' + esc(deptLabel(ch)) + '</b>' + badge(p.r.adopt) + (p.r.progress ? badge(p.r.progress === '已完成' ? '已回覆' : '研議中', '辦理情形：' + p.r.progress) : '') +
-            '<span class="d">' + esc(slashD(p.r.date)) + '</span></div><p>' + esc(p.r.text) + '</p>' + (p.r.when ? '<span class="pl">預計完成：' + esc(p.r.when.replace('-', ' 年 ').replace(/ 0?(\d+)$/, ' $1')) + ' 月</span>' : '') + '</div>';
-          else h += '<div class="rpwait"><b>' + esc(deptLabel(ch)) + '</b>　' + (ov ? '未逐點回覆，見上方的整體回應' : ch.noDuty ? '無回覆義務，目前沒有回覆' : (r.due < todayKey() ? '已超過回覆期限（' + esc(slashD(r.due)) + '），尚未回覆' : '尚未回覆・期限 ' + esc(slashD(r.due)))) + '</div>';
+          h += '<div class="pt"><div class="rec"><span class="k">' + esc(multi ? it.label + '・第 ' + (pi + 1) + ' 點' : it.label) + '</span><p>' + esc(p.text) + '</p></div>';
+          if (p.r) h += '<div class="ans"><div class="h"><b>' + esc(deptLabel(ch)) + '</b>' + badge(p.r.adopt) + (p.r.progress ? '<span>辦理情形：' + esc(p.r.progress) + '</span>' : '') +
+            '<span>' + esc(slashD(p.r.date)) + '</span></div><p>' + esc(p.r.text) + '</p>' + (p.r.when ? '<span class="pl">預計完成：' + esc(p.r.when.replace('-', ' 年 ').replace(/ 0?(\d+)$/, ' $1')) + ' 月</span>' : '') + '</div>';
+          else h += '<div class="wai"><b>' + esc(deptLabel(ch)) + '</b>' + (ov ? '未逐點回覆，見上方的整體回應' : ch.noDuty ? '無回覆義務，目前沒有回覆' : (r.due < todayKey() ? '已超過回覆期限（' + esc(slashD(r.due)) + '），尚未回覆' : '尚未回覆，期限 ' + esc(slashD(r.due)))) + '</div>';
           h += '</div>';
         });
         h += '</article>';
@@ -843,9 +297,9 @@ function renderRep(r) {
       h += '</section>';
     });
   } else {
-    h += '<div class="rpfull"><nav class="rptoc" aria-label="報告目錄"><span class="k">目錄</span>' + r.chapters.map((ch, ci) => '<b>' + NUM[ci] + '、' + esc(ch.name) + '</b>' +
-      ch.items.map((it, ii) => '<a href="#' + esc(r.id) + '/full/' + ci + '-' + ii + '" data-go="s' + ci + '-' + ii + '">（' + NUM[ii] + '）' + esc(it.title) + '</a>').join('')).join('') + '</nav>' +
-      '<article class="rpbody rpdoc"><p class="ttl">國立臺北大學三峽校區學生議會</p><p class="ttl">第' + esc(cnNum(r.term || '')) + '屆' + esc(r.com) + '</p><p class="ttl">建議報告</p>' +
+    h += '<div class="full"><nav class="toc" aria-label="報告目錄"><span class="k">目錄</span>' + r.chapters.map((ch, ci) => '<div><b>' + NUM[ci] + '、' + esc(ch.name) + '</b>' +
+      ch.items.map((it, ii) => '<a href="#' + esc(r.id) + '/full/' + ci + '-' + ii + '" data-go="s' + ci + '-' + ii + '">（' + NUM[ii] + '）' + esc(it.title) + '</a>').join('') + '</div>').join('') + '</nav>' +
+      '<article class="doc2 rpdoc"><p class="ttl">國立臺北大學三峽校區學生議會</p><p class="ttl">第' + esc(cnNum(r.term || '')) + '屆' + esc(r.com) + '</p><p class="ttl">建議報告</p>' +
       (r.intro ? r.intro.split(/\n+/).map((x) => '<p>' + esc(x) + '</p>').join('') : '') +
       r.chapters.map((ch, ci) => '<h3 id="s' + ci + '">' + NUM[ci] + '、' + esc(ch.name) + '</h3>' + ch.items.map((it, ii) => {
         const multi = it.points.length > 1;
@@ -859,7 +313,7 @@ function renderRep(r) {
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-rt]');
   if (t) { RV.tab = t.dataset.rt; history.replaceState(null, '', '#' + RV.id + (RV.tab === 'full' ? '/full' : '')); route(); const b = document.querySelector('#rpBody [role=tab][aria-selected="true"]'); if (b) b.focus(); return; }
-  const f = e.target.closest('[data-rf]'); if (f) { RV.f = f.dataset.rf; route(); return; }
+  const f = e.target.closest('[data-rf]'); if (f) { RV.f = f.dataset.rf; route(); const n = document.querySelector('#rfTabs [data-rf="' + RV.f + '"]'); if (n) n.focus(); return; }
   const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); const el = document.getElementById(g.dataset.go); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 });
 $('rpBody').addEventListener('keydown', (e) => {   // 分頁：左右方向鍵切換
@@ -883,7 +337,7 @@ function route() {
     renderRep(D.preview);
     return;
   }
-  if (!D.reps) { if (!D.err) { $('rpBody').innerHTML = '<div class="empty" style="margin-top:28px">載入中…</div>'; return; } }
+  if (!D.reps) { if (!D.err) { $('rpBody').innerHTML = '<div class="empty">載入中…</div>'; return; } }
   renderRep(D.reps ? D.reps.find((r) => r.id === id) : null);
   if (parts[2]) { const el = document.getElementById('s' + parts[2]); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 50); }
 }
@@ -903,7 +357,7 @@ function applyTheme(t, save) {
   const dark = t === 'dark', b = $('themeBtn');
   b.innerHTML = dark ? SUN : MOON; b.setAttribute('aria-pressed', String(dark));
   b.setAttribute('aria-label', dark ? '切換為日間模式' : '切換為夜間模式'); b.title = dark ? '日間模式' : '夜間模式';
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? '#13161D' : '#1D2230';
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? '#1C2740' : '#2B3C5A';
   if (save) { try { localStorage.setItem('theme', t); } catch (e) {} }
 }
 applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
