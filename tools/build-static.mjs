@@ -32,6 +32,17 @@ const SKIP = new Set(['.git', '.github', '.cache', '_site', 'tools', 'node_modul
 
 /* ================= 共用小工具 ================= */
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* 日期只留年月日：試算表裡有「2026/12/15 下午 4:09:59」「6/20/2023 15:50:00」和日期序號（45939.4）三種寫法 */
+const dayOf = (v) => {
+  const s = String(v == null ? '' : v).trim(), p2 = (n) => String(n).padStart(2, '0');
+  let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?!\d)/);
+  if (m) return m[1] + '/' + p2(m[2]) + '/' + p2(m[3]);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?!\d)/);
+  if (m) return m[3] + '/' + p2(m[1]) + '/' + p2(m[2]);
+  if (/^\d{5}(\.\d+)?$/.test(s)) { const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(+s) * 864e5); return d.getUTCFullYear() + '/' + p2(d.getUTCMonth() + 1) + '/' + p2(d.getUTCDate()); }
+  return s;
+};
+const madeOn = (b) => /^\d/.test(dayOf(b.date)) ? dayOf(b.date) + ' 提案' : '提案日期未登記';
 // 議案編號 → 檔名（index.html 和 404.html 用同一條規則）
 const fileId = (id) => String(id).normalize('NFKC').trim().replace(/[^A-Za-z0-9_-]+/g, '_');
 // 中文名稱 → 檔名：只去掉檔名不能用的符號，網址裡用 encodeURIComponent
@@ -277,7 +288,7 @@ function billPage(b) {
   }
   const body = header([['議會服務', '../'], ['議案', './'], [b.id]], b.title, [b.cat, term && '第 ' + term + ' 屆', b.hist && '歷史議案']) + `
 <main class="in">
-<div class="bar"><span class="meta"><span class="badge ${badgeCls(b)}">${esc(statusText(b))}</span><span>議案 ${esc(b.id)}</span>${b.date ? '<span>' + esc(b.date) + ' 提案</span>' : ''}</span>
+<div class="bar"><span class="meta"><span class="badge ${badgeCls(b)}">${esc(statusText(b))}</span><span>議案 ${esc(b.id)}</span>${b.date ? '<span>' + esc(madeOn(b)) + '</span>' : ''}</span>
 <a class="btn" href="../#bills/${esc(encodeURIComponent(b.id))}">在議會服務查看最新進度</a></div>
 <div class="grid"><div>
 ${b.summary ? '<h2>說明</h2><p class="text">' + esc(b.summary) + '</p>' : ''}

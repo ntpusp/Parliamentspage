@@ -160,6 +160,17 @@ const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwZE63WWksqAi3wLo
 const SEC_MAIL = 'ntpuscs@gmail.com';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* 日期只留年月日：試算表裡有「2026/12/15 下午 4:09:59」「6/20/2023 15:50:00」和日期序號（45939.4）三種寫法 */
+const dayOf = (v) => {
+  const s = String(v == null ? '' : v).trim(), p2 = (n) => String(n).padStart(2, '0');
+  let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?!\d)/);
+  if (m) return m[1] + '/' + p2(m[2]) + '/' + p2(m[3]);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?!\d)/);
+  if (m) return m[3] + '/' + p2(m[1]) + '/' + p2(m[2]);
+  if (/^\d{5}(\.\d+)?$/.test(s)) { const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(+s) * 864e5); return d.getUTCFullYear() + '/' + p2(d.getUTCMonth() + 1) + '/' + p2(d.getUTCDate()); }
+  return s;
+};
+const madeOn = (b) => /^\d/.test(dayOf(b.date)) ? dayOf(b.date) + ' 提案' : '提案日期未登記';
 
 /* ---------- 委員會基本資料：新設委員會時在這裡加一筆；沒有加的委員會只要出現在議員名單，也會自動列出（沒有職權說明） ----------
    sum：列表與標題區的一句話說明；duties：職權全文；kind：常設委員會／特種委員會；exOfficio：依職位組成（議長為主席，副議長與各常設委員會主席為委員）；former：已解散 */
@@ -531,7 +542,7 @@ function renderCom() {
           const st = b.g === '審查中' ? STATUS['審查中'] : b.g === '審查完畢' && b.status === '審查中' ? { bg: 'var(--grbg)', fg: 'var(--grfg)' } : STATUS[b.status];
           const tx = b.g === '審查中' ? (c.name === '程序委員會' ? '形式審查中' : '委員會審查中') : b.g === '審查完畢' && b.status === '審查中' ? '已審查完畢' : statusText(b.status, b.cat);
           return '<a class="cvrow" href="index.html#bills/' + encodeURIComponent(b.id) + '"><span class="x"><span class="id">議案 ' + esc(String(b.id).replace(/^NTPUSP-/i, '')) + '<span class="badge" style="background:' + st.bg + ';color:' + st.fg + '">' + esc(tx) + '</span></span>' +
-            '<span class="t">' + esc(b.title) + '</span><span class="m">' + esc([b.cat, b.why, b.unit || b.proposer, b.date ? b.date + ' 提案' : ''].filter(Boolean).join('・')) + '</span>' +
+            '<span class="t">' + esc(b.title) + '</span><span class="m">' + esc([b.cat, b.why, b.unit || b.proposer, b.date ? madeOn(b) : ''].filter(Boolean).join('・')) + '</span>' +
             (b.note ? '<span class="m">' + esc(b.note) + '</span>' : '') + '</span>' +
             '<span class="r">目前進度<b>' + esc(currentLabel(b)) + '</b></span></a>';
         }).join('') + '</div>';

@@ -547,6 +547,7 @@ body.inhome>.wrap{grid-column:1/-1;padding-left:var(--ig)}
 .secopt{display:flex;flex-direction:column;margin:0;padding:0;border:0}.secopt legend{margin-bottom:4px;padding:0;font-size:15px;font-weight:700}
 .agr{min-width:0}.agr .ibar{align-items:center;padding-bottom:0;margin-bottom:18px;border-bottom:1px solid var(--line)}.agr .ibar .btnrow{padding-bottom:8px}
 .agta{display:block;min-height:560px;font-size:15px;line-height:1.9}
+#newsMsg{color:var(--muted)}
 .agr .hint,.agr .msg{margin-top:12px}
 .mth{margin-top:44px}
 .mlist{margin:0;padding:0;list-style:none}
@@ -1501,6 +1502,17 @@ const shortId = (id) => String(id == null ? '' : id).replace(/^NTPUSP-/i, '');  
 const S = { bills: [], q: '', cat: '全部', status: '全部', open: null };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 日期只留年月日：試算表裡有「2026/12/15 下午 4:09:59」「6/20/2023 15:50:00」和日期序號（45939.4）三種寫法 */
+const dayOf = (v) => {
+  const s = String(v == null ? '' : v).trim(), p2 = (n) => String(n).padStart(2, '0');
+  let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?!\d)/);
+  if (m) return m[1] + '/' + p2(m[2]) + '/' + p2(m[3]);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?!\d)/);
+  if (m) return m[3] + '/' + p2(m[1]) + '/' + p2(m[2]);
+  if (/^\d{5}(\.\d+)?$/.test(s)) { const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(+s) * 864e5); return d.getUTCFullYear() + '/' + p2(d.getUTCMonth() + 1) + '/' + p2(d.getUTCDate()); }
+  return s;
+};
+const madeOn = (b) => /^\d/.test(dayOf(b.date)) ? dayOf(b.date) + ' 提案' : '提案日期未登記';
 
 function parseCSV(text) {
   const rows = []; let row = [], cur = '', q = false;
@@ -1675,7 +1687,7 @@ function render() {
     return '<a class="brow' + (S.last === b.id ? ' last' : '') + '" data-bid="' + esc(b.id) + '" href="#bills/' + encodeURIComponent(b.id) + '">' +
       '<span class="bl"><span class="head"><span title="' + esc(b.id) + '">議案 ' + esc(shortId(b.id)) + '</span>' + badgeHTML(b) + '<span>' + esc(b.cat) + '</span></span>' +
       '<span class="bt">' + esc(b.title) + '</span>' +
-      '<span class="meta"><span>提案人：<strong>' + esc(b.proposer) + '</strong>' + (b.ptitle ? '（' + esc(b.ptitle) + '）' : '') + '</span><span>' + esc(b.date) + ' 提案</span></span></span>' +
+      '<span class="meta"><span>提案人：<strong>' + esc(b.proposer) + '</strong>' + (b.ptitle ? '（' + esc(b.ptitle) + '）' : '') + '</span><span>' + esc(madeOn(b)) + '</span></span></span>' +
       '<span class="br">' + barHTML(b) + '<span class="cur">目前進度：' + esc(currentLabel(b)) + '</span></span></a>';
   }).join('') : '<div class="empty">找不到符合的議案。<br>換個關鍵字，或把篩選改回「全部」試試。</div>';
 }
@@ -1788,7 +1800,7 @@ function renderProposer() {
       const others = orgOf(b) ? [] : splitNames(b.proposer).filter((n) => n !== key);
       return th + '<a class="brow" href="#bills/' + encodeURIComponent(b.id) + '"><span class="bl"><span class="head"><span title="' + esc(b.id) + '">議案 ' + esc(shortId(b.id)) + '</span>' + badgeHTML(b) + '<span>' + esc(b.cat) + '</span>' +
         (others.length ? '<span>共同提案</span>' : '') + (isOrg && deptOf(b) ? '<span>' + esc(deptOf(b)) + '</span>' : '') + '</span>' +
-        '<span class="bt">' + esc(b.title) + '</span><span class="meta"><span>' + esc(b.date) + ' 提案</span>' + (others.length ? '<span>共同提案人：<strong>' + esc(others.join('、')) + '</strong></span>' : '') +
+        '<span class="bt">' + esc(b.title) + '</span><span class="meta"><span>' + esc(madeOn(b)) + '</span>' + (others.length ? '<span>共同提案人：<strong>' + esc(others.join('、')) + '</strong></span>' : '') +
         (isOrg ? '<span>提案人：<strong>' + esc(b.proposer) + '</strong>' + (b.ptitle ? '（' + esc(b.ptitle) + '）' : '') + '</span>' : '') + '</span></span>' +
         '<span class="br">' + barHTML(b) + '<span class="cur">目前進度：' + esc(currentLabel(b)) + '</span></span></a>';
     }).join('') : '<div class="empty">沒有符合的議案。</div>') +
@@ -1854,7 +1866,7 @@ function renderHistory() {
     const mt = histField(b, '排入會議'), no = histField(b, '原案號');
     return '<a class="hrow' + (S.last === b.id ? ' last' : '') + '" href="#bills/' + encodeURIComponent(b.id) + '"><span title="' + esc(b.id) + '">' + esc(shortId(b.id)) + '</span>' +
       '<span class="t"><b>' + esc(b.title) + '</b><small>' + (b.status === '已撤案' ? histBadge(b) : '') + '提案人：' + esc(b.proposer) + (no ? '　原案號：' + esc(no) : '') + (mt ? '　排入會議：' + esc(mt) : '') + '</small></span>' +
-      '<span>' + esc(b.unit || '—') + '</span><span>' + esc(b.cat) + '</span><span>' + esc(b.date) + '</span></a>';
+      '<span>' + esc(b.unit || '—') + '</span><span>' + esc(b.cat) + '</span><span>' + esc(dayOf(b.date)) + '</span></a>';
   }).join('') : '<div class="empty">找不到符合的歷史議案。<br>換個關鍵字，或把篩選改回「全部」試試。</div>';
 }
 $('hterms').addEventListener('click', (e) => { const t = e.target.closest('[data-hterm]'); if (!t) return; H.term = t.dataset.hterm; H.cat = '全部'; renderHistory(); });
@@ -1988,7 +2000,7 @@ const billHow = (b) => { const org = orgOf(b), names = splitNames(b.proposer);
   return org ? (ORG_NAME[org] + (deptOf(b) && ORG_NAME[org].indexOf(deptOf(b)) === -1 ? deptOf(b) : '') + '提案') : names.length > 1 ? '學生議員共同提案' : (b.unit || '提案'); };
 const billHead = (b, from, tag) => '<ol class="crumb"><li><a href="#' + from[0] + '" id="bpBack">' + from[1] + '</a></li><li aria-hidden="true">›</li><li aria-current="page" title="' + esc(b.id) + '">' + esc(shortId(b.id)) + '</li></ol>' +
   '<h1>' + esc(b.title) + '</h1><div class="m"><b>' + esc(tag) + '</b><span>' + esc(b.cat) + '</span><span>提案人：<strong>' + esc(b.proposer) + '</strong>' + (b.ptitle ? '（' + esc(b.ptitle) + '）' : '') + '</span>' +
-  (billHow(b) === b.ptitle ? '' : '<span>' + esc(billHow(b)) + '</span>') + '<span>' + esc(b.date) + ' 提案</span>' + (termOf(b) ? '<span>第 ' + esc(termOf(b)) + ' 屆</span>' : '') + '</div>';
+  (billHow(b) === b.ptitle ? '' : '<span>' + esc(billHow(b)) + '</span>') + '<span>' + esc(madeOn(b)) + '</span>' + (termOf(b) ? '<span>第 ' + esc(termOf(b)) + ' 屆</span>' : '') + '</div>';
 const fileType = (f) => { const m = /\.(pdf|docx?|xlsx?|pptx?|od[tsp]|txt|csv|jpe?g|png|gif|heic|webp)(?=$|[?#])/i.exec(f.name) || /\.(pdf|docx?|xlsx?|pptx?|od[tsp]|txt|csv|jpe?g|png)(?=$|[?#])/i.exec(f.url); return m ? m[1].toUpperCase() : ''; };
 const billFiles = (b) => !b.files.length ? '' : '<section class="bsec" aria-labelledby="bpS2"><h2 id="bpS2">附件（' + b.files.length + '）</h2><ul class="files">' + b.files.map((f) => f.url
   ? '<li><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer"><span>' + esc(f.name) + '</span><small>' + (fileType(f) || '開啟') + ' ↗</small></a></li>'
@@ -4992,7 +5004,7 @@ function portalNote(id,failed,retry){
 }
 function portalRecent(items,failed=false){
   $('recentBills').innerHTML=items.slice(0,5).map(b=>{
-    const date=String(b.date).split(/[ T]/)[0].replace(/-/g,'/').split('/').map(s=>s.padStart(2,'0')).join('/');
+    const date=dayOf(b.date);
     const tag=esc(b.status);
     return '<a class="rb" href="#bills/'+encodeURIComponent(b.id)+'"><span class="id">'+esc(shortId(b.id))+'</span><span class="t">'+esc(b.title)+'</span><span class="cat">'+esc(b.cat)+'</span><time class="dt">'+esc(date)+'</time><span class="st" data-s="'+tag+'">'+esc(statusText(b.status,b.cat))+'</span></a>';
   }).join('')||'<p>目前沒有議案。</p>';

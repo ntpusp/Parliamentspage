@@ -144,6 +144,17 @@
 const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwZE63WWksqAi3wLooESVdFFwMyEpqEZIn5ez6EA-OaHtRznH0bFEANbFFrJDreazoR/exec';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* 日期只留年月日：試算表裡有「2026/12/15 下午 4:09:59」「6/20/2023 15:50:00」和日期序號（45939.4）三種寫法 */
+const dayOf = (v) => {
+  const s = String(v == null ? '' : v).trim(), p2 = (n) => String(n).padStart(2, '0');
+  let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?!\d)/);
+  if (m) return m[1] + '/' + p2(m[2]) + '/' + p2(m[3]);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?!\d)/);
+  if (m) return m[3] + '/' + p2(m[1]) + '/' + p2(m[2]);
+  if (/^\d{5}(\.\d+)?$/.test(s)) { const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(+s) * 864e5); return d.getUTCFullYear() + '/' + p2(d.getUTCMonth() + 1) + '/' + p2(d.getUTCDate()); }
+  return s;
+};
+const madeOn = (b) => /^\d/.test(dayOf(b.date)) ? dayOf(b.date) + ' 提案' : '提案日期未登記';
 const STATUS = {
   '審查中': { bg: 'var(--review-bg)', fg: 'var(--review-fg)' },
   '已通過': { bg: 'var(--passbg)', fg: 'var(--passfg)' },
@@ -355,7 +366,7 @@ function renderCouncillor() {
     else html += '<div class="cvlist">' + bills.map((b) => {
       const st = STATUS[b.status], others = splitNames(b.proposer).filter((n) => pName(n) !== pName(p.name));
       return '<a class="cvrow" href="index.html#bills/' + encodeURIComponent(b.id) + '"><span class="x"><span class="id">議案 ' + esc(String(b.id).replace(/^NTPUSP-/i, '')) + '<span class="badge" style="background:' + st.bg + ';color:' + st.fg + '">' + esc(statusText(b.status, b.cat)) + '</span></span>' +
-        '<span class="t">' + esc(b.title) + '</span><span class="m">' + esc(b.cat) + (b.date ? '・' + esc(b.date) + ' 提案' : '') + (others.length ? '・共同提案：' + esc(others.join('、')) : '') + '</span></span>' +
+        '<span class="t">' + esc(b.title) + '</span><span class="m">' + esc(b.cat) + (b.date ? '・' + esc(madeOn(b)) : '') + (others.length ? '・共同提案：' + esc(others.join('、')) : '') + '</span></span>' +
         '<span class="r">' + (b.hist ? '歷史議案<b>' + esc(statusText(b.status, b.cat)) + '</b>' : '目前進度<b>' + esc(currentLabel(b)) + '</b>') + '</span></a>';
     }).join('') + '</div><p class="pnote">要依屆次或狀態篩選，請到<a href="index.html#proposer/' + encodeURIComponent(p.name) + '">' + esc(p.name) + '的提案人頁</a>。</p>';
     html += '</section>';
