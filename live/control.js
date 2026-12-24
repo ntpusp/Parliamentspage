@@ -8,7 +8,8 @@ const D = { bills: null, people: [], meets: null };
 /* ---------- 送到直播畫面 ---------- */
 const ch = 'BroadcastChannel' in window ? new BroadcastChannel(CH) : null;
 let beat = 0, proj = '';
-if (ch) ch.onmessage = (e) => { if (e.data && e.data.t === 'beat') { if (Date.now() - beat > 5000) send(); beat = Date.now(); proj = e.data.v || ''; link(); } };
+/* 如果不小心開了兩個控制頁：跟著最新的狀態走，不拿自己的舊狀態去蓋直播畫面 */
+if (ch) ch.onmessage = (e) => { if (e.data && e.data.t === 'state') { S = mergeState(e.data.s); draw(); } else if (e.data && e.data.t === 'beat') { if (Date.now() - beat > 5000) { S = loadState(); ch.postMessage({ t: 'state', s: S }); draw(); } beat = Date.now(); proj = e.data.v || ''; link(); } };
 function send() { saveState(S); if (ch) ch.postMessage({ t: 'state', s: S }); }
 function put(o) { Object.assign(S, o); send(); draw(); }
 function link() { const ok = Date.now() - beat < 5000, el = $('link'); el.className = ok ? '' : 'off'; el.textContent = ok ? '直播畫面已連線' : '還沒連到直播畫面';
