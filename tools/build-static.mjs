@@ -20,6 +20,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { applyCsp } from './csp.mjs';
+import { cleanHtml } from './clean-html.mjs';
 
 const SITE = 'https://ntpusp.github.io/Parliamentspage/';
 const API = 'https://script.google.com/macros/s/AKfycbwZE63WWksqAi3wLooESVdFFwMyEpqEZIn5ez6EA-OaHtRznH0bFEANbFFrJDreazoR/exec';
@@ -226,7 +227,8 @@ ${image ? '' : '<meta property="og:image:width" content="1200">\n<meta property=
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@${law ? '400;700&family=Noto+Serif+TC:wght@700' : '400;500;700'}&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..700${law ? '&family=Noto+Serif+TC:wght@700' : ''}&display=swap">
 ${jsonld ? '<script type="application/ld+json">' + JSON.stringify(jsonld).replace(/</g, '\\u003c') + '</script>\n' : ''}<style>${law ? LAW_CSS : CSS}</style>
 </head>
 <body>
@@ -567,28 +569,7 @@ ${[...years.keys()].map((y) => '<h2>' + esc(y) + ' 年（' + years.get(y).length
 }
 
 /* ================= 建議報告 ================= */
-// 委員會說明欄是秘書處貼上的 HTML：只留段落、粗體、斜體、清單、表格、圖片，其他標籤和屬性全部拿掉
-function cleanHtml(html) {
-  const OK = new Set(['p', 'br', 'b', 'strong', 'i', 'em', 'ol', 'ul', 'li', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'img']);
-  let s = String(html || '').replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|iframe|object|embed|svg|math|template)\b[\s\S]*?<\/\1\s*>/gi, '');
-  return s.replace(/<\/?([a-zA-Z0-9]+)([^>]*)>/g, (all, tag, attrs) => {
-    const t = tag.toLowerCase(), close = all[1] === '/';
-    if (!OK.has(t)) return '';
-    if (t === 'b' || t === 'strong') return close ? '</strong>' : '<strong>';
-    if (close) return t === 'img' || t === 'br' ? '' : '</' + t + '>';
-    if (t === 'img') {
-      const m = attrs.match(/\ssrc\s*=\s*("([^"]*)"|'([^']*)')/i), src = m ? (m[2] || m[3] || '') : '';
-      if (/^photos\/reports\/[\w.-]+$/.test(src)) return '<img src="../' + esc(src) + '" alt="" loading="lazy">';
-      if (/^https:\/\/[^\s"'<>]+$/.test(src)) return '<img src="' + esc(src) + '" alt="" loading="lazy">';
-      return '';
-    }
-    if (t === 'td' || t === 'th') {
-      const keep = ['colspan', 'rowspan'].map((a) => { const m = attrs.match(new RegExp('\\s' + a + '\\s*=\\s*["\']?(\\d{1,2})', 'i')); return m ? ' ' + a + '="' + m[1] + '"' : ''; }).join('');
-      return '<' + t + keep + '>';
-    }
-    return '<' + t + '>';
-  });
-}
+// 委員會說明欄是秘書處貼上的 HTML：只留段落、粗體、斜體、清單、表格、圖片，其他標籤和屬性全部拿掉（見 tools/clean-html.mjs）
 const htmlText = (html) => cleanHtml(html).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const ptsOf = (ch) => [].concat(...(ch.items || []).map((it) => it.points || []));
 const deptOf = (ch) => ch.deptName || ch.dept || '';
@@ -853,5 +834,6 @@ updateSitemap('sitemap.xml', [{ loc: SITE }, ...sitemapUrls], !lawData);
 if (lawData) updateSitemap('Law/sitemap.xml', lawUrls, false);
 
 // 最後一步：每個網頁加上內容安全政策（CSP，見 tools/csp.mjs）。失敗時照常部署，只是沒有 CSP。
-try { console.log('CSP：' + applyCsp(OUT) + ' 個網頁'); }
+// 只放行 repo 原始檔和空白樣板裡的程式；從後端讀來的資料就算混進程式，也不會被放行。
+try { console.log('CSP：' + applyCsp(OUT, ROOT, page({ title: '', desc: '', url: '', body: '' })) + ' 個網頁'); }
 catch (e) { console.log('::warning::CSP 產生失敗，這次略過：' + (e && e.message || e)); }
