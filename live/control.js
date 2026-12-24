@@ -22,14 +22,27 @@ const getJSON = async (q) => {
 };
 /* 讀取資料：先用上次讀到的，再讀最新的；失敗就自動重試，直到讀到為止 */
 const KEEP = 'ntpusp-live-data', WAIT = [2, 5, 10, 20, 30];
-function source(q, use) {
-  const o = { ok: false, bad: false, busy: null, at: 0, n: 0, t: 0 };
-  try { const c = JSON.parse(localStorage.getItem(KEEP + q)); if (c) { use(c); o.old = true; } } catch (e) { /* 沒有上次的資料 */ }
+const why = (e) => (e.name === 'AbortError' ? '等太久沒回應' : e.name === 'TypeError' ? '連線被擋下' : e.name === 'SyntaxError' ? '回應的不是資料' : e.message);
+/* 失敗時查是哪一段不通：G＝script.google.com，U＝script.googleusercontent.com，1 通、0 不通 */
+let probeAt = 0, probe = '';
+async function check() {
+  if (Date.now() - probeAt < 60000) return; probeAt = Date.now();
+  const t = (u) => { const c = new AbortController(), k = setTimeout(() => c.abort(), 10000); return fetch(u, { mode: 'no-cors', cache: 'no-store', signal: c.signal }).then(() => 1, () => 0).finally(() => clearTimeout(k)); };
+  const [g, u] = await Promise.all([t('https://script.google.com/robots.txt'), t('https://script.googleusercontent.com/robots.txt')]);
+  probe = 'G' + g + ' U' + u + ' ' + ((navigator.userAgent.match(/(?:OBS|Chrome)\/[\d.]+/g) || []).map((x) => x.replace(/^(\w+\/\d+(?:\.\d+)?).*/, '$1')).join(' ')); draw();
+}
+function source(q, file, use) {
+  const o = { ok: false, bad: false, busy: null, at: 0, n: 0, t: 0, back: 0, err: '' };
+  try { const c = JSON.parse(localStorage.getItem(KEEP + q)); if (c) use(c); } catch (e) { /* 沒有上次的資料 */ }
+  const keep = (d) => { try { localStorage.setItem(KEEP + q, JSON.stringify(d)); } catch (e) { /* 存不下就算了 */ } };
+  /* 網站每小時存的備份（和本頁同一個網站，OBS 一定連得到） */
+  const backup = async () => { const d = await (await fetch('data/' + file + '.json', { cache: 'no-store' })).json(); use(d); o.back = d.savedAt || 1; keep(d); };
   o.load = () => {
     if (o.busy) return o.busy;
     clearTimeout(o.t);
-    o.busy = getJSON(q).then((d) => { use(d); o.ok = true; o.old = o.bad = false; o.n = 0; o.at = Date.now(); try { localStorage.setItem(KEEP + q, JSON.stringify(d)); } catch (e) { /* 存不下就算了 */ } },
-      (e) => { o.bad = true; o.t = setTimeout(() => o.load().catch(() => {}), WAIT[Math.min(o.n++, WAIT.length - 1)] * 1000); throw e; }).finally(() => { o.busy = null; draw(); });
+    o.busy = getJSON(q).then((d) => { use(d); o.ok = true; o.bad = false; o.n = o.back = 0; o.at = Date.now(); keep(d); },
+      async (e) => { o.err = why(e); o.t = setTimeout(() => o.load().catch(() => {}), WAIT[Math.min(o.n++, WAIT.length - 1)] * 1000); check(); try { await backup(); } catch (x) { o.bad = true; throw e; } o.bad = true; })
+      .finally(() => { o.busy = null; draw(); });
     return o.busy;
   };
   return o;
@@ -59,7 +72,7 @@ function nextMeets() {
 }
 const R = {};
 function start() {
-  R.people = source('?type=people', usePeople); R.meets = source('?type=meetings', (o) => { D.meets = o.items || []; }); R.bills = source('', useBills);
+  R.people = source('?type=people', 'people', usePeople); R.meets = source('?type=meetings', 'meetings', (o) => { D.meets = o.items || []; }); R.bills = source('', 'bills', useBills);
   Object.values(R).forEach((x) => x.load().catch(() => {}));
 }
 /* 打開會前設定時重讀，才看得到剛新增的會議 */
@@ -75,7 +88,7 @@ async function make() {
   if (past && Date.now() - U.arm > 6000) { U.arm = Date.now(); $('make').textContent = '會重排現在的議程，再按一次確定'; setTimeout(draw, 6100); return; }
   U.arm = 0; const q = S.setup, ids = (s) => String(s || '').split(/[、，,;；\s]+/).filter(Boolean);
   $('make').disabled = true; setMsg('讀取議案中…');
-  let fail = ''; try { await R.bills.load(); } catch (e) { if (!D.bills) { D.bills = null; fail = '目前讀不到議案資料，案名請在「修改議程」手動填。'; } }
+  let fail = ''; try { if (!(D.bills && R.bills.bad)) await R.bills.load(); } catch (e) { if (!D.bills) { D.bills = null; fail = '目前讀不到議案資料，案名請在「修改議程」手動填。'; } }
   const miss = [], bad = [];
   const bills = (sec, raw) => ids(raw).map((x) => normId(x) || (bad.push(x), '')).filter(Boolean).map((id, i) => { const b = (D.bills || {})[id]; if (!b && D.bills) miss.push(id); return { sec: sec, no: '第' + cn(i + 1) + '案', id: id, title: b ? b.title : '（請填案名）', who: b ? b.who : '', cat: b ? b.cat : '' }; });
   const out = [];
@@ -124,10 +137,11 @@ function draw() {
   $('voteNext').hidden = !nx; $('voteNext').textContent = '下一項：' + nt;
   if (mode === 'set') {
     const q = S.setup, M = nextMeets(), rm = R.meets, sel = M.findIndex((x) => x.name === S.meeting && x.date + 'T' + (x.start || '') === S.startAt);
-    html('mt', '<option value="">' + (M.length ? '請選擇' : rm.ok ? '會議期程裡沒有接下來的會議' : rm.bad ? '讀不到會議期程' : '載入會議期程中…') + '</option>' + M.map((x, i) => { const d = x.date.split('-').map(Number); return '<option value="' + i + '">' + d[1] + '/' + d[2] + '（' + WD[new Date(Date.UTC(d[0], d[1] - 1, d[2])).getUTCDay()] + '）' + esc(x.start || '') + '　' + esc(x.name) + '</option>'; }).join(''));
+    html('mt', '<option value="">' + (M.length ? '請選擇' : rm.ok || rm.back ? '會議期程裡沒有接下來的會議' : rm.bad ? '讀不到會議期程' : '載入會議期程中…') + '</option>' + M.map((x, i) => { const d = x.date.split('-').map(Number); return '<option value="' + i + '">' + d[1] + '/' + d[2] + '（' + WD[new Date(Date.UTC(d[0], d[1] - 1, d[2])).getUTCDay()] + '）' + esc(x.start || '') + '　' + esc(x.name) + '</option>'; }).join(''));
     $('mt').value = sel < 0 ? '' : sel;
     $('mtRe').disabled = !!rm.busy; $('mtRe').textContent = rm.busy ? '讀取中…' : '重新讀取';
-    const mm = !rm.bad ? '' : (M.length ? '現在連不上議會服務，先列出上次讀到的期程。' : '連不上議會服務，會自動再試。急的話可以直接填下面的欄位。');
+    const bt = rm.back > 1 ? tw(rm.back) : null, code = rm.err + (probe ? '，' + probe : '');
+    const mm = !rm.bad ? '' : (rm.back ? '連不上議會服務，改用網站備份' + (bt ? '（' + (bt.getUTCMonth() + 1) + '/' + bt.getUTCDate() + ' ' + p2(bt.getUTCHours()) + ':' + p2(bt.getUTCMinutes()) + ' 存的）' : '') + '。更晚新增的會議請手動填。' : M.length ? '連不上議會服務，先列出上次讀到的期程。' : '連不上議會服務，會自動再試。急的話可以直接填下面的欄位。') + '（診斷：' + code + '）';
     if ($('mtMsg').textContent !== mm) $('mtMsg').textContent = mm;
     [['mName', S.meeting], ['mAt', S.startAt], ['mPl', S.place], ['mCh', S.chair], ['rp', q.rp], ['ds', q.ds]].forEach(([i, v]) => { if (document.activeElement !== $(i)) $(i).value = v; });
     html('opts', OPTS.map(([k, t]) => '<label class="ck"><input type="checkbox" data-opt="' + k + '"> ' + t + '</label>').join(''));

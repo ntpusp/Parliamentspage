@@ -789,6 +789,19 @@ if (billData) {
 }
 // 某一類資料格式不對時只略過那一類，不影響其他頁面部署
 const safe = (label, fn) => { try { return fn(); } catch (e) { console.log('::warning::' + label + '產生失敗，這次略過（' + e.message + '）'); } };
+
+// 直播控制頁（live/）的備份資料：OBS 連不上議會服務時改讀這裡。只放控制頁用得到的公開欄位
+safe('直播控制頁備份', () => {
+  const at = (key) => { try { return fs.statSync(path.join(CACHE_DIR, key + '.json')).mtimeMs; } catch (e) { return 0; } };
+  const save = (key, o) => write('live/data/' + key + '.json', JSON.stringify(Object.assign({ ok: true, savedAt: at(key) }, o)));
+  if (meetData) save('meetings', { items: meetData.items.map((m) => ({ date: m.date, start: m.start, name: m.name, place: m.place })) });
+  if (peopleData) save('people', { term: peopleData.term, terms: Object.fromEntries(Object.entries(peopleData.terms).map(([t, a]) => [t, (a || []).map((p) => ({ name: p.name, seat: p.seat, role: p.role, on: p.on }))])) });
+  if (billData) {
+    const want = ['編號', '議案編號', '案號', '提案編號', '議案號碼', 'ID', 'id', '標題', '議案名稱', '案名', '提案名稱', '名稱', '分類', '類別', '議案類別', '案別', '提案人姓名', '姓名', '提案人', '提案者', '提案單位', '所屬單位', '單位', '提案機關'];
+    const keep = (billData.values[0] || []).map((h, i) => (want.includes(String(h).replace(/^\ufeff/, '').trim()) ? i : -1)).filter((i) => i >= 0);
+    save('bills', { values: billData.values.map((r) => keep.map((i) => r[i])) });
+  }
+});
 BILL_INDEX = new Map(bills.map((b) => [fileId(b.id), b]));
 if (voteData) VOTES = safe('表決紀錄', () => buildVotes(voteData)) || [];
 MEETINGS = safe('會議', () => buildMeetings(meetData && meetData.items, attData, VOTES)) || [];
