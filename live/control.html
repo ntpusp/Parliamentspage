@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>直播控制（秘書處）</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="control.css?v=2">
+</head>
+<body>
+<header><span id="link" role="status"></span><button type="button" id="flip"></button></header>
+
+<main id="run">
+  <section><h2>畫面</h2><div class="g4" id="scenes"></div>
+    <div class="row" id="brk" hidden><span id="untilT"></span><span class="sp"></span><button type="button" data-min="5">5 分</button><button type="button" data-min="10">10 分</button><button type="button" data-min="15">15 分</button></div></section>
+  <section><div class="row"><h2>議程</h2><span class="sp"></span><button type="button" class="lk" id="edit"></button></div>
+    <div id="list"></div>
+    <div class="row" id="nav"><button type="button" class="big" id="prev">上一項</button><button type="button" class="big pri grow" id="next"></button></div></section>
+  <section id="moBox" hidden><h2>現場提出的臨時動議</h2>
+    <form id="moF"><label class="hp" for="moT">案由或議案編號</label><input id="moT" placeholder="案由，或議案編號" maxlength="300" autocomplete="off">
+      <div class="row"><label class="hp" for="moW">提案人</label><input id="moW" list="names" placeholder="提案人" maxlength="40" autocomplete="off"><datalist id="names"></datalist><button type="submit" class="pri">加入並播出</button></div></form></section>
+  <section id="spkBox"><h2>發言人（再按一次收起）</h2><div id="people"></div>
+    <form class="row" id="otherF"><label class="hp" for="oN">姓名</label><input id="oN" placeholder="其他人姓名" maxlength="60" autocomplete="off"><label class="hp" for="oU">單位或職稱</label><input id="oU" placeholder="單位或職稱" maxlength="40" autocomplete="off"><button type="submit">顯示</button></form></section>
+  <section><h2>表決</h2><div class="row"><button type="button" class="big pri grow" id="goVote">切到表決投影幕</button><button type="button" class="big" id="goRes">顯示結果</button></div></section>
+</main>
+
+<main id="vote" hidden>
+  <p class="air">播出中：表決投影幕</p>
+  <div class="cur"><span data-cno></span><b data-ct></b></div>
+  <p class="hint">表決照常在表決系統操作，投影幕會自己更新。</p>
+  <button type="button" class="big pri" id="voteEnd">表決結束，顯示結果</button>
+  <button type="button" class="big" id="voteBack">不顯示結果，回到議案</button>
+</main>
+
+<main id="res" hidden>
+  <p id="resAir"></p>
+  <div class="cur"><span data-cno></span><b id="resT"></b></div>
+  <div class="g3"><div><label for="fy" id="ly"></label><input id="fy" type="number" min="0" inputmode="numeric"></div><div><label for="fn" id="ln"></label><input id="fn" type="number" min="0" inputmode="numeric"></div><div id="ba"><label for="fa">棄權</label><input id="fa" type="number" min="0" inputmode="numeric"></div></div>
+  <div class="g2" id="verd"></div>
+  <div class="row"><span class="hint grow" id="resMsg" role="status"></span><button type="button" id="reget">重新帶入</button></div>
+  <button type="button" class="big pri" id="resShow"></button>
+  <button type="button" class="big" id="resNext"></button>
+  <button type="button" class="big" id="resBack">回到這個議案</button>
+</main>
+
+<main id="set" hidden>
+  <section><h1>會前設定</h1>
+    <div><label for="mt">從會議期程選擇</label><select id="mt"></select></div>
+    <div><label for="mName">會議名稱</label><input id="mName" maxlength="40" autocomplete="off"></div>
+    <div><label for="mAt">開會時間</label><input id="mAt" type="datetime-local"></div>
+    <fieldset><legend>這次會議有哪些議程</legend><div class="g2" id="opts"></div></fieldset>
+    <div><label for="rp">報告事項的議案編號</label><input id="rp" placeholder="例如 27-001、27-002，沒有就留空" autocomplete="off"></div>
+    <div><label for="ds">討論事項的議案編號</label><input id="ds" placeholder="例如 27-049、27-050" autocomplete="off"></div>
+    <p class="hint" id="setMsg" role="status"></p>
+    <button type="button" class="big pri" id="make">建立議程</button></section>
+  <section><h2>直播畫面</h2><div class="g2" id="themes"></div>
+    <label class="ck"><input type="checkbox" id="oFrame"> 線上會議用外框</label>
+    <label class="ck"><input type="checkbox" id="oSec"> 時鐘顯示秒數</label>
+    <label class="ck"><input type="checkbox" id="oAir"> 顯示「直播中」</label></section>
+  <details><summary>第一次設定 OBS</summary>
+    <ol><li>OBS 的「來源」按 ＋，選「瀏覽器」，貼上直播畫面網址，寬 1920、高 1080。取消勾選「不可見時關閉來源」。<div class="row"><input id="u1" readonly aria-label="直播畫面網址"><button type="button" data-copy="u1">複製</button></div></li>
+    <li>把這個來源拖到攝影機的上面。</li>
+    <li>OBS 上方選單「停駐視窗」→「自訂瀏覽器停駐視窗」，貼上控制頁網址。<div class="row"><input id="u2" readonly aria-label="控制頁網址"><button type="button" data-copy="u2">複製</button></div></li>
+    <li>左上角出現「直播畫面已連線」就完成了。控制頁一定要開在 OBS 裡，開在 Chrome 不會連上。</li>
+    <li>線上會議：另開一個場景，加入「現有的」同一個瀏覽器來源，把會議視窗放在它下面、對齊左上角的空框（1520×855），再勾選上面的「線上會議用外框」。</li></ol></details>
+</main>
+<script src="stage.js?v=2"></script>
+<script src="control.js?v=2"></script>
+</body>
+</html>

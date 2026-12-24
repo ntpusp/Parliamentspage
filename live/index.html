@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<!-- 這一頁要嵌入表決系統投影幕（同網站的 vote.html），所以自己寫安全政策；部署程式看到已經有就不會再加 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex">
+<title>直播畫面（給 OBS 用）</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+TC:wght@700&display=swap">
+<link rel="stylesheet" href="stage.css?v=2">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:transparent}
+/* 不是在 OBS 裡開（自己用瀏覽器試）時，墊一個灰底才看得到字 */
+body.test{background:#7C8794}
+</style>
+</head>
+<body>
+<div id="host"></div>
+<script src="stage.js?v=2"></script>
+<script src="screen.js?v=2"></script>
+</body>
+</html>

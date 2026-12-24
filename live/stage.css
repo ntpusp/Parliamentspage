@@ -1,0 +1,81 @@
+/* ===== 直播畫面（1920×1080，自動縮放） ===== */
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;color:#1A2232;font-family:'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif;font-weight:500;line-height:1.4;--ink:#1A2232;--mut:#4A566E}
+.stage *{box-sizing:border-box}
+.stage .srf{font-family:'Noto Serif TC','PMingLiU','Songti TC',serif;font-weight:700}
+.stage .num{font-variant-numeric:tabular-nums}
+.stage .layer{position:absolute;inset:0}
+.stage .fade{animation:stin .35s ease-out}
+@keyframes stin{from{opacity:0}}
+/* 底部資訊帶 */
+.stage .band{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:flex-start}
+.stage .tabs{display:flex;align-items:stretch;margin-left:64px;max-width:1792px}
+.stage .tab{flex:none}.stage.framed .tabs{max-width:1456px}
+.stage .tab{padding:10px 32px;color:#fff;background:#C4262E;font-size:34px;font-weight:700;white-space:nowrap}
+.stage .tab.pass{background:#2E6B4F}.stage .tab.fail{background:#B23A2B}.stage .tab.tie{background:#7A5A12}.stage .tab.navy{background:#2B3C5A}
+.stage .spk{display:flex;align-items:center;gap:22px;padding:0 32px;background:#1A2232;color:#fff;white-space:nowrap}
+.stage .spk{min-width:0}.stage .spk small{flex:none;font-size:30px;color:#C6D0E2}.stage .spk b{font-size:42px;line-height:1.3}
+.stage .spk b,.stage .spk .u{min-width:0;overflow:hidden;text-overflow:ellipsis}.stage .spk .u{flex:0 1 auto}.stage .spk b{flex:0 1 auto}
+.stage .main{align-self:stretch;display:flex;align-items:center;gap:48px;min-height:134px;padding:20px 64px 22px;background:#fff}
+.stage .ttl{margin:0;flex:1 1 0;min-width:0;font-size:66px;line-height:1.3;color:var(--ink);text-wrap:balance}
+.stage .ttl span{white-space:nowrap}
+.stage .ttl.cut{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;text-wrap:wrap}
+.stage .meta{flex:none;max-width:700px;display:flex;flex-direction:column;align-items:flex-end;font-size:32px;line-height:1.45;color:var(--mut);white-space:nowrap}
+.stage .meta>span{display:flex;max-width:100%}.stage .meta em{min-width:0;font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.stage .meta b{color:var(--ink)}
+.stage .foot{align-self:stretch;display:flex;align-items:center;gap:20px;height:66px;padding:0 64px;background:#1A2232;color:#fff;font-size:32px;white-space:nowrap}
+.stage .foot .srf{font-size:34px}.stage .foot .mt{color:#DCE3EE}
+.stage .foot .on{margin-left:auto;display:inline-flex;align-items:center;gap:12px;font-weight:700}
+.stage .foot .on i{width:16px;height:16px;border-radius:50%;background:#E5383F}
+.stage .foot .clk{margin-left:16px;font-size:36px;font-weight:700}
+.stage .foot .clk.solo{margin-left:auto}
+/* 表決結果 */
+.stage .res{flex:none;font-size:112px;line-height:1.2;color:var(--ink)}
+.stage .res.long{font-size:72px}
+.stage .rbox{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:14px}
+.stage .rbox .ttl{flex:none;font-size:46px}
+.stage .seats{display:flex;gap:6px}.stage .seats i{flex:1 1 0;height:18px}
+.stage .cnts{display:flex;align-items:center;gap:60px}
+.stage .cnt{display:flex;align-items:center;gap:18px}
+.stage .cnt span{display:inline-flex;gap:10px;padding:4px 18px;font-size:32px;font-weight:700;color:#fff}
+.stage .cnt b{font-size:56px;line-height:1.2;color:var(--ink)}
+.stage .cnts em{margin-left:auto;font-style:normal;font-size:32px;color:var(--mut)}
+/* 深版：字直接壓在漸暗的畫面上 */
+.stage.dark .scrim{position:absolute;left:0;right:0;bottom:0;height:540px;background:linear-gradient(to top,rgba(14,20,32,.95),rgba(14,20,32,.86) 55%,rgba(14,20,32,0))}
+.stage.dark .scrim.lg{height:640px}
+.stage.dark .main{background:none;--ink:#fff;--mut:#DCE3EE}
+.stage.dark .ttl{font-size:72px}.stage.dark .rbox .ttl{font-size:46px}
+.stage.dark .foot{position:relative;background:none}
+.stage.dark .foot::before{content:'';position:absolute;left:64px;right:64px;top:0;height:2px;background:rgba(255,255,255,.4)}
+.stage.dark .spk{background:#fff;color:#1A2232}.stage.dark .spk small{color:#4A566E}
+/* 線上會議外框：左上 1520×855 是透明的洞 */
+.stage .side{position:absolute;left:1520px;top:0;width:400px;height:855px;padding:48px 36px;background:#22304A;color:#fff}
+.stage .under{position:absolute;left:0;right:0;top:855px;bottom:0;background:#22304A}
+.stage.dark .side,.stage.dark .under{background:#141B2A}
+.stage .side .nm{display:block;margin:22px 0 10px;font-size:46px;line-height:1.25}
+.stage .side .mt{font-size:30px;color:#D5DDEA}
+.stage .side ol{list-style:none;margin:28px 0 0;padding:0;font-size:29px}
+.stage .side li{display:flex;justify-content:space-between;gap:12px;padding:5px 18px;color:#fff}
+.stage .side li.sub{padding-left:40px}.stage .side li.done{color:#A9B7CE}
+.stage .side li.cur{background:#fff;color:#2B3C5A;font-weight:700}
+.stage.framed .main{min-height:159px}.stage.framed .scrim{display:none}
+/* 全螢幕畫面 */
+.stage .full{background:#2B3C5A;color:#fff}
+.stage .full.lite{background:#EDF0F5;color:#1A2232}
+.stage .full .m{color:#C6D0E2}.stage .full.lite .m{color:#4A566E}
+.stage .full .brand{position:absolute;left:96px;top:80px;display:flex;align-items:center;gap:22px}
+.stage .full .brand span{display:block}
+.stage .full .mid{position:absolute;left:96px;top:310px;width:1150px;display:flex;flex-direction:column;gap:20px}
+.stage .full .mid .mt{font-size:52px;line-height:1.3}
+.stage .full h1{margin:0;font-size:136px;line-height:1.2}
+.stage .full .sub{font-size:44px;line-height:1.5}
+.stage .full .cd{font-size:44px;font-weight:700}
+.stage .full .qr{position:absolute;left:96px;bottom:80px;display:flex;align-items:center;gap:32px;font-size:32px}
+.stage .full .qr b{display:block;font-size:36px}
+/* 表決系統投影幕 */
+.stage .vote{position:absolute;inset:0;background:#fff;opacity:0;visibility:hidden;transition:opacity .35s}
+.stage .vote.on{opacity:1;visibility:visible}
+.stage .vote iframe{display:block;width:1920px;height:1014px;border:0}
+.stage .vote .foot{position:absolute;left:0;right:0;bottom:0;background:#1A2232!important}
+.stage .vote .foot::before{display:none}
+.stage .vote .ph{height:1014px;display:flex;flex-direction:column;padding:56px 64px;gap:36px;color:#1A2232}
+@media(prefers-reduced-motion:reduce){.stage .fade{animation:none}.stage .vote{transition:none}}
