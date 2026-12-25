@@ -44,4 +44,9 @@
 .stage .vote .foot{position:absolute;left:0;right:0;bottom:0;background:#1A2232!important}
 .stage .vote .foot::before{display:none}
 .stage .vote .ph{height:1014px;display:flex;flex-direction:column;padding:56px 64px;gap:36px;color:#1A2232}
-@media(prefers-reduced-motion:reduce){.stage .fade{animation:none}.stage .vote{transition:none}}
+/* 空警：等待開始時的三個跳動點 */
+.stage .em-dots{display:flex;gap:14px}
+.stage .em-dots i{width:18px;height:18px;border-radius:50%;background:#3D536F;opacity:.25;animation:emdot 1.2s infinite ease-in-out}
+.stage .em-dots i:nth-child(2){animation-delay:.2s}.stage .em-dots i:nth-child(3){animation-delay:.4s}
+@keyframes emdot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.stage .fade{animation:none}.stage .vote{transition:none}.stage .em-dots i{animation:none;opacity:.6}}

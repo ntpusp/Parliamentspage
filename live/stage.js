@@ -20,6 +20,8 @@ const left = (ms) => { const s = Math.max(0, Math.ceil((ms - Date.now()) / 1000)
 const WD = '日一二三四五六';
 const LOGO = (w, a, b, c, sw) => '<svg width="' + w + '" height="' + Math.round(w * 995 / 760) + '" viewBox="170 45 760 995" aria-hidden="true" style="flex:none"><path d="M182 295 494 313V918L182 1010z" fill="' + a + '"/><path d="M437 104 808 56V800L437 786z" fill="' + b + '"/><path d="M615 414 907 395V1020L615 921z" fill="none" stroke="' + c + '" stroke-width="' + (sw || 22) + '"/></svg>';
 const LOGO_W = (w) => LOGO(w, '#B9C5DA', '#fff', '#fff');
+/* 白色會徽（結束畫面用）：左邊板子實心白，中間板子用黑色細邊和它分開，門是白色外框 */
+const LOGO_WHITE = (w) => '<svg width="' + w + '" height="' + Math.round(w * 995 / 760) + '" viewBox="170 45 760 995" aria-hidden="true" style="flex:none"><path d="M182 295 494 313V918L182 1010z" fill="#fff"/><path d="M437 104 808 56V800L437 786z" fill="#fff" stroke="#000" stroke-width="12" stroke-linejoin="round"/><path d="M615 414 907 395V1020L615 921z" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/></svg>';
 /* 機關全銜不在中間斷行 */
 const titleHTML = (t) => esc(t).replace(/國立臺北大學(?:學生自治會)?(?:三峽校區|臺北校區)?學生(?:議會|會|法院)|(?:三峽|臺北)校區(?:學生(?:議會|會))?/g, '<span>$&</span>');
 const shortNames = (p) => { const a = String(p || '').split(/[、，,／/]/).map((x) => x.trim()).filter(Boolean); return a.length > 2 ? '<em>' + esc(a[0]) + '</em>等 ' + a.length + ' 人' : '<em>' + esc(a.join('、')) + '</em>'; };
@@ -43,7 +45,30 @@ const PIC = 'meeting.png?v=4';
 const dtText = () => { const d = tw(); return d.getUTCFullYear() + '/' + p2(d.getUTCMonth() + 1) + '/' + p2(d.getUTCDate()) + ' ' + clockText(true); };
 const at = (x, y, st, h) => '<div style="position:absolute;left:' + x + 'px;top:' + y + 'px;' + st + '">' + h + '</div>';
 const SERIF = "font-family:'Noto Serif TC','PMingLiU',serif;";
+/* 試用新版空警（會前等待、會議結束）：改成 false 就回到原本的藍底字卡 */
+const EMPTY_NEW = true;
+function emptyHTML(s) {
+  /* 會議結束：全黑底，正中間只寫「會議結束」 */
+  if (s.scene === 'end') return '<div class="layer" style="background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center">' +
+    '<div style="display:flex;align-items:center;gap:40px">' + LOGO_WHITE(118) + '<h1 style="margin:0;' + SERIF + 'font-weight:700;font-size:150px;line-height:1.2;white-space:nowrap">會議結束</h1></div>' +
+    '<div class="num" data-clk style="margin-top:44px;font-size:56px;font-weight:700">' + clockText(s.sec) + '</div></div>';
+  const end = false, d = twMs(s.startAt), t = isNaN(d) ? null : tw(d);
+  const meeting = String(s.meeting || '').trim() || '學生議會會議';
+  const n = s.agenda.filter((x) => x.no).length;
+  const big = end ? '會議已結束' : meeting;
+  const line1 = end ? '感謝各位議員與列席同學' : (t ? (t.getUTCMonth() + 1) + '/' + t.getUTCDate() + '（' + WD[t.getUTCDay()] + '）' + hm(d) + ' 開始' : '');
+  const line2 = end ? esc(meeting) + (n ? '　本次議程共 ' + n + ' 案' : '') : (s.place ? '地點：' + esc(s.place) : '');
+  /* 等待開始時半透明，後面的會場畫面會透出來；結束時不透明 */
+  const bg = end ? '#E4E2E0' : 'rgba(228,226,224,.72)';
+  return '<div class="layer" style="background:' + bg + ';color:#3D536F">' +
+    at(70, 54, 'display:flex;align-items:center;gap:26px', LOGO(78, '#94A1B8', '#5B6E8B', '#4F6283', 16) + '<span style="' + SERIF + 'font-weight:700;font-size:48px;line-height:1.16">三峽校區<br>學生議會</span>') +
+    at(70, 330, 'width:1780px', '<h1 data-one="170" style="margin:0;' + SERIF + 'font-weight:700;font-size:170px;line-height:1.25;white-space:nowrap">' + esc(big) + '</h1>') +
+    at(74, 560, 'width:1780px;font-weight:700;font-size:58px;line-height:1.4', '<div>' + esc(line1) + '</div>' + (line2 ? '<div style="margin-top:10px;font-weight:500;font-size:46px">' + line2 + '</div>' : '')) +
+    (end ? '' : at(74, 880, 'display:flex;align-items:center;gap:28px', '<div class="em-dots"><i></i><i></i><i></i></div><span style="font-size:44px;font-weight:700">等待會議開始</span>')) +
+    '<div class="num" data-dt style="position:absolute;right:70px;bottom:64px;font-size:48px;font-weight:700"></div></div>';
+}
 function fullHTML(s) {
+  if (EMPTY_NEW && (s.scene === 'waiting' || s.scene === 'end')) return emptyHTML(s);
   const d = twMs(s.startAt), t = isNaN(d) ? null : tw(d);
   if (s.scene === 'waiting' || s.scene === 'end') {
     const end = s.scene === 'end', name = String(s.meeting || '').replace(/^第\s*\d+\s*屆/, '') || '學生議會會議', big = end ? '會議結束' : name;
